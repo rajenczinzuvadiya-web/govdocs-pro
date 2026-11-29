@@ -1,5 +1,5 @@
 {
-  "updatedOn": "2026-11-16",
+  "updatedOn": "2026-11-29",
   "helplines": [
     {
       "number": "112",
@@ -10,7 +10,8 @@
         "અકસ્માત, મારામારી, ચોરી કે આગ લાગે ત્યારે",
         "જીવ જોખમમાં હોય, તરત મદદ જોઈએ ત્યારે",
         "ક્યાં છો તે (ગામ, રસ્તો, નજીકની જાણીતી જગ્યા) સાફ કહો"
-      ]
+      ],
+      "image": "https://dxxxjvakvrleqalojfrm.supabase.co/storage/v1/object/public/guide-shots/a4cacf60-4397-45f9-ad52-170fc72c4fc1.jpg"
     },
     {
       "number": "108",
@@ -21,7 +22,8 @@
         "અકસ્માત, બેભાન, છાતીમાં દુખાવો, સાપ કરડે ત્યારે",
         "પ્રસૂતિ (ડિલિવરી) માટે હોસ્પિટલ જવું હોય ત્યારે",
         "સરનામું, દર્દીની ઉંમર અને શું થયું છે તે કહો"
-      ]
+      ],
+      "image": "https://dxxxjvakvrleqalojfrm.supabase.co/storage/v1/object/public/guide-shots/673148fc-4ce5-4a84-858c-8e64570fff08.jpg"
     },
     {
       "number": "1930",
@@ -32,7 +34,8 @@
         "ખાતામાંથી ખોટી રીતે પૈસા કપાય ત્યારે — જેટલું જલદી, એટલું સારું",
         "બેંકનું નામ, તારીખ, રકમ અને UTR / વ્યવહાર નંબર તૈયાર રાખો",
         "cybercrime.gov.in પર પણ ફરિયાદ થાય છે"
-      ]
+      ],
+      "image": "https://dxxxjvakvrleqalojfrm.supabase.co/storage/v1/object/public/guide-shots/917eecf2-a085-4b76-ab02-e20a2b4669cf.jpg"
     },
     {
       "number": "181",
@@ -43,7 +46,8 @@
         "ઘરેલુ હિંસા, હેરાનગતિ કે ધમકી હોય ત્યારે",
         "સલાહ કે કાયદાની માહિતી જોઈએ ત્યારે",
         "બીજી વ્યક્તિ પણ મહિલા માટે ફોન કરી શકે"
-      ]
+      ],
+      "image": "https://dxxxjvakvrleqalojfrm.supabase.co/storage/v1/object/public/guide-shots/7035f61a-b57a-47bc-8108-5a73a1726b2b.jpg"
     },
     {
       "number": "1098",
@@ -54,7 +58,8 @@
         "બાળક ખોવાય, મજૂરી કરાવાય કે હેરાન થાય ત્યારે",
         "બાળ લગ્નની જાણ થાય ત્યારે",
         "બાળક જાતે પણ ફોન કરી શકે"
-      ]
+      ],
+      "image": "https://dxxxjvakvrleqalojfrm.supabase.co/storage/v1/object/public/guide-shots/6262991a-8689-402c-bdc5-1ae1b7aade00.jpg"
     },
     {
       "number": "14567",
@@ -65,7 +70,8 @@
         "વૃદ્ધ પેન્શન કે સરકારી સહાયની માહિતી માટે",
         "વડીલને હેરાનગતિ કે એકલતા હોય ત્યારે",
         "ઘરનું કોઈ પણ વ્યક્તિ વડીલ માટે ફોન કરી શકે"
-      ]
+      ],
+      "image": "https://dxxxjvakvrleqalojfrm.supabase.co/storage/v1/object/public/guide-shots/5615a27e-bff9-46e3-99ca-044ee7b5af28.jpg"
     },
     {
       "number": "104",
@@ -76,7 +82,8 @@
         "તાવ, ઝાડા-ઊલટી કે બીજી તકલીફમાં શું કરવું તે જાણવા",
         "નજીકનું સરકારી દવાખાનું જાણવા",
         "ગંભીર હાલતમાં 108 પર ફોન કરો"
-      ]
+      ],
+      "image": "https://dxxxjvakvrleqalojfrm.supabase.co/storage/v1/object/public/guide-shots/25d93259-45fb-4046-afd5-baa9f0f739c0.jpg"
     },
     {
       "number": "14555",
@@ -87,7 +94,8 @@
         "કાર્ડ કેવી રીતે કઢાવવું, નામ યાદીમાં છે કે નહીં",
         "કઈ હોસ્પિટલમાં કાર્ડથી સારવાર મળે",
         "હોસ્પિટલ કાર્ડ છતાં પૈસા માંગે તો ફરિયાદ"
-      ]
+      ],
+      "image": "https://dxxxjvakvrleqalojfrm.supabase.co/storage/v1/object/public/guide-shots/37943339-bfe0-43f5-8960-5c42aff144d7.jpg"
     },
     {
       "number": "14416",
@@ -98,11 +106,11 @@
         "મન ભારે લાગે, ઊંઘ ન આવે, ચિંતા રહે ત્યારે",
         "પરીક્ષા, નોકરી કે ઘરના તણાવમાં",
         "ગુજરાતીમાં વાત થઈ શકે"
-      ]
+      ],
+      "image": "https://dxxxjvakvrleqalojfrm.supabase.co/storage/v1/object/public/guide-shots/152a4e64-5598-48a2-9a53-25f2a6802e9f.jpg"
     },
     {
       "number": "18001801551",
-      "display": "1800-180-1551",
       "title": "કિસાન કોલ સેન્ટર (ખેતીની સલાહ)",
       "tone": "lime",
       "about": "કિસાન કોલ સેન્ટર: ખેતીના સવાલનો જવાબ ખેતી નિષ્ણાત પાસેથી.",
@@ -110,7 +118,9 @@
         "પાકમાં રોગ, જીવાત કે ખાતર વિશે",
         "બિયારણ, હવામાન કે ખેતીની યોજનાની માહિતી",
         "ગુજરાતીમાં વાત થઈ શકે"
-      ]
+      ],
+      "image": "https://dxxxjvakvrleqalojfrm.supabase.co/storage/v1/object/public/guide-shots/7b7e3e07-45fa-496a-8c07-c45e2b3b7b4b.jpg",
+      "display": "1800-180-1551"
     },
     {
       "number": "1962",
@@ -121,7 +131,8 @@
         "પશુ બીમાર થાય, ઘાયલ થાય કે પ્રસૂતિમાં તકલીફ હોય ત્યારે",
         "રસ્તે ઘાયલ પશુ-પક્ષી દેખાય ત્યારે",
         "ગામ અને પશુ ક્યાં છે તે સાફ કહો"
-      ]
+      ],
+      "image": "https://dxxxjvakvrleqalojfrm.supabase.co/storage/v1/object/public/guide-shots/8eb05c96-0fab-4fce-976b-d4c9d8400881.jpg"
     }
   ]
 }
