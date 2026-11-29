@@ -1712,7 +1712,7 @@ function render(keep = false) {
   if (name === 'home' || !views_known(name)) startDhyan(), startTyping();
   // ટૅબ / શોધનું નામ: પેજનું મથાળું + એપનું નામ (હોમ પર લાંબું, index.html જેવું) — યુઝર 25/11/26
   const h1 = $view.querySelector('h1');
-  document.title = h1 && name !== 'home' ? `${h1.textContent.trim()} — ${APP.name}` : `${APP.name} — યોજના, સહાય અને દાખલાની માહિતી ગુજરાતીમાં`;
+  document.title = h1 && name !== 'home' ? `${h1.textContent.trim()} — ${APP.name} એપ` : `${APP.name} એપ — યોજના, સહાય અને દાખલાની માહિતી ગુજરાતીમાં`;
   setActiveNav(currentTab());
   if (name === 'today' && state.loaded) store.setSeenUpdates(state.updates.map((u) => u.id));
   renderBell();

@@ -9,6 +9,8 @@
 
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { APP } from '../js/config.js';
+// ટૅબ-નામમાં "જાણકાર એપ" — લોકો ગૂગલમાં આ જ શોધે છે (યુઝર 29/11/26)
+const BRAND = `${APP.name} એપ`;
 import { CATEGORIES, CATEGORY_BY_ID } from '../js/options.js';
 import { INFO_PAGES, INFO_LINKS, INFO_UPDATED } from '../js/pages.js';
 import { applyPostDates } from '../js/news.js';
@@ -161,7 +163,7 @@ ${related.length ? `<h2 class="sec">${kind === 'doc' ? 'બીજા દસ્�
     lastmod: s.updatedOn || ctx.today,
     html: shell({
       path,
-      title: `${s.title} — ${word} | ${APP.name}`,
+      title: `${s.title} — ${word} | ${BRAND}`,
       description: desc || s.title,
       image: s.image,
       appHref: `/#/scheme/${encodeURIComponent(s.id)}`,
@@ -201,7 +203,7 @@ ${others.length ? `<h2 class="sec">બીજા પ્રસંગ</h2><ul class
   return {
     path,
     lastmod: ctx.eventsUpdated || ctx.today,
-    html: shell({ path, title: `${e.title} — કયા દસ્તાવેજ અને કઈ સહાય | ${APP.name}`, description: e.summary || e.title, image: e.image, appHref: `/#/event/${encodeURIComponent(e.id)}`, body, jsonld: [cr.ld] }),
+    html: shell({ path, title: `${e.title} — કયા દસ્તાવેજ અને કઈ સહાય | ${BRAND}`, description: e.summary || e.title, image: e.image, appHref: `/#/event/${encodeURIComponent(e.id)}`, body, jsonld: [cr.ld] }),
   };
 }
 
@@ -229,7 +231,7 @@ function listPage(kind, ctx) {
       .join('');
   const body = `${cr.html}<h1>${esc(conf.title)}</h1><p class="lead">${esc(conf.lead)}</p>${sections}
 <div class="cta"><a class="btn btn-main" href="${conf.app}">જાણકાર એપમાં શોધો</a></div>`;
-  return { path: conf.path, lastmod: ctx.today, html: shell({ path: conf.path, title: `${conf.title} — ${APP.name}`, description: conf.lead, appHref: conf.app, body, jsonld: [cr.ld] }) };
+  return { path: conf.path, lastmod: ctx.today, html: shell({ path: conf.path, title: `${conf.title} — ${BRAND}`, description: conf.lead, appHref: conf.app, body, jsonld: [cr.ld] }) };
 }
 
 // ---------- નિયમોનાં પેજ (Play Store અને Google માટે સાચું લખાણ, રીડાયરેક્ટ નહીં) ----------
@@ -244,7 +246,7 @@ function infoPage(route) {
       (x) => `<section><h2>${fill(x.title)}</h2>${x.text ? `<p>${fill(x.text)}</p>` : ''}${x.points ? `<ul>${x.points.map((t) => `<li>${fill(t)}</li>`).join('')}</ul>` : ''}${x.after ? `<p>${fill(x.after)}</p>` : ''}</section>`
     )
     .join('')}</article>`;
-  return { path, lastmod: null, html: shell({ path, title: `${pg.title} — ${APP.name}`, description: pg.sub || `${APP.name} ની ${pg.title}.`, appHref: `/#/${route}`, body, jsonld: [cr.ld] }) };
+  return { path, lastmod: null, html: shell({ path, title: `${pg.title} — ${BRAND}`, description: pg.sub || `${APP.name} ની ${pg.title}.`, appHref: `/#/${route}`, body, jsonld: [cr.ld] }) };
 }
 
 function notFound() {

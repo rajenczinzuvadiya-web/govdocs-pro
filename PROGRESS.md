@@ -1,5 +1,12 @@
 # જાણકાર — કામ ક્યાં પહોંચ્યું (નવું ઉપર)
 
+## 29/11/26 — v0.18.4: ગૂગલમાં "જાણકાર એપ"
+- યુઝર: ગૂગલમાં "જાણકાર એપ" / "Jankar" શોધો તો આપણી એપ નથી આવતી (ફક્ત Jhankar, જાણકાર શબ્દનો અર્થ).
+- કારણ: ગૂગલે સાઇટ હજી પોતાની યાદીમાં લીધી નથી (`jankar.krupadigitalhub.in` શોધમાં 0 પેજ). કોડ બરાબર છે (sitemap, canonical, robots), પણ નવી સાઇટને ગૂગલ જાતે 2–6 અઠવાડિયે લે; Search Console માં "Request indexing" થી ઝડપી.
+- સુધાર: ટૅબ-નામ "… | જાણકાર એપ" (હોમ, 146 પેજ, એપની અંદરનાં પેજ); હોમનું વર્ણન "જાણકાર એપ: …"; નવું `WebSite` schema: નામ "જાણકાર" + બીજાં નામ "જાણકાર એપ", "Jankar", "Jankar App", "Jaankar". `sw.js` v31.
+- Digital Hub ના હોમ પરથી જાણકારની લિંક (ગૂગલ માટે મજબૂત) — એ repo ની પરવાનગી આ ચેટમાં ન મળી, બાકી.
+- ટેસ્ટ: 360 / 1366 ટૅબ-નામ, schema, આડું સ્ક્રોલ 0, JS ભૂલ 0; `check-data` 0 ભૂલ — PASS.
+
 ## 28/11/26 (3) — Digital Hub: ફોન નંબરમાં ફોટો
 - યુઝર: ઇમરજન્સી નંબરમાં ફોટો મૂકવાનો વિકલ્પ નથી. Digital Hub (PR સાથે): એડમિન → જાણકાર એપ → ફોન નંબર → દરેક નંબરમાં "ફોટો (પહોળો 16:9, નંબર સાથે)". ફીડમાં `image`.
 - અહીં એપનો કોડ બદલવો ન પડ્યો (`helpThumb` ફોટો પહેલેથી બતાવે: યાદી + નંબરનું પેજ, રંગીન ટાઇલની જગ્યાએ). `sync-hub.mjs`: ફોટો ફક્ત Digital Hub નો (ત્યાં કાઢ્યો તો અહીંથી પણ જાય; પહેલાં જૂનો રહી જતો).
@@ -258,7 +265,7 @@
 2. **Play Console:** એકાઉન્ટ (Personal, "KruPa Digital Hub", $25 ✓, Non-trader ✓, Android ફોન ✓), ઓળખ મંજૂર ✓, સંપર્ક ફોન નંબર ચકાસ્યો ✓ (26/11/26). Google Payments નો ઈમેલ આવે તો Reply માં "please cancel my name change request". **હવે:** PWABuilder (`store/README.md` પગલું 3, splash ના સેટિંગ પગલું 3.6 સાથે; ફોર્મનો screenshot Claude ને; `signing.keystore` + `signing-key-info.txt` Google Drive માં), zip માંની `assetlinks.json` Claude ને.
 3. 12 ટેસ્ટર (Gmail) ભેગા કરવા: 14 દિવસનો ટેસ્ટ. એપ Play Store પર બધા માટે લાઇવ થાય એટલે Claude ને કહેવું ("Play Store લાઇવ") — ઇન્સ્ટોલ પટ્ટી સીધી Play Store ખોલશે.
 4. Digital Hub માં ફોટા મૂકવા: એડમિન → ગાઇડ મેનેજ → યોજના ખોલો → ઉપર "ફોટો" અને પગલાંમાં screenshot → સેવ. 3 કલાકમાં જાણકારમાં.
-5. Search Console → Sitemaps → jankar ની લાઇન પર ⋮ → Remove → ફરી `https://jankar.krupadigitalhub.in/sitemap.xml` → Submit (ફાઇલ બરાબર છે, 24/11/26). 2–3 દિવસ પછી પણ "Couldn't fetch" હોય તો "Test live URL" નો સ્ક્રીનશૉટ Claude ને.
+5. **Search Console (29/11/26, જરૂરી):** search.google.com/search-console → ઉપર ડાબે `jankar.krupadigitalhub.in` પસંદ → ઉપરના ખાનામાં `https://jankar.krupadigitalhub.in/` લખી Enter → "Request indexing" → 1–2 મિનિટ. પછી ડાબે "Sitemaps" → ત્યાં "Success" છે? "Couldn't fetch" હોય તો ⋮ → Remove → ફરી `sitemap.xml` → Submit. સ્ક્રીનશૉટ Claude ને. ગૂગલમાં આવતાં 3–14 દિવસ.
 6. Play Console → App content → Data safety: `store/listing.md` ના **નવા** જવાબ (24/11/26: "Yes" અને 5 ખાનાં — Name, Phone number ઉમેરાયા) **+ Analytics ની 2 લાઇન (25/11/26 થી ચાલુ)**. એપ મોકલતાં પહેલાં જરૂરી.
 7. થંબનેલ ફોટા: Digital Hub માં 1280×720, સરકારી લોગો / અશોક સ્તંભ / નેતાના ફોટા નહીં, બીજી સાઇટના ફોટા નહીં (`store/README.md`).
 8. **Digital Hub → જાણકાર તરત (25/11/26):** GitHub માં token બનાવી Vercel માં `JANKAR_SYNC_TOKEN` (પગલાં Digital Hub `docs/context/06` / ચેટ 25/11/26). ન કરો તો પણ દર કલાકે આવશે.
