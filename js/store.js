@@ -56,8 +56,9 @@ export const store = {
   },
   setZoom: (z) => write('zoom', z),
   getTheme: () => {
-    const t = read('theme', 'auto');
-    return ['auto', 'light', 'dark'].includes(t) ? t : 'auto';
+    // પહેલી વાર સફેદ (યુઝર 29/11/26); 'auto' = ફોન પ્રમાણે, પોતે પસંદ કરે ત્યારે જ
+    const t = read('theme', 'light');
+    return ['auto', 'light', 'dark'].includes(t) ? t : 'light';
   },
   setTheme: (t) => write('theme', t),
   // દેખાવ slider નો આછો / કાળો ભાગ: '' | 'soft' | 'softer' | 'black'

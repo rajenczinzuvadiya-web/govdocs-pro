@@ -207,6 +207,42 @@ export function faqOf(qt) {
   return left.length ? '' : hits[0][0];
 }
 
+// ---------- નવરાશના / સામાન્ય સવાલ (યુઝર 29/11/26): "કેમ?", "ઉંમર કેટલી?", "જોક કહો", "સમય?" … ----------
+// [id, શબ્દ / શબ્દસમૂહ, "તમે / એપ" સાથે જ?]. faqOf ની જેમ: બીજો ચોક્કસ શબ્દ બચે તો નહીં (એટલે "વરસાદથી નુકસાન સહાય" = યોજના).
+// 'care' (જીવ જોખમ) સૌથી પહેલું અને બીજા શબ્દ હોય તો પણ.
+const CARE = [['આપઘાત'], ['આત્મહત્યા'], ['suicide'], ['મરી', 'જવું'], ['મરી', 'જવુ'], ['મરવું'], ['મરવુ'], ['marvu'], ['mari', 'javu'], ['જીવવું', 'નથી'], ['jivvu', 'nathi']].map((p) => p.flatMap((w) => tokens(w)));
+const SMALL = [
+  ['time', ['અત્યારે સમય', 'સમય', 'ટાઇમ', 'ટાઈમ', 'વાગ્યા', 'વાગ્યો', 'time', 'samay', 'vagya', 'આજે તારીખ', 'આજની તારીખ', 'aaje tarikh', 'aje tarikh', 'વાર', 'today date', 'aaj'], false],
+  ['age', ['ઉંમર', 'umar', 'age', 'વર્ષ', 'varas', 'વરસ'], true],
+  ['home', ['રહો', 'રહે', 'raho', 'rahe', 'ક્યાંના', 'kyana', 'gam', 'ગામ', 'live'], true],
+  ['feel', ['મજામાં', 'majama', 'મજા', 'maja', 'સારું', 'saru', 'fine', 'good', 'how are'], true],
+  ['love', ['પ્રેમ', 'prem', 'love', 'ગમે', 'game', 'like', 'દોસ્ત', 'dost', 'friend', 'મિત્ર'], true],
+  ['joke', ['જોક', 'jok', 'joke', 'jokes', 'મજાક', 'majak', 'ટુચકો', 'હસાવો', 'hasavo', 'વાર્તા', 'varta', 'story', 'ગીત', 'git', 'song', 'શાયરી', 'shayari'], false],
+  ['weather', ['હવામાન', 'havaman', 'weather', 'વરસાદ', 'varsad', 'ગરમી', 'garmi', 'ઠંડી', 'thandi', 'તાપમાન', 'temperature'], false],
+  ['fun', ['ક્રિકેટ', 'cricket', 'મેચ', 'match', 'સ્કોર', 'score', 'ફિલ્મ', 'film', 'મૂવી', 'movie', 'સિરિયલ', 'serial', 'ગેમ', 'game', 'રમત', 'ramat'], false],
+  ['politics', ['રાજકારણ', 'rajkaran', 'politics', 'પાર્ટી', 'party', 'નેતા', 'neta', 'ભાજપ', 'કોંગ્રેસ', 'bjp', 'congress', 'aap party'], false],
+  ['god', ['ભગવાન', 'bhagvan', 'bhagwan', 'god', 'ધર્મ', 'dharm', 'મંદિર', 'mandir'], false],
+  ['food', ['ભૂખ', 'bhukh', 'જમ્યા', 'jamya', 'જમવાનું', 'jamvanu', 'ખાવાનું', 'khavanu', 'ચા', 'cha', 'chai', 'નાસ્તો', 'nasto', 'રેસીપી', 'recipe'], false],
+  ['sad', ['કંટાળો', 'kantalo', 'bored', 'boring', 'એકલો', 'એકલી', 'eklo', 'ekli', 'alone', 'ઉદાસ', 'udas', 'દુઃખી', 'દુખી', 'dukhi', 'sad', 'રડવું', 'radvu'], false],
+  ['rude', ['ગાંડો', 'ગાંડી', 'gando', 'pagal', 'પાગલ', 'બેકાર', 'bekar', 'ફાલતુ', 'faltu', 'બકવાસ', 'bakvas', 'bakwas', 'stupid', 'useless', 'idiot', 'બુદ્ધુ', 'buddhu', 'નકામો', 'nakamo'], false],
+  ['study', ['હોમવર્ક', 'homework', 'ગણિત', 'ganit', 'maths', 'math', 'અનુવાદ', 'translate', 'નિબંધ', 'nibandh', 'essay', 'જવાબ લખો'], false],
+  ['test', ['ટેસ્ટ', 'test', 'testing', 'check', 'ચેક', 'ચાલુ', 'chalu'], false],
+  ['nice', ['સરસ', 'saras', 'મસ્ત', 'mast', 'nice', 'super', 'સુપર', 'વાહ', 'wah', 'wow', 'great', 'best', 'jordar', 'જોરદાર'], false],
+  ['ack', ['હા', 'ha', 'haa', 'ના', 'naa', 'હમ્મ', 'hmm', 'hm', 'ઠીક', 'thik', 'બસ', 'bas', 'yes', 'no', 'acha', 'અચ્છા', 'કંઈ નહીં', 'kai nai', 'kai nahi', 'nothing'], false],
+  ['why', ['કેમ', 'kem', 'શા', 'sha', 'shamate', 'શામાટે', 'why', 'kyu', 'ક્યું', 'શેના', 'shena', 'કોણ', 'kon', 'શું', 'shu', 'su', 'kya'], false],
+].map(([id, words, needYou]) => [id, words.map((w) => tokens(w)), needYou]);
+const SMALL_WORDS = [...SMALL.flatMap(([, ws]) => ws.flat()), ...raw(['આવે', 'આવ્યો', 'આવી', 'લાગે', 'લાગ્યું', 'થયો', 'થયું', 'થયા', 'છો', 'બહુ', 'ખૂબ', 'અત્યારે', 'હમણાં', 'આજે', 'કહો', 'કહેશો', 'સંભળાવો', 'એક', 'aave', 'ave', 'lage', 'thayu', 'bahu', 'khub', 'atyare', 'hamna', 'aaje', 'aje', 'kaho', 'ek', 'tell', 'a', 'are', 'do', 'you', 'today'])];
+
+/** નવરાશનો / સામાન્ય સવાલ? → id. ('care' = જીવ જોખમ, બીજા શબ્દ સાથે પણ) */
+export function smallOf(qt) {
+  if (CARE.some((p) => p.length && p.every((x) => qt.some((q) => listHit(q, x))))) return 'care';
+  const you = qt.some((q) => YOU.some((w) => listHit(q, w)));
+  const hits = SMALL.filter(([, ws, needYou]) => (!needYou || you) && ws.some((p) => p.length && p.every((x) => qt.some((q) => listHit(q, x)))));
+  if (!hits.length) return '';
+  const left = qt.filter((q) => !FILLER.has(q) && !WEAK.has(q) && !intentWord(q) && !YOU.some((w) => listHit(q, w)) && !SMALL_WORDS.some((w) => listHit(q, w)) && !FAQ_WORDS.some((w) => listHit(q, w)) && !GREET.includes(q) && !THANKS.includes(q));
+  return left.length ? '' : hits[0][0];
+}
+
 // ---------- index ----------
 /**
  * data = { items: [યોજના + દસ્તાવેજ], events, helplines, dhyan, categories, groups }
@@ -307,9 +343,12 @@ export function answer(ix, question, ctx = {}) {
   if (!qt.length) return { type: 'empty' };
   const intents = detectIntents(qt);
   const content = qt.filter((q) => !FILLER.has(q) && !intentWord(q) && !HELP_WORDS.includes(q));
+  // જીવ જોખમ: બધાથી પહેલાં
+  const small = smallOf(qt);
+  if (small === 'care') return { type: 'small', id: 'care' };
 
   // નમસ્તે / આભાર (બીજું કંઈ ન પૂછ્યું હોય ત્યારે)
-  if (!content.filter((q) => !GREET.includes(q) && !THANKS.includes(q)).length && !intents.length) {
+  if (!content.filter((q) => !GREET.includes(q) && !THANKS.includes(q)).length && !intents.length && !(small === 'why' && qt.length === 1)) {
     if (qt.some((q) => THANKS.includes(q))) return { type: 'thanks' };
     if (qt.some((q) => GREET.includes(q))) return { type: 'greet' };
   }
@@ -317,6 +356,8 @@ export function answer(ix, question, ctx = {}) {
   // એપ વિશે: નામ, કામ, સંપર્ક, માલિક…
   const faq = faqOf(qt);
   if (faq) return { type: 'faq', id: faq };
+  // નવરાશના સવાલ: "ઉંમર કેટલી?", "જોક કહો", "હા", "કેમ?" — ફક્ત એટલું જ પૂછ્યું હોય ત્યારે (આગળનો સવાલ "એના પુરાવા?" નહીં)
+  if (small && !(small === 'why' && ctx.lastId && intents.length)) return { type: 'small', id: small };
 
   // ફ્રોડ / OTP
   if (hasAny(qt, FRAUD)) {
@@ -335,7 +376,7 @@ export function answer(ix, question, ctx = {}) {
   const last = ctx.lastId ? ix.docs.find((d) => d.s.id === ctx.lastId) : null;
   if (!content.length) {
     if (last && intents.length) return { type: 'item', item: last.s, intents };
-    return { type: 'none', items: [] };
+    return { type: 'vague' };
   }
 
   const extra = [...new Set(content.flatMap((q) => TOPIC[q] || []))].filter((w) => !content.includes(w));

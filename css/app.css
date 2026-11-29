@@ -294,6 +294,9 @@ button { font: inherit; color: inherit; }
 }
 .fab { right: 1rem; padding: 0 1.1rem 0 .95rem; border: 0; background: var(--sidebar); color: #fff; font-size: .95rem; box-shadow: 0 6px 18px rgba(22,32,61,.3); }
 .fab .ic { width: 1.35rem; height: 1.35rem; }
+/* સાથી = જાણકારનો લોગો (યુઝર 29/11/26), ચેટ આઇકન નહીં */
+.fab { gap: .5rem; padding-left: .45rem; }
+.fab-logo { width: 2.1rem; height: 2.1rem; flex: none; border-radius: 999px; background: #fff; object-fit: cover; }
 .fab:hover { filter: brightness(1.15); }
 .fab-long { display: none; }
 .totop[hidden] { display: none; }
@@ -301,7 +304,7 @@ button { font: inherit; color: inherit; }
 .totop .ic { width: 1.1rem; height: 1.1rem; }
 .totop:hover { border-color: var(--primary); background: var(--primary-soft); }
 @media (min-width: 1024px) {
-  .fab { right: 1.5rem; bottom: 1.25rem; min-height: 3.1rem; padding: 0 1.3rem 0 1.1rem; font-size: 1rem; }
+  .fab { right: 1.5rem; bottom: 1.25rem; min-height: 3.1rem; padding: 0 1.3rem 0 .5rem; font-size: 1rem; }
   .fab-long { display: inline; }
   .fab-short { display: none; }
   .totop { left: calc(8rem + 50%); bottom: 1.25rem; }
@@ -1258,6 +1261,8 @@ html.ib-on .totop { display: none; }
 .sathi-back .ic { transform: rotate(180deg); }
 .sathi-back:hover { background: var(--primary-soft); }
 .sathi-av { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--primary); color: var(--on-primary); }
+.sathi-av { overflow: hidden; background: #fff; }
+.sathi-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sathi-who { flex: 1; min-width: 0; line-height: 1.25; }
 .sathi-who h1 { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--ink); }
 .sathi-who p { margin: 0; overflow: hidden; color: var(--muted); font-size: .8rem; white-space: nowrap; text-overflow: ellipsis; }
@@ -1292,3 +1297,7 @@ html.ib-on .totop { display: none; }
   .sathi-phone-only { display: none; }
   .on-sathi .wrap { padding-top: 1.75rem; padding-bottom: 1.75rem; }
 }
+
+/* યોજના શોધો: કંઈ પસંદ ન કર્યું (29/11/26) */
+.find-need { display: flex; align-items: center; gap: .45rem; margin: .75rem 0 0; padding: .65rem .85rem; border-radius: .75rem; background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.find-need[hidden] { display: none; }

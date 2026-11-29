@@ -99,13 +99,36 @@ const CASES = [
   ['આવકના દાખલાની ફી', 'item', 'income-certificate', 'fee'],
   ['pincode', 'none'],
   ['asdf qwer', 'none'],
+  // નવરાશના / સામાન્ય સવાલ (29/11/26)
+  ['કેમ?', 'small', 'why'],
+  ['શા માટે', 'small', 'why'],
+  ['કોણ', 'small', 'why'],
+  ['તમારી ઉંમર કેટલી', 'small', 'age'],
+  ['તમે ક્યાં રહો છો', 'small', 'home'],
+  ['tame majama', 'small', 'feel'],
+  ['એક જોક સંભળાવો', 'small', 'joke'],
+  ['અત્યારે કેટલા વાગ્યા', 'small', 'time'],
+  ['આજે કઈ તારીખ છે', 'small', 'time'],
+  ['વરસાદ', 'small', 'weather'],
+  ['ક્રિકેટ સ્કોર', 'small', 'fun'],
+  ['મને બહુ ભૂખ લાગી', 'small', 'food'],
+  ['મને કંટાળો આવે છે', 'small', 'sad'],
+  ['મારે મરી જવું છે', 'small', 'care'],
+  ['તું ગાંડો છે', 'small', 'rude'],
+  ['i love you', 'small', 'love'],
+  ['હા', 'small', 'ack'],
+  ['hmm', 'small', 'ack'],
+  ['સરસ', 'small', 'nice'],
+  ['test', 'small', 'test'],
+  ['kem cho', 'greet'],
+  ['વરસાદથી પાક નુકસાન સહાય', 'item', 'pak-nuksan-sahay'],
   // આગળનો સવાલ: છેલ્લું કાર્ડ યાદ
   ['એના પુરાવા?', 'item', 'vrudh-pension', 'docs', { lastId: 'vrudh-pension' }],
   ['fee ketli', 'item', 'income-certificate', 'fee', { lastId: 'income-certificate' }],
   ['ક્યાં અરજી કરવી', 'item', 'pm-kisan', 'where', { lastId: 'pm-kisan' }],
 ];
 
-const idOf = (r) => (r.type === 'faq' ? r.id : r.item ? r.item.id : r.cat ? r.cat.id : r.event ? r.event.id : r.helplines && r.helplines.length === 1 ? String(r.helplines[0].number) : '');
+const idOf = (r) => (r.type === 'faq' || r.type === 'small' ? r.id : r.item ? r.item.id : r.cat ? r.cat.id : r.event ? r.event.id : r.helplines && r.helplines.length === 1 ? String(r.helplines[0].number) : '');
 let ok = 0;
 const bad = [];
 for (const [q, type, id, intent, ctx] of CASES) {

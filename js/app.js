@@ -583,6 +583,7 @@ function viewFind() {
         ${findBox('banknote', 'કુટુંબની વાર્ષિક આવક', findChips('income', INCOME.map((i) => [i.id, i.label]), a.income), 'wide-sm')}
         ${FIND_Q.map(([name, label, ic, choices], i) => findBox(ic, label, findChips(name, choices, a[name]), i === 0 ? 'wide-sm' : '')).join('')}
       </div>
+      <p class="find-need" role="alert" hidden>${icon('info', 'ic-sm')}ઓછામાં ઓછો એક જવાબ પસંદ કરો, જેમ કે "તમે કોણ છો?" માં ખેડૂત કે વિદ્યાર્થી.</p>
       <div class="find-act">
         <button class="btn btn-primary btn-lg" type="submit">${icon('search')}યોજના બતાવો</button>
         <button class="btn btn-ghost" type="button" data-action="find-clear">${icon('refresh')}બધું ખાલી કરો</button>
@@ -1431,6 +1432,61 @@ function sathiFaq(id) {
   return '';
 }
 
+/** નવરાશના / સામાન્ય સવાલ (29/11/26): સાચું કહે, પછી શું પૂછી શકાય એ બતાવે */
+function sathiSmall(id) {
+  const P = (t) => `<p>${t}</p>`;
+  const tel = (n, label) => chipLink(`tel:${n}`, 'call', label);
+  const more = P('<span class="sb-muted">યોજના, દાખલા, પુરાવા કે ફોન નંબર વિશે પૂછો:</span>') + sampleChips();
+  const d = new Date();
+  const two = (n) => String(n).padStart(2, '0');
+  switch (id) {
+    case 'care':
+      return `<div class="sb-part sb-warn"><h3>${icon('call', 'ic-sm')}તમે એકલા નથી</h3>${P('મન બહુ ભારે હોય તો હમણાં જ કોઈ સાથે વાત કરો. ટેલી-માનસ પર મફત, 24 કલાક, નામ જણાવ્યા વગર વાત થાય.')}</div>`
+        + chipRow(tel('14416', 'ટેલી-માનસ 14416'), tel('112', 'તરત મદદ 112'))
+        + P('<span class="sb-muted">ઘરના કે ભરોસાના કોઈ એક વ્યક્તિને પણ અત્યારે જ જણાવો.</span>');
+    case 'time': {
+      const days = ['રવિવાર', 'સોમવાર', 'મંગળવાર', 'બુધવાર', 'ગુરુવાર', 'શુક્રવાર', 'શનિવાર'];
+      return P(`આ ફોન પ્રમાણે અત્યારે <b>${two(d.getHours())}:${two(d.getMinutes())}</b>, આજે <b>${two(d.getDate())}/${two(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)}</b> (${days[d.getDay()]}).`)
+        + P('<span class="sb-muted">યોજનાની છેલ્લી તારીખ જોવી હોય તો યોજનાનું નામ લખો.</span>');
+    }
+    case 'age':
+      return P(`હું ${esc(APP.name)} એપનો સાથી છું, માણસ નથી, એટલે ઉંમર નથી. પણ યોજનામાં ઉંમરની શરત પૂછી શકો, જેમ કે "વૃદ્ધ પેન્શન કોને મળે".`);
+    case 'home':
+      return P('હું તમારા ફોનમાં જ રહું છું, એટલે નેટ વગર પણ જવાબ આપું છું.') + more;
+    case 'feel':
+      return P('🙏 હું મજામાં છું, આભાર. તમારે શું જાણવું છે?') + more;
+    case 'love':
+      return P('🙏 આભાર! તમને કામ આવું એ જ મારો આનંદ. મિત્રોને પણ એપ મોકલો.') + `<div class="sb-chips"><a class="chip chip-wa" href="${shareAppLink()}" target="_blank" rel="noopener">${icon('share', 'ic-sm')}વોટ્સએપ પર એપ મોકલો</a></div>`;
+    case 'joke':
+      return P('મને જોક, વાર્તા કે ગીત નથી આવડતાં. હું ફક્ત સરકારી યોજના અને દાખલાની સાચી માહિતી આપું છું.') + more;
+    case 'weather':
+      return P('હવામાન અને વરસાદની આગાહી મારી પાસે નથી. ખેતી માટે સલાહ જોઈએ તો કિસાન કોલ સેન્ટર પર મફત ફોન કરો.') + chipRow(tel('18001801551', 'કિસાન કોલ સેન્ટર 1800-180-1551')) + P('<span class="sb-muted">વરસાદથી પાકને નુકસાન થયું હોય તો "પાક નુકસાન સહાય" લખો.</span>');
+    case 'fun':
+      return P('ક્રિકેટ, ફિલ્મ કે રમતની વાત મને નથી આવડતી. હું ફક્ત યોજના અને દાખલાની માહિતી આપું છું.') + more;
+    case 'politics':
+      return P('હું રાજકારણ કે કોઈ પક્ષની વાત નથી કરતો. યોજના કોઈ પણ હોય, એની સાચી માહિતી આપું.') + more;
+    case 'god':
+      return P('🙏 એ તમારી શ્રદ્ધાની વાત છે. હું તો યોજના અને દાખલામાં મદદ કરું છું.') + more;
+    case 'food':
+      return P('હું તો એપ છું, જમતો નથી. અનાજ માટે રેશનકાર્ડની માહિતી જોઈએ તો "રેશનકાર્ડ" લખો.') + chipRow(`<button type="button" class="chip" data-action="sathi-ask" data-q="રેશનકાર્ડ">${icon('search', 'ic-sm')}રેશનકાર્ડ</button>`);
+    case 'sad':
+      return P('આવું થાય ત્યારે ગમતા માણસ સાથે વાત કરો. મન બહુ ભારે લાગે તો ટેલી-માનસ પર મફત, 24 કલાક વાત થાય.') + chipRow(tel('14416', 'ટેલી-માનસ 14416'));
+    case 'rude':
+      return P('માફ કરશો, કદાચ હું બરાબર મદદ ન કરી શક્યો. યોજના કે દાખલાનું નામ લખો, ફરી પ્રયત્ન કરું. કંઈ ખૂટતું હોય તો અમને જણાવો.') + chipRow(chipLink('#/contact', 'message', 'અમને જણાવો'));
+    case 'study':
+      return P('હોમવર્ક, ગણિત કે અનુવાદ હું નથી કરતો. વિદ્યાર્થી માટે શિષ્યવૃત્તિ અને સહાય બતાવી શકું.') + chipRow(`<button type="button" class="chip" data-action="sathi-ask" data-q="વિદ્યાર્થી">${icon('search', 'ic-sm')}વિદ્યાર્થી માટે યોજના</button>`);
+    case 'test':
+      return P('હા, હું ચાલુ છું. કંઈ પણ પૂછો:') + sampleChips();
+    case 'nice':
+      return P('🙏 આભાર! બીજું કંઈ પૂછવું હોય તો લખો.');
+    case 'ack':
+      return P('ઠીક છે. બીજું કંઈ જાણવું હોય તો લખો, અથવા આમાંથી દબાવો:') + sampleChips();
+    case 'why':
+      return P('શેના વિશે પૂછો છો? સવાલ સાથે યોજના કે દાખલાનું નામ લખો, જેમ કે "આવકનો દાખલો કેમ જોઈએ" કે "વૃદ્ધ પેન્શન કોને મળે".') + sampleChips();
+  }
+  return '';
+}
+
 /** સવાલ → બોટના પરપોટાનું લખાણ (HTML) + છેલ્લું કાર્ડ */
 function sathiReply(q) {
   const a = sathiAnswer(sathiIndex(), q, { lastId: sathi.lastId });
@@ -1441,6 +1497,10 @@ function sathiReply(q) {
       return '<p>🙏 આભાર. બીજું કંઈ પૂછવું હોય તો લખો.</p>';
     case 'faq':
       return sathiFaq(a.id);
+    case 'small':
+      return sathiSmall(a.id);
+    case 'vague':
+      return sathiSmall('why');
     case 'item':
       sathi.lastId = a.item.id;
       return sathiItem(a.item, a.intents, a.also || []);
@@ -1468,8 +1528,8 @@ function sathiReply(q) {
     case 'empty':
       return '';
     default:
-      return `<p>માફ કરશો, આ સવાલ બરાબર સમજાયો નહીં. યોજના કે દાખલાનું નામ લખી જુઓ, જેમ કે "વૃદ્ધ પેન્શન" કે "aavak no dakhlo".</p>
-        ${a.items && a.items.length ? `<p class="sb-muted">કદાચ આ:</p><div class="sb-list">${a.items.map(sbRow).join('')}</div>` : ''}
+      return `<p>આ વાત મને ખબર નથી. હું સરકારી યોજના, દાખલા, પુરાવા, ફોન નંબર અને આ એપ વિશે જાણું છું.</p>
+        ${a.items && a.items.length ? `<p class="sb-muted">કદાચ આ:</p><div class="sb-list">${a.items.map(sbRow).join('')}</div>` : `<p class="sb-muted">આવું પૂછી જુઓ:</p>${sampleChips()}`}
         <div class="sb-chips"><a class="chip" href="#/find">${icon('search', 'ic-sm')}તમારા માટે યોજના શોધો</a><a class="chip" href="#/contact" data-action="sathi-contact" data-q="${esc(q)}">${icon('message', 'ic-sm')}અમને જણાવો</a></div>`;
   }
 }
@@ -1490,7 +1550,7 @@ function viewSathi() {
       <section class="sathi-win" aria-label="જાણકાર સાથી ચેટ">
         <header class="sathi-bar">
           <a class="sathi-back" href="#/" data-action="back" aria-label="પાછા">${icon('arrow')}</a>
-          <span class="sathi-av" aria-hidden="true">${icon('chat')}</span>
+          <span class="sathi-av" aria-hidden="true"><img src="icons/logo.webp" alt="" width="40" height="40"></span>
           <div class="sathi-who"><h1>જાણકાર સાથી</h1><p>યોજના, દાખલા અને ફોન નંબરની માહિતી</p></div>
           <button type="button" class="sathi-new" data-action="sathi-clear" aria-label="ચેટ સાફ કરો" title="ચેટ સાફ કરો"${sathi.log.length ? '' : ' hidden'}>${icon('trash')}</button>
         </header>
@@ -2039,6 +2099,16 @@ $view.addEventListener('submit', (e) => {
     const find = {};
     for (const [k] of FIND_Q) if (one(k)) find[k] = one(k);
     const cats = fd.getAll('categories').map(String).filter((c) => CATEGORY_BY_ID[c]);
+    // કંઈ પસંદ ન કર્યું હોય તો બધી યોજના ન બતાવવી (યુઝર 29/11/26)
+    const hint = form.querySelector('.find-need');
+    if (!cats.length && !Object.keys(find).length && !one('occupation') && !one('jati') && !one('income')) {
+      if (hint) {
+        hint.hidden = false;
+        hint.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+      return;
+    }
+    if (hint) hint.hidden = true;
     // "તમે કોણ છો?", કામ, જાતિ, આવક = પ્રોફાઇલના જ જવાબ (બંને પેજ પર એક સરખું)
     state.profile = { ...(state.profile || {}), categories: cats, occupation: one('occupation'), jati: one('jati'), income: one('income'), find };
     store.setProfile(state.profile);
@@ -2068,6 +2138,8 @@ $view.addEventListener('submit', (e) => {
 });
 
 $view.addEventListener('change', (e) => {
+  const need = e.target.closest && e.target.closest('#find') && document.querySelector('#find .find-need');
+  if (need) need.hidden = true;
   if (e.target.matches('[data-action="wa-app"]')) {
     saveWaApp(e.target.value);
     toast('સેવ થયું ✓');
