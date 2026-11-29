@@ -88,8 +88,8 @@ const THANKS = raw(['આભાર', 'ધન્યવાદ', 'થેંક્સ
 const FILLER = new Set(
   raw([
     'શું', 'છે', 'છ', 'મને', 'મારે', 'મારી', 'મારો', 'મારું', 'અમારે', 'આ', 'એ', 'એના', 'એની', 'એનો', 'એનું', 'તેના', 'તેની', 'ની', 'નો', 'નું', 'ના', 'માં', 'માટે', 'મળે', 'મળશે', 'મળી', 'શકે',
-    'કઈ', 'કયા', 'કયો', 'કયું', 'કઇ', 'અને', 'કે', 'તો', 'હોય', 'છું', 'હું', 'અમે', 'કરવી', 'કરવો', 'કરવું', 'કરવા', 'કરું', 'કરાય', 'થાય', 'જાય', 'પણ', 'વિશે', 'વિષે', 'માહિતી', 'જણાવો', 'બતાવો', 'કહો', 'આપો', 'કંઈ', 'કોઈ', 'બધી', 'બધા', 'યાદી', 'ફોર્મ',
-    'shu', 'su', 'che', 'chhe', 'mane', 'mare', 'mari', 'maro', 'aa', 'e', 'ena', 'eni', 'eno', 'enu', 'ni', 'no', 'nu', 'na', 'ma', 'mate', 'male', 'malse', 'mali', 'sake', 'kai', 'kaya', 'kayo', 'ane', 'ke', 'to', 'hoy', 'chu', 'hu', 'ame', 'karvi', 'karvo', 'karvu', 'thay', 'vise', 'mahiti', 'janavo', 'batavo', 'kaho', 'apo', 'koi', 'badhi', 'badha', 'list', 'form',
+    'કઈ', 'કયા', 'કયો', 'કયું', 'કઇ', 'અને', 'કે', 'તો', 'હોય', 'છું', 'હું', 'અમે', 'કરવી', 'કરવો', 'કરવું', 'કરવા', 'કરું', 'કરાય', 'થાય', 'જાય', 'પણ', 'વિશે', 'વિષે', 'કરો', 'આપવું', 'આપવો', 'આપવી', 'કોની', 'કોનું', 'કોનો', 'માહિતી', 'જણાવો', 'બતાવો', 'કહો', 'આપો', 'કંઈ', 'કોઈ', 'બધી', 'બધા', 'યાદી', 'ફોર્મ',
+    'shu', 'su', 'che', 'chhe', 'mane', 'mare', 'mari', 'maro', 'aa', 'e', 'ena', 'eni', 'eno', 'enu', 'ni', 'no', 'nu', 'na', 'ma', 'mate', 'male', 'malse', 'mali', 'sake', 'kai', 'kaya', 'kayo', 'ane', 'ke', 'to', 'hoy', 'chu', 'hu', 'ame', 'karvi', 'karvo', 'karvu', 'thay', 'vise', 'karo', 'apvu', 'apvo', 'apvi', 'koni', 'konu', 'kono', 'mahiti', 'janavo', 'batavo', 'kaho', 'apo', 'koi', 'badhi', 'badha', 'list', 'form',
     'please', 'plz', 'pls', 'what', 'how', 'is', 'the', 'for', 'of', 'me', 'my', 'i',
   ])
 );
@@ -168,6 +168,44 @@ const hasPhrase = (qt, list) => list.some((p) => {
   return ps.every((x) => qt.some((q) => listHit(q, x)));
 });
 const intentWord = (q) => Object.values(INTENTS).some((l) => l.some((w) => w.split(' ').length === 1 && listHit(q, w)));
+
+// ---------- એપ વિશેના સામાન્ય સવાલ (યુઝર 29/11/26): નામ, કામ, સંપર્ક, સૂચન, માલિક… ----------
+// દરેક: [id, શબ્દ / શબ્દસમૂહ, "તમે / એપ" શબ્દ સાથે જ?]. શબ્દસમૂહના બધા શબ્દ સવાલમાં હોવા જોઈએ. ક્રમ = પહેલું ચોક્કસ ("માલિક કોણ" = માલિક, નામ નહીં).
+const YOU = raw(['તમે', 'તમારું', 'તમારી', 'તમારો', 'તમને', 'તમારા', 'તું', 'તારું', 'તારી', 'તને', 'આપ', 'આપનું', 'એપ', 'એપનું', 'એપની', 'એપમાં', 'એપ્લિકેશન', 'જાણકાર', 'સાથી', 'બોટ',
+  'tame', 'tamaru', 'tamari', 'tamne', 'tu', 'taru', 'tane', 'aap', 'apnu', 'you', 'your', 'app', 'application', 'jankar', 'janakar', 'sathi', 'bot']);
+const FAQ = [
+  ['ai', ['એઆઈ', 'ai', 'રોબોટ', 'robot', 'માણસ', 'manas', 'human', 'chatgpt', 'gpt', 'ગુગલ', 'google'], false],
+  ['owner', ['માલિક', 'malik', 'owner', 'બનાવી', 'બનાવનાર', 'banavi', 'banavnar', 'developer', 'કંપની', 'company', 'krupa', 'કૃપા', 'પ્રકાશક'], false],
+  ['contact', ['સંપર્ક', 'sampark', 'contact', 'ઈમેલ', 'ઇમેલ', 'email', 'mail', 'gmail'], false],
+  ['suggest', ['સૂચન', 'suchan', 'suggestion', 'ફરિયાદ', 'fariyad', 'complaint', 'feedback', 'ભૂલ જણાવવી', 'ભૂલ', 'bhul'], false],
+  ['free', ['મફત', 'mafat', 'free', 'ચાર્જ', 'charge', 'પૈસા લાગે', 'paisa lage', 'રૂપિયા લાગે'], true],
+  ['govt', ['સરકારી', 'sarkari', 'government', 'govt', 'સરકારની', 'sarkar'], true],
+  ['apply', ['ભરી આપો', 'કરી આપો', 'કરી આપશો', 'ભરી આપશો', 'bhari apo', 'kari apo', 'kari apso', 'bhari apso', 'કઢાવી આપો', 'kadhavi apo'], false],
+  ['status', ['સ્ટેટસ', 'status', 'મંજૂર', 'manjur', 'approve', 'approved', 'શું થયું', 'su thayu', 'shu thayu'], false],
+  ['trust', ['સાચી', 'સાચું', 'sachi', 'sachu', 'ભરોસો', 'bharoso', 'વિશ્વાસ', 'vishvas', 'ખોટી', 'khoti', 'source'], false],
+  ['privacy', ['ગોપનીયતા', 'privacy', 'ડેટા', 'data', 'સુરક્ષિત', 'safe', 'સેફ'], true],
+  ['share', ['શેર', 'share', 'મોકલવી', 'મોકલું', 'moklu', 'moklvi', 'મિત્રો', 'mitro'], true],
+  ['install', ['ઇન્સ્ટોલ', 'install', 'ડાઉનલોડ', 'download', 'પ્લે સ્ટોર', 'play store', 'playstore'], false],
+  ['news', ['નવી યોજના', 'નવું શું', 'navi yojana', 'navu shu', 'new', 'latest', 'આજે શું નવું'], false],
+  ['saved', ['સેવ', 'save', 'saved'], false],
+  ['offline', ['ઇન્ટરનેટ', 'internet', 'નેટ વગર', 'net vagar', 'offline', 'ઓફલાઇન'], false],
+  ['language', ['અંગ્રેજી', 'english', 'હિન્દી', 'hindi', 'ભાષા', 'bhasha', 'language'], false],
+  ['look', ['અક્ષર', 'akshar', 'font', 'ઝૂમ', 'zoom', 'ડાર્ક', 'dark', 'મોટા અક્ષર', 'દેખાવ', 'dekhav'], false],
+  ['operator', ['vce', 'csc', 'ઓપરેટર', 'operator', 'digital hub', 'doc hub', 'ઝેરોક્ષ', 'xerox', 'ડિજિટલ હબ'], false],
+  ['work', ['કામ', 'મદદ', 'kam', 'madad', 'help', 'work', 'વાપરવી', 'વાપરવું', 'vaparvi', 'vaparvu', 'use', 'શકો', 'sako', 'pucu', 'પૂછું', 'પૂછવું', 'puchvu'], true],
+  ['name', ['નામ', 'કોણ', 'nam', 'name', 'kon', 'who'], true],
+  ['bye', ['બાય', 'bye', 'આવજો', 'avjo', 'ટાટા', 'tata'], false],
+].map(([id, words, needYou]) => [id, words.map((w) => tokens(w)), needYou]);
+const FAQ_WORDS = FAQ.flatMap(([, ws]) => ws.flat());
+
+/** એપ વિશેનો સવાલ? → id. બીજો કોઈ ચોક્કસ શબ્દ બચે ("આવકના દાખલાની ફી") તો નહીં. */
+export function faqOf(qt) {
+  const you = qt.some((q) => YOU.some((w) => listHit(q, w)));
+  const hits = FAQ.filter(([, ws, needYou]) => (!needYou || you) && ws.some((p) => p.length && p.every((x) => qt.some((q) => listHit(q, x)))));
+  if (!hits.length) return '';
+  const left = qt.filter((q) => !FILLER.has(q) && !WEAK.has(q) && !intentWord(q) && !YOU.some((w) => listHit(q, w)) && !FAQ_WORDS.some((w) => listHit(q, w)) && !GREET.includes(q));
+  return left.length ? '' : hits[0][0];
+}
 
 // ---------- index ----------
 /**
@@ -255,6 +293,7 @@ function helplineFor(ix, qt) {
  * જવાબ. ctx = { lastId } (છેલ્લે વાત કરેલું કાર્ડ, આગળના સવાલ માટે).
  * પાછું: { type, ... }
  *  greet | thanks | empty
+ *  faq   { id }                      — એપ વિશેનો સવાલ (નામ, કામ, સંપર્ક…)
  *  item  { item, intents, also }     — એક કાર્ડ, પૂછેલો ભાગ (also = નજીકનાં બીજાં)
  *  pick  { items, intents }          — "આમાંથી કયું?" (નજીકનાં 2–5)
  *  cat   { cat, items }              — વર્ગની યોજના
@@ -274,6 +313,10 @@ export function answer(ix, question, ctx = {}) {
     if (qt.some((q) => THANKS.includes(q))) return { type: 'thanks' };
     if (qt.some((q) => GREET.includes(q))) return { type: 'greet' };
   }
+
+  // એપ વિશે: નામ, કામ, સંપર્ક, માલિક…
+  const faq = faqOf(qt);
+  if (faq) return { type: 'faq', id: faq };
 
   // ફ્રોડ / OTP
   if (hasAny(qt, FRAUD)) {

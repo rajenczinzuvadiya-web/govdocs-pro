@@ -69,7 +69,34 @@ const CASES = [
   ['passport fee', 'item', 'passport', 'fee'],
   ['વિધવા પેન્શન ના પુરાવા', 'item', 'ganga-swarupa-sahay', 'docs'],
   ['મારા પૈસા કપાઈ ગયા', 'fraud'],
-  ['ઝેરોક્ષ', 'none'],
+  ['ઝેરોક્ષ', 'faq', 'operator'],
+  // એપ વિશે
+  ['તમારું નામ શું છે?', 'faq', 'name'],
+  ['tamaru nam shu che', 'faq', 'name'],
+  ['તમે કોણ છો', 'faq', 'name'],
+  ['તમે શું કામ કરો છો', 'faq', 'work'],
+  ['tame shu madad kari sako', 'faq', 'work'],
+  ['શું તમે AI છો?', 'faq', 'ai'],
+  ['આ એપનો માલિક કોણ છે', 'faq', 'owner'],
+  ['app koni che malik', 'faq', 'owner'],
+  ['સંપર્ક કેવી રીતે કરવો', 'faq', 'contact'],
+  ['email', 'faq', 'contact'],
+  ['સૂચન આપવું છે', 'faq', 'suggest'],
+  ['એપ મફત છે?', 'faq', 'free'],
+  ['આ સરકારી એપ છે?', 'faq', 'govt'],
+  ['મારું ફોર્મ ભરી આપો', 'faq', 'apply'],
+  ['મારી અરજીનું સ્ટેટસ', 'faq', 'status'],
+  ['માહિતી સાચી છે?', 'faq', 'trust'],
+  ['app share kevi rite karvi', 'faq', 'share'],
+  ['play store', 'faq', 'install'],
+  ['નવી યોજના', 'faq', 'news'],
+  ['અક્ષર મોટા કરવા', 'faq', 'look'],
+  ['english ma', 'faq', 'language'],
+  ['આવજો', 'faq', 'bye'],
+  // એપ શબ્દ સાથે પણ યોજનાનો સવાલ FAQ નહીં
+  ['મફત ગેસ', 'item', 'pm-ujjwala'],
+  ['રેશનકાર્ડમાં નામ', 'item', 'ration-card'],
+  ['આવકના દાખલાની ફી', 'item', 'income-certificate', 'fee'],
   ['pincode', 'none'],
   ['asdf qwer', 'none'],
   // આગળનો સવાલ: છેલ્લું કાર્ડ યાદ
@@ -78,7 +105,7 @@ const CASES = [
   ['ક્યાં અરજી કરવી', 'item', 'pm-kisan', 'where', { lastId: 'pm-kisan' }],
 ];
 
-const idOf = (r) => (r.item ? r.item.id : r.cat ? r.cat.id : r.event ? r.event.id : r.helplines && r.helplines.length === 1 ? String(r.helplines[0].number) : '');
+const idOf = (r) => (r.type === 'faq' ? r.id : r.item ? r.item.id : r.cat ? r.cat.id : r.event ? r.event.id : r.helplines && r.helplines.length === 1 ? String(r.helplines[0].number) : '');
 let ok = 0;
 const bad = [];
 for (const [q, type, id, intent, ctx] of CASES) {
