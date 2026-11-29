@@ -58,7 +58,7 @@
   <script>
     // સેવ કરેલો દેખાવ અને ઝૂમ પહેલા જ લાગુ (સફેદ-કાળું ઝબકે નહીં)
     try {
-      var t = JSON.parse(localStorage.getItem('gj:theme') || '"auto"');
+      var t = JSON.parse(localStorage.getItem('gj:theme') || '"light"');
       if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
       var s = JSON.parse(localStorage.getItem('gj:shade') || '""');
       if (s === 'soft' || s === 'softer' || s === 'black') document.documentElement.dataset.shade = s;
@@ -137,7 +137,7 @@
 
   <nav class="tabs" id="tabs" aria-label="નીચેનું મેનુ"></nav>
   <div id="drawer"></div>
-  <a class="fab" id="fab" href="#/sathi" aria-label="જાણકાર સાથી: સવાલ પૂછો"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-i="chat"/></svg><span class="fab-l fab-long">જાણકાર સાથી</span><span class="fab-l fab-short">સાથી</span></a>
+  <a class="fab" id="fab" href="#/sathi" aria-label="જાણકાર સાથી: સવાલ પૂછો"><img class="fab-logo" src="icons/logo.webp" alt="" width="28" height="28" aria-hidden="true"><span class="fab-l fab-long">જાણકાર સાથી</span><span class="fab-l fab-short">સાથી</span></a>
   <button class="totop" id="totop" type="button" aria-label="ઉપર જાઓ" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span>ઉપર જાઓ</span></button>
 
   <div id="modal"></div>
