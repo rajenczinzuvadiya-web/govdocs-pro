@@ -346,7 +346,7 @@ function homeResults() {
   if (!q) return '';
   const hits = [...visible(state.schemes), ...state.docs].filter((s) => searchText(s).includes(q)).slice(0, 30);
   return `
-    <a class="find-cta sathi-cta" href="#/sathi?q=${encodeURIComponent(homeQuery.trim())}">${lineTile('chat', 'blue')}<span><b>જાણકાર સાથીને પૂછો</b><small>${esc(homeQuery.trim())}</small></span>${icon('chev', 'ic-sm chev')}</a>
+    <a class="find-cta sathi-cta" href="#/sathi" data-action="sathi-open" data-q="${esc(homeQuery.trim())}">${lineTile('chat', 'blue')}<span><b>જાણકાર સાથીને પૂછો</b><small>${esc(homeQuery.trim())}</small></span>${icon('chev', 'ic-sm chev')}</a>
     <h2 class="section-title">${icon('search')}શોધનું પરિણામ <span class="count">${hits.length}</span></h2>
     ${itemList(hits, 'કંઈ મળ્યું નહીં. બીજો શબ્દ લખી જુઓ, જેમ કે "પેન્શન" કે "aavak".')}`;
 }
@@ -1253,7 +1253,7 @@ function viewContact(params) {
   const ev = params && params.get('event') ? state.events.find((x) => x.id === params.get('event')) : null;
   const title = item ? item.title : ev ? ev.title : '';
   // જાણકાર સાથીમાં જવાબ ન મળ્યો ("અમને જણાવો"): વ્યક્તિએ પોતે લખેલો સવાલ, મોકલે ત્યારે જ જાય
-  const asked = params && params.get('q') ? String(params.get('q')).slice(0, 200) : '';
+  const asked = String(sathi.contact || '').slice(0, 200);
   const page = item ? itemHref(item) : ev ? `#/event/${ev.id}` : asked ? '#/sathi' : '#/contact';
   // યુઝર 25/11/26: વોટ્સએપ / ઈમેલમાં પણ "શેના વિશે" આપોઆપ — કાર્ડનું નામ અને લિંક, પછી વ્યક્તિ પોતાનું લખે
   const link = item ? pageUrl(item) : ev ? eventUrl(ev) : '';
@@ -1291,7 +1291,8 @@ function viewContact(params) {
 // ચેટ જેવો દેખાવ, જવાબ js/sathi.js માંથી (એઆઈ નહીં, સર્વર નહીં). ચેટ ફક્ત આ ટૅબની મેમરીમાં:
 // એપ બંધ કરો કે ફરી ખોલો એટલે સાફ. સવાલ analytics માં પણ નહીં.
 
-const sathi = { log: [], lastId: '', ix: null, ixFor: null };
+// pending: હોમની શોધમાંથી આવેલો સવાલ; contact: "અમને જણાવો" નો સવાલ — સરનામામાં (#/…?q=) નહીં, જેથી ક્યાંય ન નોંધાય
+const sathi = { log: [], lastId: '', ix: null, ixFor: null, pending: '', contact: '' };
 
 function sathiIndex() {
   if (!sathi.ix || sathi.ixFor !== state.schemes) {
@@ -1433,7 +1434,6 @@ function sathiFaq(id) {
 /** સવાલ → બોટના પરપોટાનું લખાણ (HTML) + છેલ્લું કાર્ડ */
 function sathiReply(q) {
   const a = sathiAnswer(sathiIndex(), q, { lastId: sathi.lastId });
-  const ask = encodeURIComponent(q);
   switch (a.type) {
     case 'greet':
       return `<p>🙏 નમસ્તે! યોજના, દાખલા, પુરાવા કે ફોન નંબર વિશે પૂછો.</p>${sampleChips()}`;
@@ -1470,7 +1470,7 @@ function sathiReply(q) {
     default:
       return `<p>માફ કરશો, આ સવાલ બરાબર સમજાયો નહીં. યોજના કે દાખલાનું નામ લખી જુઓ, જેમ કે "વૃદ્ધ પેન્શન" કે "aavak no dakhlo".</p>
         ${a.items && a.items.length ? `<p class="sb-muted">કદાચ આ:</p><div class="sb-list">${a.items.map(sbRow).join('')}</div>` : ''}
-        <div class="sb-chips"><a class="chip" href="#/find">${icon('search', 'ic-sm')}તમારા માટે યોજના શોધો</a><a class="chip" href="#/contact?q=${ask}">${icon('message', 'ic-sm')}અમને જણાવો</a></div>`;
+        <div class="sb-chips"><a class="chip" href="#/find">${icon('search', 'ic-sm')}તમારા માટે યોજના શોધો</a><a class="chip" href="#/contact" data-action="sathi-contact" data-q="${esc(q)}">${icon('message', 'ic-sm')}અમને જણાવો</a></div>`;
   }
 }
 
@@ -1553,9 +1553,10 @@ function sathiAsk(q) {
 }
 
 function sathiAfterRender(params) {
-  const q = params && params.get('q');
+  const q = sathi.pending || (params && params.get('q'));
+  sathi.pending = '';
   if (q) {
-    history.replaceState(null, '', '#/sathi');
+    if (params && params.get('q')) history.replaceState(null, '', '#/sathi');
     sathiAsk(q);
   } else if (sathi.log.length) {
     const log = document.getElementById('sathi-log');
@@ -2111,6 +2112,7 @@ async function sendContact(form) {
   const r = await sendFeedback({ kind, message, title, page, name, phone });
   btn.disabled = false;
   if (r === 'ok') {
+    sathi.contact = '';
     form.reset();
     say(`✓ આભાર, મોકલ્યું.${phone ? ' જરૂર હશે તો વોટ્સએપ પર જવાબ આપીશું.' : ''}`);
     toast('આભાર, એડમિનને મોકલ્યું.');
@@ -2168,6 +2170,9 @@ $view.addEventListener('click', async (e) => {
 
   // જાણકાર સાથી: નમૂનાનો સવાલ, "પુરાવા / લાભ…" ચિપ, "કઈ યોજના?" માંથી પસંદ, નવી ચેટ
   if (action === 'sathi-ask') return sathiAsk(el.dataset.q);
+  // લિંક એમ જ ખૂલે; સવાલ ફક્ત મેમરીમાં
+  if (action === 'sathi-open') sathi.pending = el.dataset.q || '';
+  if (action === 'sathi-contact') sathi.contact = el.dataset.q || '';
   if (action === 'sathi-part' || action === 'sathi-pick') {
     const s = findItem(id);
     if (!s) return;
@@ -2356,6 +2361,8 @@ document.addEventListener(
 
 window.addEventListener('hashchange', () => {
   inAppNavigations++;
+  // "અમને જણાવો" નો સવાલ ફક્ત એ જ વખતના સંપર્ક પેજ માટે
+  if (currentRoute().name !== 'contact') sathi.contact = '';
   closeViewer();
   closeModal();
   closeDrawer();
