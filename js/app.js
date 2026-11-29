@@ -1373,6 +1373,63 @@ function helpRow(h) {
   return `<div class="sb-help"><a class="sb-row" href="#/help/${esc(h.number)}">${lineTile('call', safeTone(h.tone || 'green'))}<span class="sb-rt"><b>${esc(num)} · ${esc(h.title)}</b>${h.about ? `<small>${esc(h.about)}</small>` : ''}</span>${icon('chev', 'ic-sm chev')}</a><a class="chip chip-call" href="tel:${esc(h.number)}">${icon('call', 'ic-sm')}ફોન કરો</a></div>`;
 }
 
+// એપ વિશેના સવાલ (યુઝર 29/11/26): નામ, કામ, સંપર્ક, સૂચન, માલિક… — js/sathi.js → faqOf
+// માલિકનું વ્યક્તિગત નામ ચેટમાં નહીં (નિયમ: ફક્ત "અમારા વિશે" માં પ્રકાશક), અહીં KruPa Digital Hub.
+const chipLink = (href, ic, label, ext = false) => `<a class="chip" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${icon(ic, 'ic-sm')}${esc(label)}</a>`;
+const chipRow = (...c) => `<div class="sb-chips">${c.filter(Boolean).join('')}</div>`;
+function sathiFaq(id) {
+  const c = APP.contact || {};
+  const k = APP.krupa || {};
+  const P = (t) => `<p>${t}</p>`;
+  switch (id) {
+    case 'name':
+      return P(`🙏 હું <b>જાણકાર સાથી</b> છું, ${esc(APP.name)} એપનો મદદગાર. યોજના, દાખલા, પુરાવા કે ફોન નંબર વિશે પૂછો.`) + sampleChips();
+    case 'ai':
+      return P('ના, હું એઆઈ નથી. હું ફક્ત જાણકારમાં લખેલી માહિતીમાંથી જવાબ આપું છું, જે સત્તાવાર સાઇટ પરથી તૈયાર થઈ છે. કંઈ મનથી બનાવતો નથી; જે માહિતી ન હોય તે સાચું કહી દઉં છું.');
+    case 'work':
+      return P('હું આમાં મદદ કરું છું:') + dots(['યોજના કોને મળે, કેટલો લાભ, કયા પુરાવા જોઈએ', 'આવક, જાતિ, આધાર જેવા દાખલા ક્યાં કઢાવવા', 'જન્મ, લગ્ન, અવસાન જેવા પ્રસંગે શું કરવું', 'જરૂરી ફોન નંબર અને ફ્રોડથી બચવું', 'એપ કેવી રીતે વાપરવી']) + P(`<span class="sb-muted">અરજી, દાખલો કે સહાય અમે આપતા નથી.</span>`) + sampleChips();
+    case 'owner':
+      return P(`${esc(APP.name)} <b>KruPa Digital Hub</b> ની એપ છે. વધુ માહિતી "અમારા વિશે" માં.`) + chipRow(chipLink('#/about', 'info', 'અમારા વિશે'), chipLink('#/contact', 'message', 'સંપર્ક અને સૂચન'));
+    case 'contact':
+      return P('અમારો સંપર્ક:') + chipRow(c.email && chipLink(`mailto:${c.email}`, 'mail', c.email), c.whatsapp && chipLink(`https://wa.me/${c.whatsapp}`, 'chat', 'વોટ્સએપ', true), chipLink('#/contact', 'message', 'અહીં જ લખીને મોકલો')) + P('<span class="sb-muted">આધાર, બેંક નંબર કે OTP ક્યારેય ન મોકલો. અમે ક્યારેય માંગતા નથી.</span>');
+    case 'suggest':
+      return P('ભૂલ દેખાય, કંઈ ખૂટતું હોય કે સૂચન હોય તો લખીને મોકલો. ચકાસીને સુધારીશું.') + chipRow(chipLink('#/contact', 'message', 'સંપર્ક અને સૂચન'));
+    case 'free':
+      return P(`હા, ${esc(APP.name)} સંપૂર્ણ મફત છે, લોગિન પણ નથી. માહિતી માટે કોઈ પૈસા માંગે તો આપશો નહીં.`);
+    case 'govt':
+      return P(`ના, ${esc(APP.name)} ખાનગી માહિતી એપ છે, સરકારી એપ નથી અને સરકાર સાથે જોડાયેલી નથી. અરજી સત્તાવાર સાઇટ પર કે કચેરીમાં જ થાય.`) + chipRow(chipLink('#/disclaimer', 'alert', 'ડિસ્ક્લેમર'));
+    case 'apply':
+      return P('અમે અરજી કે ફોર્મ ભરતા નથી, ફક્ત માહિતી આપીએ છીએ. અરજી સત્તાવાર સાઇટ પર જાતે, અથવા ગ્રામ પંચાયતના VCE, CSC કે જન સેવા કેન્દ્ર પર થાય.') + P('<span class="sb-muted">યોજના કે દાખલાનું નામ લખો, તો પુરાવા અને સત્તાવાર લિંક બતાવું.</span>');
+    case 'status':
+      return P('તમારી અરજીનું સ્ટેટસ અમે જોઈ શકતા નથી; અમારી પાસે કોઈની અરજી નથી. જે સત્તાવાર સાઇટ પર અરજી કરી ત્યાં, કે અરજીની પહોંચ લઈ કચેરીમાં પૂછો.') + P('<span class="sb-muted">યોજનાનું નામ લખો, તો સત્તાવાર લિંક બતાવું.</span>');
+    case 'trust':
+      return P('માહિતી સરકારી વેબસાઇટ, ઠરાવ અને સત્તાવાર જાહેરાત વાંચીને સરળ શબ્દોમાં લખી છે. દરેક કાર્ડમાં સ્રોતની લિંક અને "છેલ્લે અપડેટ" તારીખ છે. નિયમ બદલાતા રહે છે, એટલે અરજી પહેલાં સત્તાવાર સાઇટ પર ચકાસો.') + chipRow(chipLink('#/contact', 'message', 'ભૂલ જણાવો'), chipLink('#/disclaimer', 'alert', 'ડિસ્ક્લેમર'));
+    case 'privacy':
+      return P('તમારી પ્રોફાઇલ, સેવ કરેલું અને આ ચેટ ફક્ત તમારા ફોનમાં રહે છે. અમે આધાર, બેંક વિગત કે OTP ક્યારેય માંગતા નથી.') + chipRow(chipLink('#/privacy', 'lock', 'ગોપનીયતા નીતિ'));
+    case 'share':
+      return P('એપ મિત્રો અને કુટુંબને મોકલો, એક ટેપમાં:') + `<div class="sb-chips"><a class="chip chip-wa" href="${shareAppLink()}" target="_blank" rel="noopener">${icon('share', 'ic-sm')}વોટ્સએપ પર એપ મોકલો</a></div>`;
+    case 'install':
+      return APP.playStore && APP.playStore.live
+        ? P('Play Store પરથી ઇન્સ્ટોલ કરો:') + chipRow(chipLink(`https://play.google.com/store/apps/details?id=${APP.playStore.id}`, 'download', 'Play Store', true))
+        : P('Play Store પર જલદી આવશે. હાલ ફોનમાં: Chrome → ઉપર જમણે ⋮ → "Add to Home screen" કે "Install app".') + (canInstall() ? `<div class="sb-chips"><button type="button" class="chip" data-install>${icon('download', 'ic-sm')}એપ ઇન્સ્ટોલ કરો</button></div>` : '');
+    case 'news':
+      return P('નવી માહિતી, ચાલુ ફોર્મ અને જરૂરી ચેતવણી "આજે શું નવું" માં.') + chipRow(chipLink('#/today', 'bell', 'આજે શું નવું'), chipLink('#/all', 'book', 'બધી યોજના'));
+    case 'saved':
+      return P('યોજના ખોલી "સેવ કરો" દબાવો. સેવ કરેલી યોજના "સેવ કરેલ" માં મળે, અને છેલ્લી તારીખ પહેલાં યાદ આવે.') + chipRow(chipLink('#/saved', 'star', 'સેવ કરેલ'));
+    case 'offline':
+      return P('હા, એક વાર ખોલ્યા પછી યોજના, દાખલા અને હું (સાથી) નેટ વગર પણ ચાલીએ છીએ. ફક્ત ફોટા અને સત્તાવાર લિંક માટે નેટ જોઈએ.');
+    case 'language':
+      return P(`હાલ ${esc(APP.name)} ગુજરાતીમાં છે. અંગ્રેજી અક્ષરમાં ગુજરાતી લખો તો પણ સમજું, જેમ કે "aavak no dakhlo".`);
+    case 'look':
+      return P('અક્ષર મોટા-નાના અને ડાર્ક દેખાવ "પ્રોફાઇલ અને સેટિંગ" માં.') + chipRow(chipLink('#/profile', 'user', 'પ્રોફાઇલ અને સેટિંગ'));
+    case 'operator':
+      return P('ઓપરેટર માટે KruPa ની બીજી બે એપ:') + chipRow(k.digitalHub && chipLink(k.digitalHub, 'forms', 'KruPa Digital Hub: VCE ફોર્મ ભરો અને પ્રિન્ટ', true), k.docHub && chipLink(k.docHub, 'copy', 'KruPa Doc Hub: ઝેરોક્ષ દુકાન, ફોટો પરથી A4', true));
+    case 'bye':
+      return P('🙏 આવજો! જરૂર પડે ત્યારે ફરી પૂછજો.');
+  }
+  return '';
+}
+
 /** સવાલ → બોટના પરપોટાનું લખાણ (HTML) + છેલ્લું કાર્ડ */
 function sathiReply(q) {
   const a = sathiAnswer(sathiIndex(), q, { lastId: sathi.lastId });
@@ -1382,6 +1439,8 @@ function sathiReply(q) {
       return `<p>🙏 નમસ્તે! યોજના, દાખલા, પુરાવા કે ફોન નંબર વિશે પૂછો.</p>${sampleChips()}`;
     case 'thanks':
       return '<p>🙏 આભાર. બીજું કંઈ પૂછવું હોય તો લખો.</p>';
+    case 'faq':
+      return sathiFaq(a.id);
     case 'item':
       sathi.lastId = a.item.id;
       return sathiItem(a.item, a.intents, a.also || []);
@@ -1419,13 +1478,13 @@ const bubble = (who, html) => `<div class="sb ${who}"><div class="sb-in">${html}
 
 function sathiWelcome() {
   return bubble('bot', `<p>🙏 નમસ્તે! હું <b>જાણકાર સાથી</b>. યોજના, દાખલા, પુરાવા કે ફોન નંબર વિશે પૂછો.</p>
-    <p class="sb-muted">જવાબ ${APP.name}ની માહિતીમાંથી. અરજી કે સહાય અમે આપતા નથી.</p>
+    <p class="sb-muted">${icon('lock', 'ic-sm')}<span>જવાબ ${APP.name}ની માહિતીમાંથી. સવાલ ફક્ત આ ફોનમાં રહે છે, ક્યાંય મોકલાતો નથી.</span></p>
     <div class="sathi-phone-only">${sampleChips()}</div>`);
 }
 
 function viewSathi() {
   return `
-    ${pageHead('જાણકાર સાથી', 'યોજના, દાખલા કે ફોન નંબર વિશે પૂછો', 'chat', '#/')}
+    <div class="sathi-head">${pageHead('જાણકાર સાથી', 'યોજના, દાખલા કે ફોન નંબર વિશે પૂછો', 'chat', '#/')}<button type="button" class="btn sathi-new" data-action="sathi-clear"${sathi.log.length ? '' : ' hidden'}>${icon('refresh', 'ic-sm')}નવી ચેટ</button></div>
     <div class="sathi">
       <div class="sathi-main">
         <div class="sathi-log" id="sathi-log" aria-live="polite">${sathiWelcome()}${sathi.log.map((m) => bubble(m.who, m.html)).join('')}</div>
@@ -1433,7 +1492,6 @@ function viewSathi() {
           <input id="sathi-q" type="text" maxlength="200" enterkeyhint="send" placeholder="અહીં સવાલ લખો…" aria-label="સવાલ લખો">
           <button class="btn btn-primary sathi-send" type="submit" aria-label="મોકલો">${icon('send')}</button>
         </form>
-        <p class="sathi-note">${icon('lock', 'ic-sm')}<span>સવાલ ફક્ત આ ફોનમાં રહે છે, ક્યાંય મોકલાતો નથી.</span>${sathi.log.length ? `<button type="button" class="linkish" data-action="sathi-clear">નવી ચેટ</button>` : ''}</p>
       </div>
       <aside class="sathi-side">
         <div class="card side-box">
@@ -1460,8 +1518,8 @@ function sathiPush(meText, botHtml) {
   const log = document.getElementById('sathi-log');
   if (!log) return;
   log.insertAdjacentHTML('beforeend', items.map((m) => bubble(m.who, m.html)).join(''));
-  const note = $view.querySelector('.sathi-note');
-  if (note && !note.querySelector('[data-action="sathi-clear"]')) note.insertAdjacentHTML('beforeend', '<button type="button" class="linkish" data-action="sathi-clear">નવી ચેટ</button>');
+  const fresh = $view.querySelector('.sathi-new');
+  if (fresh) fresh.hidden = false;
   const mine = log.querySelectorAll('.sb.me');
   const last = mine[mine.length - 1];
   // જવાબની શરૂઆત દેખાય (ઉપરથી), આખી ચેટના તળિયે નહીં
