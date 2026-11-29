@@ -15,6 +15,7 @@
   --primary-ring: rgba(30, 47, 107, .3);
   --kesari: #d9771c;
   --greet: #c2650f;
+  --kesari-ink: #9c5010; /* કેસરી લખાણ (નાના અક્ષર): આછી પાછળ પર પણ વંચાય, Google તપાસ 29/11/26 */
   --bg: #e8ecf4;
   --surface: #ffffff;
   --ink: #16203d;
@@ -36,7 +37,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --primary: #6c86e0; --primary-soft: rgba(108, 134, 224, .14); --primary-ring: rgba(108, 134, 224, .4);
-    --kesari: #f0a04b; --greet: #f0a04b;
+    --kesari: #f0a04b; --greet: #f0a04b; --kesari-ink: #f0a04b;
     --bg: #0a0f1c; --surface: #18233f; --ink: #f3f5fa; --muted: #a9b4d0; --line: #34426f;
     --ok: #4ade94; --ok-soft: #14352a; --warn: #ffd666; --warn-soft: #3a2e08; --danger: #e2765f; --danger-soft: #3a1c19;
     --sidebar: #101a33; --sidebar-2: #18233f; --on-primary: #0a0f1c; --shadow: none; --shadow-md: none;
@@ -45,7 +46,7 @@
 }
 :root[data-theme="dark"] {
   --primary: #6c86e0; --primary-soft: rgba(108, 134, 224, .14); --primary-ring: rgba(108, 134, 224, .4);
-  --kesari: #f0a04b; --greet: #f0a04b;
+  --kesari: #f0a04b; --greet: #f0a04b; --kesari-ink: #f0a04b;
   --bg: #0a0f1c; --surface: #18233f; --ink: #f3f5fa; --muted: #a9b4d0; --line: #34426f;
   --ok: #4ade94; --ok-soft: #14352a; --warn: #ffd666; --warn-soft: #3a2e08; --danger: #e2765f; --danger-soft: #3a1c19;
   --sidebar: #101a33; --sidebar-2: #18233f; --on-primary: #0a0f1c; --shadow: none; --shadow-md: none;
@@ -264,6 +265,7 @@ button { font: inherit; color: inherit; }
 .drawer .side-nav { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
 
 /* ફૂટર: દરેક પેજના તળિયે, ફક્ત માહિતીનાં પેજની એક હાર + © */
+.gj-wait .foot { display: none; }
 .foot { border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: .85rem; }
 .foot-links { display: none; flex-wrap: wrap; justify-content: center; gap: 0 1.1rem; padding: .6rem 1rem 0; }
 .foot-links a { display: inline-flex; align-items: center; min-height: 2.5rem; color: var(--muted); text-decoration: none; }
@@ -834,7 +836,7 @@ fieldset.card > legend + * { clear: both; }
 
 /* "અમારી બીજી એપ" (17/11/26): હોમના છેલ્લે, Digital Hub / Doc Hub ના મુખ્ય પાના જેવું */
 .oapps { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line); text-align: center; }
-.oapps-kick { font-size: .875rem; font-weight: 700; color: var(--kesari); }
+.oapps-kick { font-size: .875rem; font-weight: 700; color: var(--kesari-ink); }
 .oapps-grid { display: grid; gap: 1rem; margin: 1.25rem auto 0; max-width: 64rem; }
 @media (min-width: 768px) { .oapps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .oapp { position: relative; display: grid; justify-items: center; align-content: start; gap: .6rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: 1.5rem; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); text-decoration: none; transition: transform .15s, box-shadow .15s, border-color .15s; }
@@ -842,7 +844,7 @@ fieldset.card > legend + * { clear: both; }
 .oapp img { width: 64px; height: 64px; border-radius: 1rem; }
 .oapp b { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
 .oapp-head { font-size: 1.1rem; font-weight: 700; }
-.oapp-head em { font-style: normal; color: var(--kesari); }
+.oapp-head em { font-style: normal; color: var(--kesari-ink); }
 .oapp small { font-size: .9rem; color: var(--muted); }
 .oapp .oapp-go { position: absolute; top: 1rem; right: 1rem; color: var(--muted); }
 .oapp:hover .oapp-go { color: var(--primary); }

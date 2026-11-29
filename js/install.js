@@ -73,7 +73,7 @@ function bannerHtml(st) {
       ? `<button type="button" class="ib-go" data-install-go>${st === 'play' ? 'ડાઉનલોડ' : 'ઇન્સ્ટોલ'}</button>`
       : '';
   return `
-    <img src="icons/icon-192.png" alt="" width="44" height="44">
+    <img src="icons/logo.webp" alt="" width="44" height="44">
     <div class="ib-t"><b>જાણકાર એપ</b>${lines.join('')}</div>
     ${btn}
     <button type="button" class="ib-x" data-install-close aria-label="બંધ કરો">${icon('close', 'ic-sm')}</button>`;

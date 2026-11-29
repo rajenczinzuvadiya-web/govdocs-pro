@@ -81,15 +81,21 @@ const calm = (v) =>
 const calmCard = (s) => ({ ...calm(s), unsure: { benefit: /⚠/.test(s.benefit || ''), fee: /⚠/.test(s.fee || '') } });
 
 async function loadData() {
-  const get = (f) => fetch('data/' + f, { cache: 'no-cache' }).then((r) => r.json());
+  // index.html માં ડેટા JS ની સાથે જ મંગાવાય છે (window.__gjData, 29/11/26: Google ની સ્પીડ તપાસ). પહેલી વાર એ વાપરવો,
+  // "ફરી પ્રયત્ન" માં નવો. બધી ફાઇલ એકસાથે (પહેલાં ત્રણ વારમાં એક પછી એક આવતી, એટલે હોમ મોડું દેખાતું).
+  const pre = window.__gjData || {};
+  window.__gjData = null;
+  const get = (f) => (pre[f] || fetch('data/' + f, { cache: 'no-cache' })).then((r) => r.json());
+  const helplines = get('helplines.json').catch(() => null);
   try {
-    const [s, u, d, ev] = await Promise.all([
+    const [s, u, d, ev, es, dh] = await Promise.all([
       get('schemes.json'),
       get('updates.json'),
       get('documents.json').catch(() => ({})),
       get('events.json').catch(() => ({})),
+      get('essentials.json').catch(() => ({})),
+      get('dhyan.json').catch(() => ({})),
     ]);
-    const [es, dh] = await Promise.all([get('essentials.json').catch(() => ({})), get('dhyan.json').catch(() => ({}))]);
     state.dhyan = (dh.items || []).filter((x) => x && x.text && DHYAN_TYPES[x.type]);
     state.essentials = { all: es.all || [], roles: es.roles || {} };
     // પોસ્ટમાં લખેલી છેલ્લી તારીખ (itemId + lastDate) યોજના પર પણ લાગે (js/news.js, યુઝર 27/11/26)
@@ -110,11 +116,8 @@ async function loadData() {
   } catch {
     state.error = true;
   }
-  try {
-    state.helplines = (await get('helplines.json')).helplines || [];
-  } catch {
-    /* નંબરનું પેજ ખાલી સંદેશ બતાવશે */
-  }
+  // નંબરનું પેજ: ન મળે તો ખાલી સંદેશ
+  state.helplines = ((await helplines) || {}).helplines || state.helplines || [];
   state.loaded = true;
 }
 
@@ -670,8 +673,8 @@ function viewMust() {
 function otherApps() {
   const k = APP.krupa || {};
   const apps = [
-    k.digitalHub && { id: 'digitalhub', href: k.digitalHub, logo: 'icons/digital-hub.png', name: 'KruPa Digital Hub', head: 'આપનું કામ, <em>હવે ઝડપી અને સરળ</em>', line: 'VCE / ઓપરેટર માટે: અરજી અને દાખલાનાં ફોર્મ ઝડપથી ભરી A4 પર પ્રિન્ટ.' },
-    k.docHub && { id: 'dochub', href: k.docHub, logo: 'icons/doc-hub.png', name: 'KruPa Doc Hub', head: 'સમય બચાવો, <em>સરળ અને ઝડપી કામ</em>', line: 'ઝેરોક્ષ / પ્રિન્ટની દુકાન માટે: ફોટો → સીધો, સાફ A4 / PDF' },
+    k.digitalHub && { id: 'digitalhub', href: k.digitalHub, logo: 'icons/digital-hub.webp', name: 'KruPa Digital Hub', head: 'આપનું કામ, <em>હવે ઝડપી અને સરળ</em>', line: 'VCE / ઓપરેટર માટે: અરજી અને દાખલાનાં ફોર્મ ઝડપથી ભરી A4 પર પ્રિન્ટ.' },
+    k.docHub && { id: 'dochub', href: k.docHub, logo: 'icons/doc-hub.webp', name: 'KruPa Doc Hub', head: 'સમય બચાવો, <em>સરળ અને ઝડપી કામ</em>', line: 'ઝેરોક્ષ / પ્રિન્ટની દુકાન માટે: ફોટો → સીધો, સાફ A4 / PDF' },
   ].filter(Boolean);
   if (!apps.length) return '';
   return `
@@ -698,7 +701,7 @@ function followUs() {
       <p class="oapps-kick">અમને ફોલો કરો</p>
       <p class="follow-name">KruPa Digital Hub</p>
       <div class="follow-grid">${links
-        .map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener" data-social="${esc(l.id)}" aria-label="${esc(l.action)}"><span class="fl-ic" style="background:${esc(l.color)}">${socialIcon(l.id)}</span><span class="fl-t"><b>${esc(l.label)}</b><small>${esc(l.verb || 'ફોલો કરો')}</small></span>${icon('external', 'ic-sm fl-go')}</a>`)
+        .map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener" data-social="${esc(l.id)}"><span class="fl-ic" style="background:${esc(l.color)}">${socialIcon(l.id)}</span><span class="fl-t"><b>${esc(l.label)}</b><small>${esc(l.verb || 'ફોલો કરો')}</small></span>${icon('external', 'ic-sm fl-go')}</a>`)
         .join('')}</div>
     </section>`;
 }
@@ -1189,7 +1192,7 @@ function viewAbout() {
   return `
     ${pageHead(pg.title, '', 'info', '#/')}
     <section class="about-hero">
-      <img src="icons/icon-192.png" alt="" width="72" height="72">
+      <img src="icons/logo.webp" alt="" width="72" height="72">
       <div class="ah-t"><h2 class="wordmark">${esc(APP.name)}</h2><p>${esc(pg.sub)}</p>
         <p class="ah-tags"><span>${icon('published', 'ic-sm')}મફત</span><span>${icon('lock', 'ic-sm')}લોગિન વગર</span><span>${icon('book', 'ic-sm')}સરળ ગુજરાતી</span></p>
       </div>
@@ -1336,7 +1339,7 @@ function openDrawer() {
     <div class="drawer" role="dialog" aria-modal="true" aria-label="મેનુ">
       <button class="drawer-bg" type="button" data-drawer-close aria-label="બંધ કરો"></button>
       <aside>
-        <div class="drawer-head"><a class="side-brand" href="#/"><img src="icons/icon-192.png" alt="" width="32" height="32"><span class="wordmark">${esc(APP.name)}</span></a>
+        <div class="drawer-head"><a class="side-brand" href="#/"><img src="icons/logo.webp" alt="" width="32" height="32"><span class="wordmark">${esc(APP.name)}</span></a>
           <button type="button" data-drawer-close aria-label="બંધ કરો">${icon('close')}</button></div>
         <nav class="side-nav">${navLinks()}</nav>
       </aside>
@@ -1684,6 +1687,8 @@ function render(keep = false) {
   const y = window.scrollY;
   const { name, arg, params } = currentRoute();
   let html;
+  // લોડ થાય ત્યાં સુધી ફૂટર છુપું: નહીં તો ઉપર દેખાઈ પછી નીચે કૂદે (Google તપાસમાં "layout shift", 29/11/26)
+  document.documentElement.classList.toggle('gj-wait', !state.loaded);
   if (!state.loaded) html = '<div class="empty">લોડ થાય છે…</div>';
   else if (state.error && !state.schemes.length)
     html = `<div class="empty">માહિતી લોડ ન થઈ. ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયત્ન કરો.<br><br><button class="btn btn-primary" data-action="retry">ફરી પ્રયત્ન કરો</button></div>`;
