@@ -10,6 +10,7 @@ import { canInstall, setupInstall } from './install.js';
 import { openViewer, closeViewer } from './viewer.js';
 import { trackPage, trackEvent } from './analytics.js';
 import { NEWS_TYPES, applyPostDates, buildNews, dueItems } from './news.js';
+import { buildIndex, answer as sathiAnswer } from './sathi.js';
 
 const state = {
   schemes: [],
@@ -345,6 +346,7 @@ function homeResults() {
   if (!q) return '';
   const hits = [...visible(state.schemes), ...state.docs].filter((s) => searchText(s).includes(q)).slice(0, 30);
   return `
+    <a class="find-cta sathi-cta" href="#/sathi?q=${encodeURIComponent(homeQuery.trim())}">${lineTile('chat', 'blue')}<span><b>જાણકાર સાથીને પૂછો</b><small>${esc(homeQuery.trim())}</small></span>${icon('chev', 'ic-sm chev')}</a>
     <h2 class="section-title">${icon('search')}શોધનું પરિણામ <span class="count">${hits.length}</span></h2>
     ${itemList(hits, 'કંઈ મળ્યું નહીં. બીજો શબ્દ લખી જુઓ, જેમ કે "પેન્શન" કે "aavak".')}`;
 }
@@ -1250,7 +1252,9 @@ function viewContact(params) {
   const item = params && params.get('about') ? findItem(params.get('about')) : null;
   const ev = params && params.get('event') ? state.events.find((x) => x.id === params.get('event')) : null;
   const title = item ? item.title : ev ? ev.title : '';
-  const page = item ? itemHref(item) : ev ? `#/event/${ev.id}` : '#/contact';
+  // જાણકાર સાથીમાં જવાબ ન મળ્યો ("અમને જણાવો"): વ્યક્તિએ પોતે લખેલો સવાલ, મોકલે ત્યારે જ જાય
+  const asked = params && params.get('q') ? String(params.get('q')).slice(0, 200) : '';
+  const page = item ? itemHref(item) : ev ? `#/event/${ev.id}` : asked ? '#/sathi' : '#/contact';
   // યુઝર 25/11/26: વોટ્સએપ / ઈમેલમાં પણ "શેના વિશે" આપોઆપ — કાર્ડનું નામ અને લિંક, પછી વ્યક્તિ પોતાનું લખે
   const link = item ? pageUrl(item) : ev ? eventUrl(ev) : '';
   const about = title ? `${APP.name}: "${title}" વિશે ભૂલ / સૂચન\n${link}\n\n` : `${APP.name} વિશે:\n`;
@@ -1275,13 +1279,217 @@ function viewContact(params) {
           <label class="field">નામ<input name="name" type="text" maxlength="60" autocomplete="name"></label>
           <label class="field">મોબાઇલ નંબર<input name="phone" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="જવાબ જોઈએ તો"></label>
         </div>
-        <label class="field">શું લખવું છે?<textarea name="message" rows="5" maxlength="1000" placeholder="દા.ત. ફી બદલાઈ છે, નવી યોજના ઉમેરો"></textarea></label>
+        <label class="field">શું લખવું છે?<textarea name="message" rows="5" maxlength="1000" placeholder="દા.ત. ફી બદલાઈ છે, નવી યોજના ઉમેરો">${asked ? esc(`જાણકાર સાથીને પૂછ્યું, જવાબ ન મળ્યો: "${asked}"\n`) : ''}</textarea></label>
         <p class="small muted">આધાર કે બેંક નંબર ન લખો. <a href="#/privacy">ગોપનીયતા નીતિ</a></p>
         <p class="small report-msg" role="status" hidden></p>
         <button class="btn btn-primary btn-block btn-lg" type="submit">${icon('published')}મોકલો</button>
       </form>
     </div>`;
 }
+
+// ---------- જાણકાર સાથી: #/sathi (યુઝર 29/11/26) ----------
+// ચેટ જેવો દેખાવ, જવાબ js/sathi.js માંથી (એઆઈ નહીં, સર્વર નહીં). ચેટ ફક્ત આ ટૅબની મેમરીમાં:
+// એપ બંધ કરો કે ફરી ખોલો એટલે સાફ. સવાલ analytics માં પણ નહીં.
+
+const sathi = { log: [], lastId: '', ix: null, ixFor: null };
+
+function sathiIndex() {
+  if (!sathi.ix || sathi.ixFor !== state.schemes) {
+    sathi.ix = buildIndex({ items: [...visible(state.schemes), ...state.docs], events: state.events, helplines: state.helplines, dhyan: state.dhyan, categories: CATEGORIES, groups: state.docGroups });
+    sathi.ixFor = state.schemes;
+  }
+  return sathi.ix;
+}
+
+// નમૂનાના સવાલ: "તમે કોણ છો" પ્રમાણે પહેલાં, પછી બધા માટેના
+const SATHI_FOR = {
+  khedut: 'PM કિસાનમાં શું પુરાવા જોઈએ?',
+  vidyarthi: 'શિષ્યવૃત્તિ કોને મળે?',
+  vrudh: 'વૃદ્ધ પેન્શન કોને મળે?',
+  vidhva: 'ગંગા સ્વરૂપા સહાયનો લાભ',
+  mata: 'સગર્ભા માતા માટે યોજના',
+  yuvan: 'ધંધો શરૂ કરવા લોન',
+  vepari: 'દુકાન નોંધણી ક્યાં કરવી?',
+  divyang: 'દિવ્યાંગ સહાય કોને મળે?',
+};
+const SATHI_ANY = ['આવકનો દાખલો ક્યાં કઢાવવો?', 'આયુષ્માન કાર્ડમાં શું પુરાવા જોઈએ?', 'વૃદ્ધ પેન્શન કોને મળે?', 'ખેડૂત માટે કઈ યોજના છે?', 'એમ્બ્યુલન્સ નંબર'];
+function sathiSamples() {
+  const mine = ((state.profile && state.profile.categories) || []).map((c) => SATHI_FOR[c]).filter(Boolean);
+  return [...new Set([...mine.slice(0, 2), ...SATHI_ANY])].slice(0, 5);
+}
+const sampleChips = () => `<div class="sb-chips">${sathiSamples().map((q) => `<button type="button" class="chip" data-action="sathi-ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
+
+// પૂછેલો ભાગ: [મથાળું, આઇકન, અંદરનું]. કાર્ડમાં વિગત ન હોય તો સાચું કહેવું ("આ વિગત નથી").
+const SATHI_PART_LABEL = { who: 'કોને મળે', benefit: 'લાભ', docs: 'પુરાવા', fee: 'ફી', validity: 'માન્યતા', date: 'છેલ્લી તારીખ', where: 'ક્યાં અરજી' };
+function sathiPart(s, part) {
+  const k = kindText(s);
+  const p = (t) => `<p>${esc(t)}</p>`;
+  switch (part) {
+    case 'who':
+      return [k.who, 'users', s.eligibility && s.eligibility.length ? dots(s.eligibility) : p('આ વિગત હજુ લખી નથી. પૂરું પેજ કે સત્તાવાર સાઇટ જુઓ.')];
+    case 'benefit':
+      return [k.benefit, 'gift', s.benefit ? p(s.benefit) : p('આ વિગત હજુ લખી નથી.')];
+    case 'docs':
+      return [`જરૂરી પુરાવા${s.documents && s.documents.length ? ` (${s.documents.length})` : ''}`, 'list', s.documents && s.documents.length ? dots(s.documents) : p('પુરાવાની યાદી હજુ લખી નથી.')];
+    case 'fee':
+      return ['ફી', 'banknote', p(s.fee || (isDoc(s) ? 'ફીની વિગત હજુ લખી નથી. કચેરી કે સત્તાવાર સાઇટ પર પૂછો.' : 'યોજનામાં અરજીની ફી લખેલી નથી. સરકારી યોજનામાં સામાન્ય રીતે ફી હોતી નથી.'))];
+    case 'validity':
+      return ['માન્યતા', 'hourglass', p(s.validity || 'માન્યતાની વિગત લખેલી નથી.')];
+    case 'date':
+      return ['છેલ્લી તારીખ', 'calendar', p(isDoc(s) ? 'દસ્તાવેજ માટે છેલ્લી તારીખ નથી, જરૂર પડે ત્યારે કઢાવી શકાય.' : s.lastDate ? `${formatDate(s.lastDate)} — ${deadlineText(s).text}` : 'ચાલુ યોજના: હાલ છેલ્લી તારીખ જાહેર નથી.')];
+    case 'where': {
+      const src = (s.sources && s.sources.length ? s.sources : [{ label: s.source, url: s.officialLink }]).filter((x) => x && x.url && pic(x.url) === x.url);
+      return ['ક્યાં અરજી', 'external', `<p>અરજી સત્તાવાર સાઇટ પર કે કચેરીમાં જ થાય. ${APP.name} ફક્ત માહિતી આપે છે.</p>${src.length ? `<div class="sb-links">${src.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${icon('external', 'ic-sm')}${esc(x.label || x.url)}</a>`).join('')}</div>` : ''}`];
+    }
+  }
+  return null;
+}
+const partBlock = (t) => (t ? `<div class="sb-part"><h3>${icon(t[1], 'ic-sm')}${esc(t[0])}</h3>${t[2]}</div>` : '');
+
+// કાર્ડની હાર: રંગીન tile + નામ + એક લીટી + ›
+const sbRow = (s) => `<a class="sb-row" href="${itemHref(s)}">${itemTile(s, state.profile)}<span class="sb-rt"><b>${esc(s.title)}</b>${s.summary ? `<small>${esc(s.summary)}</small>` : ''}</span>${icon('chev', 'ic-sm chev')}</a>`;
+
+function sathiItem(s, intents, also = []) {
+  const parts = intents.filter((x) => SATHI_PART_LABEL[x]);
+  const shown = parts.length ? parts : ['benefit', 'docs'];
+  const body = parts.length
+    ? parts.map((x) => partBlock(sathiPart(s, x))).join('')
+    : `${s.summary ? `<p>${esc(s.summary)}</p>` : ''}${s.benefit ? partBlock(sathiPart(s, 'benefit')) : ''}${s.documents && s.documents.length ? `<p class="sb-muted">${icon('list', 'ic-sm')}${s.documents.length} પુરાવા જોઈએ — નીચે "પુરાવા" દબાવો.</p>` : ''}`;
+  const more = ['who', 'benefit', 'docs', 'fee', 'where'].filter((x) => !(parts.length ? parts : ['benefit']).includes(x));
+  const wa = 'https://wa.me/?text=' + encodeURIComponent(shareText(s));
+  return `
+    ${sbRow(s)}
+    ${body}
+    <div class="sb-chips">
+      ${more.map((x) => `<button type="button" class="chip" data-action="sathi-part" data-id="${esc(s.id)}" data-part="${x}">${SATHI_PART_LABEL[x]}</button>`).join('')}
+      <a class="chip" href="${itemHref(s)}">${icon('book', 'ic-sm')}પૂરું પેજ</a>
+      <a class="chip chip-wa" href="${wa}" target="_blank" rel="noopener">${icon('share', 'ic-sm')}વોટ્સએપ પર મોકલો</a>
+    </div>
+    ${also.length ? `<p class="sb-muted">આ પણ જુઓ:</p><div class="sb-chips">${also.map((x) => `<button type="button" class="chip" data-action="sathi-pick" data-id="${esc(x.id)}" data-parts="${esc(shown.join(','))}">${esc(shortTitle(x.title))}</button>`).join('')}</div>` : ''}`;
+}
+
+function helpRow(h) {
+  const num = h.display || h.number;
+  return `<div class="sb-help"><a class="sb-row" href="#/help/${esc(h.number)}">${lineTile('call', safeTone(h.tone || 'green'))}<span class="sb-rt"><b>${esc(num)} · ${esc(h.title)}</b>${h.about ? `<small>${esc(h.about)}</small>` : ''}</span>${icon('chev', 'ic-sm chev')}</a><a class="chip chip-call" href="tel:${esc(h.number)}">${icon('call', 'ic-sm')}ફોન કરો</a></div>`;
+}
+
+/** સવાલ → બોટના પરપોટાનું લખાણ (HTML) + છેલ્લું કાર્ડ */
+function sathiReply(q) {
+  const a = sathiAnswer(sathiIndex(), q, { lastId: sathi.lastId });
+  const ask = encodeURIComponent(q);
+  switch (a.type) {
+    case 'greet':
+      return `<p>🙏 નમસ્તે! યોજના, દાખલા, પુરાવા કે ફોન નંબર વિશે પૂછો.</p>${sampleChips()}`;
+    case 'thanks':
+      return '<p>🙏 આભાર. બીજું કંઈ પૂછવું હોય તો લખો.</p>';
+    case 'item':
+      sathi.lastId = a.item.id;
+      return sathiItem(a.item, a.intents, a.also || []);
+    case 'pick':
+      return `<p>કઈ ${a.items.every(isDoc) ? 'વસ્તુ' : 'યોજના'} વિશે પૂછો છો?</p><div class="sb-list">${a.items
+        .map((s) => `<button type="button" class="sb-row" data-action="sathi-pick" data-id="${esc(s.id)}" data-parts="${esc((a.intents || []).join(','))}">${itemTile(s, state.profile)}<span class="sb-rt"><b>${esc(s.title)}</b>${s.summary ? `<small>${esc(s.summary)}</small>` : ''}</span>${icon('chev', 'ic-sm chev')}</button>`)
+        .join('')}</div>`;
+    case 'cat': {
+      const list = sortForProfile(a.items, state.profile);
+      return `<p><b>${esc(a.cat.label)}</b> માટે ${list.length} યોજના છે. થોડી અહીં:</p><div class="sb-list">${list.slice(0, 5).map(sbRow).join('')}</div>
+        <div class="sb-chips"><a class="chip" href="#/for/${esc(a.cat.id)}">${icon('list', 'ic-sm')}બધી ${list.length} યોજના</a><a class="chip" href="#/find">${icon('search', 'ic-sm')}તમારા માટે યોજના શોધો</a></div>`;
+    }
+    case 'event': {
+      const e = a.event;
+      const items = [...new Set(e.items.map((it) => it.itemId).filter(Boolean))].map(findItem).filter(Boolean);
+      return `<a class="sb-row" href="#/event/${esc(e.id)}"><span class="tile tone-blue" aria-hidden="true">${esc(e.icon || '')}</span><span class="sb-rt"><b>${esc(e.title)}</b>${e.summary ? `<small>${esc(e.summary)}</small>` : ''}</span>${icon('chev', 'ic-sm chev')}</a>
+        ${items.length ? `<p class="sb-muted">આ પ્રસંગમાં કામ આવે:</p><div class="sb-list">${items.slice(0, 5).map(sbRow).join('')}</div>` : ''}`;
+    }
+    case 'help':
+      return `<p>${a.helplines.length > 1 ? 'જરૂરી ફોન નંબર:' : 'આ નંબર પર ફોન કરો:'}</p><div class="sb-list">${a.helplines.slice(0, 11).map(helpRow).join('')}</div>${a.helplines.length === 1 ? '<p class="sb-muted">જીવ જોખમમાં હોય તો 112.</p>' : ''}`;
+    case 'fraud':
+      return `<div class="sb-part sb-warn"><h3>${icon('alert', 'ic-sm')}ધ્યાન રાખો</h3>${dots(a.notes.map((n) => n.text))}</div>
+        ${a.helplines.length ? `<div class="sb-list">${a.helplines.map(helpRow).join('')}</div>` : ''}
+        <div class="sb-chips"><a class="chip" href="#/dhyan">${icon('bell', 'ic-sm')}બધી સૂચના</a></div>`;
+    case 'empty':
+      return '';
+    default:
+      return `<p>માફ કરશો, આ સવાલ બરાબર સમજાયો નહીં. યોજના કે દાખલાનું નામ લખી જુઓ, જેમ કે "વૃદ્ધ પેન્શન" કે "aavak no dakhlo".</p>
+        ${a.items && a.items.length ? `<p class="sb-muted">કદાચ આ:</p><div class="sb-list">${a.items.map(sbRow).join('')}</div>` : ''}
+        <div class="sb-chips"><a class="chip" href="#/find">${icon('search', 'ic-sm')}તમારા માટે યોજના શોધો</a><a class="chip" href="#/contact?q=${ask}">${icon('message', 'ic-sm')}અમને જણાવો</a></div>`;
+  }
+}
+
+const bubble = (who, html) => `<div class="sb ${who}"><div class="sb-in">${html}</div></div>`;
+
+function sathiWelcome() {
+  return bubble('bot', `<p>🙏 નમસ્તે! હું <b>જાણકાર સાથી</b>. યોજના, દાખલા, પુરાવા કે ફોન નંબર વિશે પૂછો.</p>
+    <p class="sb-muted">જવાબ ${APP.name}ની માહિતીમાંથી. અરજી કે સહાય અમે આપતા નથી.</p>
+    <div class="sathi-phone-only">${sampleChips()}</div>`);
+}
+
+function viewSathi() {
+  return `
+    ${pageHead('જાણકાર સાથી', 'યોજના, દાખલા કે ફોન નંબર વિશે પૂછો', 'chat', '#/')}
+    <div class="sathi">
+      <div class="sathi-main">
+        <div class="sathi-log" id="sathi-log" aria-live="polite">${sathiWelcome()}${sathi.log.map((m) => bubble(m.who, m.html)).join('')}</div>
+        <form class="sathi-form" id="sathi-form" autocomplete="off">
+          <input id="sathi-q" type="text" maxlength="200" enterkeyhint="send" placeholder="અહીં સવાલ લખો…" aria-label="સવાલ લખો">
+          <button class="btn btn-primary sathi-send" type="submit" aria-label="મોકલો">${icon('send')}</button>
+        </form>
+        <p class="sathi-note">${icon('lock', 'ic-sm')}<span>સવાલ ફક્ત આ ફોનમાં રહે છે, ક્યાંય મોકલાતો નથી.</span>${sathi.log.length ? `<button type="button" class="linkish" data-action="sathi-clear">નવી ચેટ</button>` : ''}</p>
+      </div>
+      <aside class="sathi-side">
+        <div class="card side-box">
+          <h3>${icon('idea')}આવું પૂછો</h3>
+          ${sampleChips()}
+        </div>
+        <div class="card side-box">
+          <h3>${icon('message')}જવાબ ન મળ્યો?</h3>
+          <p class="small muted">ભૂલ દેખાય કે કંઈ ખૂટતું હોય તો અમને જણાવો.</p>
+          <a class="btn btn-block" href="#/contact">${icon('message')}સંપર્ક અને સૂચન</a>
+        </div>
+      </aside>
+    </div>`;
+}
+
+const coarse = () => matchMedia('(pointer: coarse)').matches;
+
+/** મારો પરપોટો + બોટનો જવાબ ઉમેરો (આખું પેજ ફરી દોર્યા વગર) */
+function sathiPush(meText, botHtml) {
+  const items = [{ who: 'me', html: esc(meText) }, ...(botHtml ? [{ who: 'bot', html: botHtml }] : [])];
+  sathi.log.push(...items);
+  // ઘણી લાંબી ચેટ મેમરી ન રોકે
+  if (sathi.log.length > 80) sathi.log.splice(0, sathi.log.length - 80);
+  const log = document.getElementById('sathi-log');
+  if (!log) return;
+  log.insertAdjacentHTML('beforeend', items.map((m) => bubble(m.who, m.html)).join(''));
+  const note = $view.querySelector('.sathi-note');
+  if (note && !note.querySelector('[data-action="sathi-clear"]')) note.insertAdjacentHTML('beforeend', '<button type="button" class="linkish" data-action="sathi-clear">નવી ચેટ</button>');
+  const mine = log.querySelectorAll('.sb.me');
+  const last = mine[mine.length - 1];
+  // જવાબની શરૂઆત દેખાય (ઉપરથી), આખી ચેટના તળિયે નહીં
+  if (last) last.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
+function sathiAsk(q) {
+  q = String(q || '').trim().slice(0, 200);
+  if (!q) return;
+  sathiPush(q, sathiReply(q));
+}
+
+function sathiAfterRender(params) {
+  const q = params && params.get('q');
+  if (q) {
+    history.replaceState(null, '', '#/sathi');
+    sathiAsk(q);
+  } else if (sathi.log.length) {
+    const log = document.getElementById('sathi-log');
+    const mine = log && log.querySelectorAll('.sb.me');
+    if (mine && mine.length) mine[mine.length - 1].scrollIntoView({ block: 'start' });
+  }
+  if (!coarse()) {
+    const inp = document.getElementById('sathi-q');
+    if (inp) inp.focus({ preventScroll: true });
+  }
+}
+
 
 // ---------- ખોખું: બાજુનું મેનુ, નીચેનાં ટેબ, "વધુ", 👤 મેનુ, ઝૂમ, દેખાવ, શોધ (KruPa Digital Hub જેવું) ----------
 
@@ -1291,6 +1499,7 @@ const NAV = [
   { route: 'docs', href: '#/docs', ic: 'folder', label: 'દસ્તાવેજ ગાઇડ', short: 'દસ્તાવેજ' },
   { route: 'events', href: '#/events', ic: 'calendar', label: 'જીવનના પ્રસંગ', short: 'પ્રસંગ' },
   { route: 'find', href: '#/find', ic: 'search', label: 'તમારા માટે યોજના' },
+  { route: 'sathi', href: '#/sathi', ic: 'chat', label: 'જાણકાર સાથી' },
   { route: 'saved', href: '#/saved', ic: 'star', label: 'સેવ કરેલ' },
   { route: 'help', href: '#/help', ic: 'call', label: 'જરૂરી ફોન નંબર' },
   { group: 'મદદ' },
@@ -1673,7 +1882,7 @@ function currentRoute() {
   return { name: parts[0] || 'home', arg: decodeURIComponent(parts[1] || ''), params: new URLSearchParams(query) };
 }
 
-const VIEW_NAMES = ['home', 'all', 'docs', 'events', 'event', 'scheme', 'saved', 'today', 'help', 'profile', 'contact', 'for', 'must', 'dhyan', 'find', ...Object.keys(INFO_PAGES)];
+const VIEW_NAMES = ['home', 'all', 'docs', 'events', 'event', 'scheme', 'saved', 'today', 'help', 'profile', 'contact', 'for', 'must', 'dhyan', 'find', 'sathi', ...Object.keys(INFO_PAGES)];
 const views_known = (n) => VIEW_NAMES.includes(n);
 
 function currentTab() {
@@ -1709,11 +1918,14 @@ function render(keep = false) {
       must: viewMust,
       dhyan: viewDhyan,
       find: () => viewFind(params),
+      sathi: viewSathi,
     };
     html = INFO_PAGES[name] ? viewInfo(name) : (views[name] || viewHome)();
   }
   stopDhyan();
   $view.innerHTML = html;
+  // ચેટમાં નીચેનું ખાનું: જમણે નીચેનું "જાણકાર સાથી" બટન અને "ઉપર જાઓ" ન જોઈએ
+  document.documentElement.classList.toggle('on-sathi', name === 'sathi' && state.loaded);
   if (name === 'home' || !views_known(name)) startDhyan(), startTyping();
   // ટૅબ / શોધનું નામ: પેજનું મથાળું + એપનું નામ (હોમ પર લાંબું, index.html જેવું) — યુઝર 25/11/26
   const h1 = $view.querySelector('h1');
@@ -1722,6 +1934,7 @@ function render(keep = false) {
   if (name === 'today' && state.loaded) store.setSeenUpdates(state.updates.map((u) => u.id));
   renderBell();
   window.scrollTo(0, keep ? y : 0);
+  if (name === 'sathi' && state.loaded && !state.error) sathiAfterRender(params);
   if (state.loaded) trackPage(document.title);
 }
 
@@ -1733,6 +1946,14 @@ $view.addEventListener('submit', (e) => {
   const form = e.target;
   e.preventDefault();
   if (form.id === 'contact-form') return sendContact(form);
+  if (form.id === 'sathi-form') {
+    const inp = form.querySelector('#sathi-q');
+    const q = inp.value;
+    inp.value = '';
+    // ફોનમાં કીબોર્ડ બંધ, એટલે જવાબ દેખાય
+    if (coarse()) inp.blur();
+    return sathiAsk(q);
+  }
   if (form.id === 'find') {
     const fd = new FormData(form);
     const one = (k) => String(fd.get(k) || '').trim();
@@ -1865,6 +2086,23 @@ $view.addEventListener('click', async (e) => {
     e.preventDefault();
     if (inAppNavigations > 0) history.back();
     else location.hash = el.getAttribute('href') || '#/';
+  }
+
+  // જાણકાર સાથી: નમૂનાનો સવાલ, "પુરાવા / લાભ…" ચિપ, "કઈ યોજના?" માંથી પસંદ, નવી ચેટ
+  if (action === 'sathi-ask') return sathiAsk(el.dataset.q);
+  if (action === 'sathi-part' || action === 'sathi-pick') {
+    const s = findItem(id);
+    if (!s) return;
+    sathi.lastId = s.id;
+    const parts = action === 'sathi-part' ? [el.dataset.part] : (el.dataset.parts || '').split(',').filter(Boolean);
+    const me = action === 'sathi-part' ? `${shortTitle(s.title)}: ${SATHI_PART_LABEL[el.dataset.part] || ''}` : s.title;
+    return sathiPush(me, sathiItem(s, parts));
+  }
+  if (action === 'sathi-clear') {
+    sathi.log = [];
+    sathi.lastId = '';
+    render();
+    return;
   }
 
   if (action === 'share-sheet') {
