@@ -569,6 +569,26 @@ const findChips = (name, items, val, type = 'radio') =>
   `<div class="fchips">${items.map(([v, t]) => `<label class="fchip"><input type="${type}" name="${name}" value="${esc(v)}" ${(Array.isArray(val) ? val.includes(v) : val === v) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div>`;
 const findBox = (ic, label, body, cls = '') => `<fieldset class="fbox ${cls}"><legend>${icon(ic, 'ic-sm')}${label}</legend>${body}</fieldset>`;
 
+// યોજના શોધો: "કેમ લાગુ પડે" ની એક લીટી (યુઝર 29/11/26)
+function findWhy(r, a) {
+  const labels = r.why.map((c) => CATEGORY_BY_ID[c] && CATEGORY_BY_ID[c].label).filter(Boolean);
+  const parts = [labels.length ? `તમે ${labels.join(', ')} છો` : 'બધા માટેની યોજના'];
+  const text = `${r.s.title} ${r.s.summary || ''} ${r.s.eligibility || ''}`;
+  if (a.bpl === 'yes' && /BPL|બીપીએલ/.test(text)) parts.push('BPL');
+  if (a.area === 'village' && /ગ્રામ્ય|ગામ/.test(text)) parts.push('ગામમાં રહો છો');
+  if (a.area === 'city' && /શહેર/.test(text)) parts.push('શહેરમાં રહો છો');
+  return labels.length || parts.length > 1 ? `લાગુ પડે કારણ: ${parts.join(', ')}` : parts[0];
+}
+function findShareText(results) {
+  const list = results.slice(0, 15).map((r, i) => `${i + 1}. ${waLine(r.s.title)}\n${pageUrl(r.s)}`);
+  return waJoin([
+    ['*તમને લાગુ પડી શકે એવી યોજના*'],
+    list,
+    results.length > 15 ? [`અને બીજી ${results.length - 15}. બધી જુઓ: ${appUrl()}#/find`] : null,
+    ['આ અંદાજ છે. છેલ્લો નિર્ણય સત્તાવાર નિયમ પ્રમાણે.'],
+  ]);
+}
+
 function viewFind() {
   const a = findAnswers();
   const cats = CATEGORIES.filter((c) => c.id !== 'samanya').map((c) => [c.id, c.label]);
@@ -592,7 +612,11 @@ function viewFind() {
     </form>
     ${findShown ? `
       <h2 class="section-title" id="find-res">${icon('list')}તમને લાગુ પડી શકે <span class="count">${results.length}</span></h2>
-      ${results.length ? `<ul class="tgrid">${results.map((r) => itemCard(r.s)).join('')}</ul>
+      ${results.length ? `<div class="find-tools">
+          <button type="button" class="btn" data-action="find-save-all">${icon('star')}<span>${results.every((r) => store.isSaved(r.s.id)) ? 'બધી સેવ થયેલ' : 'બધી સેવ કરો'}</span></button>
+          <a class="btn btn-wa" href="https://wa.me/?text=${encodeURIComponent(findShareText(results))}" target="_blank" rel="noopener">${icon('share')}વોટ્સએપ પર યાદી મોકલો</a>
+        </div>
+        <ul class="tgrid">${results.map((r) => tcard(itemHref(r.s), itemThumb(r.s), r.s.title, '', `<span class="tc-line find-why">${icon('info', 'ic-sm')}${esc(findWhy(r, a))}</span>`)).join('')}</ul>
         <p class="muted find-note">આ અંદાજ છે. છેલ્લો નિર્ણય સત્તાવાર નિયમ પ્રમાણે — કાર્ડ ખોલી "કોને મળે" વાંચો.</p>` : '<div class="empty">કોઈ યોજના મળી નહીં. એક-બે જવાબ ખાલી રાખી ફરી જુઓ.</div>'}` : ''}`;
 }
 
@@ -1550,7 +1574,7 @@ function viewSathi() {
       <section class="sathi-win" aria-label="જાણકાર સાથી ચેટ">
         <header class="sathi-bar">
           <a class="sathi-back" href="#/" data-action="back" aria-label="પાછા">${icon('arrow')}</a>
-          <span class="sathi-av" aria-hidden="true"><img src="icons/logo.webp" alt="" width="40" height="40"></span>
+          <span class="sathi-av" aria-hidden="true"><img src="icons/sathi.webp" alt="" width="40" height="40"></span>
           <div class="sathi-who"><h1>જાણકાર સાથી</h1><p>યોજના, દાખલા અને ફોન નંબરની માહિતી</p></div>
           <button type="button" class="sathi-new" data-action="sathi-clear" aria-label="ચેટ સાફ કરો" title="ચેટ સાફ કરો"${sathi.log.length ? '' : ' hidden'}>${icon('trash')}</button>
         </header>
@@ -1616,7 +1640,7 @@ function sathiAfterRender(params) {
   const q = sathi.pending || (params && params.get('q'));
   sathi.pending = '';
   if (q) {
-    if (params && params.get('q')) history.replaceState(null, '', '#/sathi');
+    if (params && params.get('q')) history.replaceState(history.state, '', '#/sathi');
     sathiAsk(q);
   } else if (sathi.log.length) {
     const log = document.getElementById('sathi-log');
@@ -2310,6 +2334,15 @@ $view.addEventListener('click', async (e) => {
     applyLook();
     render(true);
   }
+  if (action === 'find-save-all') {
+    const ids = findSchemes(state.schemes, findAnswers()).map((r) => r.s.id);
+    const saved = store.getSaved();
+    const add = ids.filter((x) => !saved.includes(x));
+    store.setSaved([...saved, ...add]);
+    el.innerHTML = `${icon('star', 'ic filled')}<span>બધી સેવ થયેલ</span>`;
+    toast(add.length ? `${add.length} યોજના સેવ થઈ ✓ "સેવ કરેલ" માં મળશે.` : 'બધી પહેલેથી સેવ છે ✓');
+    return;
+  }
   if (action === 'save') {
     const s = findItem(id);
     const now = store.toggleSaved(id);
@@ -2431,7 +2464,48 @@ document.addEventListener(
   true
 );
 
+// ---------- પાછા બટન + લાંબા સમય પછી ફરી ખોલો (યુઝર 29/11/26) ----------
+// દરેક પેજને ક્રમ (history.state.gi): 0 = એપ ખૂલી ત્યારનું પેજ. ઇન્સ્ટોલ કરેલી એપ 30 મિનિટ કે વધુ બંધ (પાછળ)
+// રહી હોય તો ફરી ખોલતાં હોમ, અને જૂનાં પેજ પાછા બટનમાં નહીં (હોમ પર પાછા = એપ બંધ), બીજી એપ જેવું.
+const IDLE_HOME_MS = 30 * 60 * 1000;
+const histIdx = () => (history.state && Number.isInteger(history.state.gi) ? history.state.gi : null);
+if (histIdx() === null) history.replaceState({ ...(history.state || {}), gi: 0 }, '');
+let lastIdx = histIdx() || 0;
+let hiddenAt = 0;
+let idleReset = false;
+let replacing = false;
+const homeInPlace = () => {
+  replacing = true;
+  location.replace('#/');
+};
+const installedApp = () => matchMedia('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://');
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    hiddenAt = Date.now();
+    return;
+  }
+  const away = hiddenAt ? Date.now() - hiddenAt : 0;
+  hiddenAt = 0;
+  if (away < IDLE_HOME_MS || !installedApp()) return;
+  const i = histIdx() || 0;
+  if (i > 0) {
+    idleReset = true;
+    history.go(-i);
+  } else if (currentRoute().name !== 'home') homeInPlace();
+});
+
 window.addEventListener('hashchange', () => {
+  // નવું પેજ = આગળનો ક્રમ; પાછા / આગળ = પોતાનો જૂનો ક્રમ
+  if (histIdx() === null) history.replaceState({ ...(history.state || {}), gi: replacing ? lastIdx : lastIdx + 1 }, '');
+  replacing = false;
+  lastIdx = histIdx();
+  if (idleReset && lastIdx === 0) {
+    idleReset = false;
+    if (currentRoute().name !== 'home') {
+      homeInPlace();
+      return;
+    }
+  }
   inAppNavigations++;
   // "અમને જણાવો" નો સવાલ ફક્ત એ જ વખતના સંપર્ક પેજ માટે
   if (currentRoute().name !== 'contact') sathi.contact = '';
