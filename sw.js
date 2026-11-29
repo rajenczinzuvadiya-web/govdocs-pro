@@ -1,6 +1,6 @@
 // ઑફલાઇન: એપ ફોનમાં સેવ રહે, અને છેલ્લી ડાઉનલોડ થયેલી માહિતી નેટ વગર પણ દેખાય.
 // કોડ બદલો ત્યારે VERSION વધારવું, એટલે યુઝર્સના ફોનમાં નવું વર્ઝન આવે.
-const VERSION = 'v31';
+const VERSION = 'v32';
 const SHELL = `shell-${VERSION}`;
 const DATA = 'data';
 
@@ -34,8 +34,9 @@ const SHELL_FILES = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
-  'icons/digital-hub.png',
-  'icons/doc-hub.png',
+  'icons/digital-hub.webp',
+  'icons/logo.webp',
+  'icons/doc-hub.webp',
 ];
 
 // યોજનાનો ડેટા પણ ઇન્સ્ટોલ વખતે જ ફોનમાં (28/11/26): પહેલી વાર ખોલ્યા પછી તરત નેટ વગર ખોલો તો પણ યોજના દેખાય.

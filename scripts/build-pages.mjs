@@ -89,7 +89,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).repl
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/"><img src="/icons/icon-192.png" alt="" width="36" height="36">${esc(APP.name)}</a>
+  <a class="brand" href="/"><img src="/icons/logo.webp" alt="" width="36" height="36">${esc(APP.name)}</a>
   <a class="open" href="${esc(appHref || '/')}">એપમાં ખોલો</a>
 </header>
 <main>
