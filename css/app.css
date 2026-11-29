@@ -1212,10 +1212,9 @@ html.ib-on .totop { display: none; }
 .on-sathi .fab, .on-sathi .totop { display: none !important; }
 .sathi-cta { margin: 0 0 .75rem; }
 .sathi { display: grid; gap: 1.25rem; }
-.sathi-main { min-width: 0; }
 .sathi-side { display: none; }
 .sathi-log { display: flex; flex-direction: column; gap: .75rem; }
-.sb { display: flex; scroll-margin-top: 5.5rem; }
+.sb { display: flex; }
 .sb.me { justify-content: flex-end; }
 .sb-in { max-width: min(88%, 46rem); padding: .7rem .9rem; border-radius: 1.1rem; font-size: .97rem; line-height: 1.55; overflow-wrap: anywhere; }
 .sb.bot .sb-in { width: 100%; border: 1px solid var(--line); border-bottom-left-radius: .3rem; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
@@ -1250,30 +1249,46 @@ html.ib-on .totop { display: none; }
 .sb-help .chip-call { justify-self: start; min-height: 2.3rem; font-size: .85rem; }
 .sb-links { display: grid; gap: .3rem; margin-top: .4rem; }
 .sb-links a { display: inline-flex; align-items: center; gap: .35rem; color: var(--primary); font-weight: 700; overflow-wrap: anywhere; }
-/* લખવાનું ખાનું: વોટ્સએપની જેમ સ્ક્રીનના સાવ તળિયે (યુઝર 29/11/26). ચેટમાં નીચેનાં ટૅબ અને ફૂટર નહીં. */
+/* અલગ ચેટ સ્ક્રીન (યુઝર 29/11/26): પટ્ટી + ચેટ (અંદર સ્ક્રોલ) + ખાનું. ચેટમાં નીચેનાં ટૅબ અને ફૂટર નહીં. */
 .on-sathi .tabs, .on-sathi .foot { display: none; }
 .on-sathi .main-col { padding-bottom: 0; }
-.on-sathi .wrap { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
-.sathi-form {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: .5rem;
-  padding: .55rem .75rem calc(.55rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 96%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 -4px 16px rgba(0,0,0,.06);
-}
+.sathi-win { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--surface); }
+.sathi-bar { display: flex; align-items: center; gap: .6rem; flex: none; min-height: 3.6rem; padding: .45rem .6rem; border-bottom: 1px solid var(--line); background: var(--surface); }
+.sathi-back { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 999px; color: var(--ink); }
+.sathi-back .ic { transform: rotate(180deg); }
+.sathi-back:hover { background: var(--primary-soft); }
+.sathi-av { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--primary); color: var(--on-primary); }
+.sathi-who { flex: 1; min-width: 0; line-height: 1.25; }
+.sathi-who h1 { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--ink); }
+.sathi-who p { margin: 0; overflow: hidden; color: var(--muted); font-size: .8rem; white-space: nowrap; text-overflow: ellipsis; }
+/* ચેટ સાફ કરો: ← જેવું જ નાનું ગોળ આઇકન (યુઝર 29/11/26: "નવી ચેટ" બટન સારું ન લાગ્યું) */
+.sathi-new { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer; }
+.sathi-new:hover { background: var(--primary-soft); color: var(--primary); }
+.sathi-new[hidden] { display: none; }
+.sathi-log { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem .75rem; background: color-mix(in srgb, var(--primary) 5%, var(--bg)); }
+.sathi-form { display: flex; align-items: center; gap: .5rem; flex: none; padding: .55rem .65rem calc(.55rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
 .sathi-form input {
   flex: 1; min-width: 0; height: 2.9rem; padding: 0 1.1rem; border: 1px solid var(--primary-ring); border-radius: 999px;
   background: var(--bg); color: var(--ink); font: inherit; font-size: 1rem; outline: none;
 }
 .sathi-form input:focus { border-color: var(--primary); background: var(--surface); }
 .sathi-send { flex: none; width: 2.9rem; height: 2.9rem; min-height: 0; padding: 0; border-radius: 999px; }
-.sathi-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
-.sathi-head .page-head { flex: 1; min-width: 0; }
-.sathi-new { flex: none; min-height: 2.4rem; padding: 0 .85rem; font-size: .875rem; }
-.sathi-new[hidden] { display: none; }
-@media (max-width: 479px) { .sathi-head .page-head p { display: none; } }
+/* ફોન / ટૅબ્લેટ: આખી સ્ક્રીન ચેટ (એપની ઉપરની પટ્ટી પણ નહીં) */
+@media (max-width: 1023px) {
+  html.on-sathi, html.on-sathi body { overflow: hidden; }
+  .on-sathi .topbar { display: none; }
+  .on-sathi .sathi-win {
+    position: fixed; left: 0; right: 0; top: var(--sathi-top, 0px); z-index: 50;
+    height: var(--sathi-h, 100vh); height: var(--sathi-h, 100dvh); padding-top: env(safe-area-inset-top);
+  }
+}
 @media (min-width: 1024px) {
-  .sathi { grid-template-columns: minmax(0, 1fr) 21rem; align-items: start; gap: 1.75rem; }
-  .sathi-side { position: sticky; top: 5.5rem; display: grid; gap: 1rem; max-height: calc(100dvh - 11rem); overflow-y: auto; }
+  .sathi { grid-template-columns: minmax(0, 1fr) 21rem; align-items: start; gap: 1.5rem; }
+  .sathi-win { height: calc(100dvh - 65px - 3.5rem); border: 1px solid var(--line); border-radius: 1.1rem; box-shadow: var(--shadow-md); }
+  .sathi-log { padding: 1.25rem 1.5rem; }
+  .sathi-form { padding: .7rem 1rem; }
+  .sathi-side { display: grid; gap: 1rem; }
   .sathi-side .sb-chips { margin-top: .4rem; }
   .sathi-phone-only { display: none; }
-  .sathi-form { left: 16rem; padding-left: 2rem; padding-right: 2rem; }
+  .on-sathi .wrap { padding-top: 1.75rem; padding-bottom: 1.75rem; }
 }

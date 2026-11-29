@@ -1482,17 +1482,24 @@ function sathiWelcome() {
     <div class="sathi-phone-only">${sampleChips()}</div>`);
 }
 
+// યુઝર 29/11/26: "ચેટ અને પેજ ભેગાં લાગે" → વોટ્સએપ જેવી અલગ ચેટ સ્ક્રીન: પોતાની ઉપરની પટ્ટી (← + નામ),
+// વચ્ચે ફક્ત ચેટ (અંદર જ સ્ક્રોલ), નીચે ખાનું. ફોનમાં આખી સ્ક્રીન; કમ્પ્યુટર પર ડાબું મેનુ રહે, ચેટ અલગ બારીમાં.
 function viewSathi() {
   return `
-    <div class="sathi-head">${pageHead('જાણકાર સાથી', 'યોજના, દાખલા કે ફોન નંબર વિશે પૂછો', 'chat', '#/')}<button type="button" class="btn sathi-new" data-action="sathi-clear"${sathi.log.length ? '' : ' hidden'}>${icon('refresh', 'ic-sm')}નવી ચેટ</button></div>
     <div class="sathi">
-      <div class="sathi-main">
+      <section class="sathi-win" aria-label="જાણકાર સાથી ચેટ">
+        <header class="sathi-bar">
+          <a class="sathi-back" href="#/" data-action="back" aria-label="પાછા">${icon('arrow')}</a>
+          <span class="sathi-av" aria-hidden="true">${icon('chat')}</span>
+          <div class="sathi-who"><h1>જાણકાર સાથી</h1><p>યોજના, દાખલા અને ફોન નંબરની માહિતી</p></div>
+          <button type="button" class="sathi-new" data-action="sathi-clear" aria-label="ચેટ સાફ કરો" title="ચેટ સાફ કરો"${sathi.log.length ? '' : ' hidden'}>${icon('trash')}</button>
+        </header>
         <div class="sathi-log" id="sathi-log" aria-live="polite">${sathiWelcome()}${sathi.log.map((m) => bubble(m.who, m.html)).join('')}</div>
         <form class="sathi-form" id="sathi-form" autocomplete="off">
           <input id="sathi-q" type="text" maxlength="200" enterkeyhint="send" placeholder="અહીં સવાલ લખો…" aria-label="સવાલ લખો">
           <button class="btn btn-primary sathi-send" type="submit" aria-label="મોકલો">${icon('send')}</button>
         </form>
-      </div>
+      </section>
       <aside class="sathi-side">
         <div class="card side-box">
           <h3>${icon('idea')}આવું પૂછો</h3>
@@ -1505,6 +1512,19 @@ function viewSathi() {
         </div>
       </aside>
     </div>`;
+}
+
+// ફોનમાં કીબોર્ડ ખૂલે ત્યારે ચેટની ઊંચાઈ દેખાતા ભાગ જેટલી (નહીં તો ખાનું કીબોર્ડ પાછળ જાય)
+function sathiViewport() {
+  const vv = window.visualViewport;
+  const root = document.documentElement;
+  if (!vv || !root.classList.contains('on-sathi')) return root.style.removeProperty('--sathi-h');
+  root.style.setProperty('--sathi-h', `${Math.round(vv.height)}px`);
+  root.style.setProperty('--sathi-top', `${Math.round(vv.offsetTop)}px`);
+}
+if (window.visualViewport) {
+  visualViewport.addEventListener('resize', sathiViewport);
+  visualViewport.addEventListener('scroll', sathiViewport);
 }
 
 const coarse = () => matchMedia('(pointer: coarse)').matches;
@@ -1522,8 +1542,8 @@ function sathiPush(meText, botHtml) {
   if (fresh) fresh.hidden = false;
   const mine = log.querySelectorAll('.sb.me');
   const last = mine[mine.length - 1];
-  // જવાબની શરૂઆત દેખાય (ઉપરથી), આખી ચેટના તળિયે નહીં
-  if (last) last.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  // જવાબની શરૂઆત દેખાય (મારો સવાલ ઉપર), આખી ચેટના તળિયે નહીં — ચેટની અંદર જ સ્ક્રોલ
+  if (last) log.scrollTo({ top: last.offsetTop - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
 function sathiAsk(q) {
@@ -1539,8 +1559,7 @@ function sathiAfterRender(params) {
     sathiAsk(q);
   } else if (sathi.log.length) {
     const log = document.getElementById('sathi-log');
-    const mine = log && log.querySelectorAll('.sb.me');
-    if (mine && mine.length) mine[mine.length - 1].scrollIntoView({ block: 'start' });
+    if (log) log.scrollTop = log.scrollHeight;
   }
   if (!coarse()) {
     const inp = document.getElementById('sathi-q');
@@ -1992,6 +2011,7 @@ function render(keep = false) {
   if (name === 'today' && state.loaded) store.setSeenUpdates(state.updates.map((u) => u.id));
   renderBell();
   window.scrollTo(0, keep ? y : 0);
+  sathiViewport();
   if (name === 'sathi' && state.loaded && !state.error) sathiAfterRender(params);
   if (state.loaded) trackPage(document.title);
 }
@@ -2160,6 +2180,7 @@ $view.addEventListener('click', async (e) => {
     sathi.log = [];
     sathi.lastId = '';
     render();
+    toast('ચેટ સાફ થઈ');
     return;
   }
 
