@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "in.krupadigitalhub.jankar",
+    "sha256_cert_fingerprints": [
+      "AA:40:ED:9F:C9:FD:D9:94:09:37:F2:A6:D5:BD:EF:27:11:72:31:CE:9B:9F:EB:D3:60:39:DB:81:13:18:93:6F"
+    ]
+  }
+}]
