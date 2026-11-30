@@ -102,6 +102,6 @@ https://www.india.gov.in
 |---|---|
 | App icon (512 x 512) | `store/play-icon-512.png` (આખો ચોરસ; ખૂણા Play Store જાતે ગોળ કરે) |
 | Feature graphic (1024 x 500) | `store/feature-graphic.png` |
-| Phone screenshots (2 થી 8) | `store/screenshots/` ના 6 ફોટા |
+| Phone screenshots (2 થી 8) | `store/screenshots/` ના 8 ફોટા (1080×2160; 1 થી 8 ક્રમમાં) |
 
 એપ બદલાય ત્યારે નવા ફોટા: Claude ને લખો "Play Store ના ફોટા ફરી બનાવો".

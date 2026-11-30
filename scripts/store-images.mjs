@@ -1,4 +1,4 @@
-// Play Store માટેના ફોટા બનાવે: store/feature-graphic.png (1024x500) અને store/screenshots/*.png (1080x1920).
+// Play Store માટેના ફોટા બનાવે: store/feature-graphic.png (1024x500) અને store/screenshots/*.png (1080x2160 = 2:1, Play ની મહત્તમ લંબાઈ).
 // ચલાવો:  node scripts/store-images.mjs   (server ની જરૂર નથી: ફાઇલો સીધી browser ને અપાય છે)
 // ચાલુ server પરથી લેવું હોય તો:  APP_URL=http://localhost:8099/ node scripts/store-images.mjs
 import { createRequire } from 'node:module';
@@ -25,18 +25,21 @@ async function serveLocal(ctx) {
 }
 const profile = JSON.stringify({ categories: ['khedut', 'vrudh', 'samanya'], age: '', district: 'રાજકોટ' });
 
+// યાદી + કાર્ડ દબાવ્યા પછીનું પેજ (Play: ફોનના 2–8 ફોટા)
 const shots = [
   ['1-home', '#/'],
   ['2-yojana', '#/all'],
   ['3-vigat', '#/scheme/ganga-swarupa-sahay'],
   ['4-dastavej', '#/docs'],
-  ['5-prasang', '#/event/balak-no-janm'],
-  ['6-farajiyat', '#/must'],
-  ['7-shodho', '#/find'],
+  ['5-dastavej-vigat', '#/scheme/aadhaar-card'],
+  ['6-prasang', '#/events'],
+  ['7-prasang-vigat', '#/event/balak-no-janm'],
+  ['8-farajiyat', '#/must'],
 ];
 
 const b = await chromium.launch();
-const ctx = await b.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, serviceWorkers: 'block' });
+const ctx = await b.newContext({ viewport: { width: 412, height: 824 }, deviceScaleFactor: 1080 / 412, // ફોન જેટલું લખાણ (30/11/26: 360×640 માં બહુ મોટું લાગતું)
+  serviceWorkers: 'block' });
 await serveLocal(ctx);
 const p = await ctx.newPage();
 await p.goto(U, { waitUntil: 'networkidle' });
@@ -49,6 +52,9 @@ for (const [name, route] of shots) {
   }, [profile, route === 'welcome']);
   await p.goto(U + (route === 'welcome' ? '#/' : route), { waitUntil: 'networkidle' });
   await p.reload({ waitUntil: 'networkidle' });
+  await p.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 15000 }).catch(() => {});
+  const broken = await p.evaluate(() => [...document.images].filter((i) => { const r = i.getBoundingClientRect(); return r.width > 0 && r.top < innerHeight; }).filter((i) => i.complete && !i.naturalWidth).length);
+  if (broken) console.log(`FAIL: ${name} માં ${broken} ફોટો ખૂલ્યો નથી`);
   // હોમના ફોટામાં "સૂચન" બટન "ફક્ત માહિતી" લીટી પર ચડી ભૂલ જેવું લાગે (28/11/26) — ફક્ત આ ફોટામાં છુપાવો
   if (name === '1-home') await p.addStyleTag({ content: '.fab { visibility: hidden; }' });
   await p.screenshot({ path: `${OUT}screenshots/${name}.png` });
