@@ -62,7 +62,7 @@ Play Store પર ફરી અપલોડ ફક્ત નામ કે આઇ
    ફોન પહેલાં સફેદ પાછળ આઇકન બતાવશે, પછી એપ પોતાનું splash (આઇકન + "જાણકાર" + લીટી) બતાવી હોમ ખોલશે. Play Store પર splash અલગ અપલોડ કરવાનું નથી.
 7. "Download" દબાવો. એક zip ફાઇલ આવશે.
 8. **zip માંની `signing.keystore` અને `signing-key-info.txt` Google Drive માં સાચવી રાખો.** આ ખોવાય તો એપ ક્યારેય અપડેટ નહીં થાય.
-9. zip માંની `assetlinks.json` Claude ને આપો. Claude તેને વેબસાઇટ પર મૂકશે, એટલે એપ ઉપર બ્રાઉઝરની પટ્ટી વગર ખૂલશે.
+9. zip માંની `assetlinks.json` Claude ને આપો. Claude તેને વેબસાઇટ પર મૂકશે, એટલે એપ ઉપર બ્રાઉઝરની પટ્ટી વગર ખૂલશે. ✓ 30/11/26 (`.well-known/assetlinks.json`, PWABuilder ની ચાવી).
 
 ## પગલું 4: Play Console માં એપ બનાવો
 
@@ -100,6 +100,7 @@ Dashboard માં દરેક કામ પર ક્લિક કરો. જ
 3. "Feedback URL or email address" માં: krupadigitalhub@gmail.com → "Save".
 4. "Countries / regions" ટૅબ → "Add countries / regions" → India ✓ → "Save".
 5. "Create new release" → zip માંની `.aab` ફાઇલ ખેંચીને મૂકો → Release name એમ જ → Release notes: `પહેલું ટેસ્ટ વર્ઝન` → "Next" → "Save" → "Send for review" (પહેલી વાર Google 1–3 દિવસ ચકાસે).
+5b. **Google ની ચાવી (જરૂરી, એક જ વાર):** `.aab` અપલોડ થાય પછી Google એપને પોતાની ચાવીથી ફરી સહી કરે છે. ડાબી બાજુ "Test and release" → "App integrity" (કે "Setup" → "App signing") → "Play app signing" → "Settings" → "App signing key certificate" નીચેની **SHA-256** લીટી (AA:40:… જેવી) કોપી કરી Claude ને મોકલો. Claude તેને `assetlinks.json` માં ઉમેરશે; ન ઉમેરાય તો Play Store વાળી એપમાં ઉપર બ્રાઉઝરની પટ્ટી દેખાય.
 6. મંજૂર થાય એટલે "Testers" ટૅબમાં નીચે "Join on Android" ની લિંક → "Copy link".
 
 **C. ટેસ્ટરને વોટ્સએપ પર મોકલો** (નીચેનો મેસેજ, લિંક બદલીને)

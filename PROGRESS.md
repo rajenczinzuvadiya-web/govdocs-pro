@@ -1,5 +1,10 @@
 # જાણકાર — કામ ક્યાં પહોંચ્યું (નવું ઉપર)
 
+## 30/11/26 (7) — PWABuilder Android ફાઇલ + `assetlinks.json`
+- યુઝર: Play Store માટે ક્યાં પહોંચ્યા? → PWABuilder ફોર્મ screenshot થી ચકાસ્યું: Package ID `in.krupadigitalhub.jankar` (PWABuilder એ ઉમેરેલું `.twa` કાઢ્યું), Signing key નવી (alias `jankar`, KruPa Digital Hub, IN), Notification delegation ✓. zip બન્યું.
+- `.well-known/assetlinks.json` ઉમેરી (PWABuilder ની ચાવીનો SHA-256 `AA:40:…:6F`). `.nojekyll` છે, એટલે Pages પર ખૂલશે. Play App Signing પછી Google ની ચાવીનો SHA-256 પણ અહીં ઉમેરવો પડશે (`store/README.md` 5b).
+- ફક્ત સ્થિર ફાઇલ, એપનો કોડ નહીં → version એમ જ.
+
 ## 30/11/26 (6) — v0.19.8: manifest ની લીટી + કમ્પ્યુટરના ફોટા; ચેટ પૂરી
 - યુઝર: PWABuilder (હવે ⚠️ 0, 32 / 46): "ખાનગી માહિતી એપ" વાળી લીટી સારી નથી લાગતી; wide screenshots ઉમેરવા?; નવી ચેટ ક્યારે એ કહેવું.
 - `manifest.json` description: "યોજના, સહાય અને દાખલાની માહિતી સરળ ગુજરાતીમાં: કોને મળે, કયા પુરાવા, ક્યાં અરજી કરવી. સરકારી એપ નથી." (Play Store આ નથી વાપરતું; ત્યાં `store/listing.md` નું લખાણ.) નીતિનાં પેજનું "ખાનગી માહિતી એપ" (= બિન-સરકારી) એમ જ.
@@ -351,7 +356,7 @@
 
 ## યુઝરે કરવાનું (નવી ચેટમાં પહેલાં આ યાદ કરાવવું)
 1. GitHub Pages માં "Enforce HTTPS" ✓ (ન થાય તો 1 કલાક પછી).
-2. **Play Console:** એકાઉન્ટ + ઓળખ ✓ (26/11/26). PWABuilder રિપોર્ટ બરાબર (30/11/26: ભૂલ 0, ⚠️ 0). **હવે:** PWABuilder → "Package For Stores" → Android → ફોર્મ (`store/README.md` પગલું 3, 3.6) → ફોર્મનો screenshot Claude ને → Generate → `signing.keystore` + `signing-key-info.txt` Google Drive માં, zip માંની `assetlinks.json` Claude ને.
+2. **Play Console:** એકાઉન્ટ + ઓળખ ✓ (26/11/26). PWABuilder zip ✓, `assetlinks.json` વેબસાઇટ પર ✓ (30/11/26). zip (`signing.keystore` + `signing-key-info.txt`) Google Drive માં સાચવી છે ને? **હવે:** Play Console → "Create app" (`store/README.md` પગલું 4, 5) → Closed testing માં `.aab` (પગલું 6 B) → પછી "App integrity" ની **SHA-256** Claude ને (પગલું 6 B 5b).
 2b. **નિર્ણય (30/11/26): Digital Hub રોજના ડ્રાફ્ટ** — ગુજરાતની 9 સાઇટ Vercel ને જોડાવા નથી દેતી (UND_ERR_CONNECT_TIMEOUT), PM Kisan નું સર્ટિફિકેટ અધૂરું. યુઝર કહે: 1 = GitHub ના server પરથી ટેસ્ટ (કામચલાઉ branch push ની પરવાનગી જોઈએ), 2 = PM Kisan સર્ટિફિકેટ ઠીક, 3 = ગુજરાતની 9 સાઇટ બંધ.
 3. 12 ટેસ્ટર (Gmail) ભેગા કરવા: 14 દિવસનો ટેસ્ટ. એપ Play Store પર બધા માટે લાઇવ થાય એટલે Claude ને કહેવું ("Play Store લાઇવ") — ઇન્સ્ટોલ પટ્ટી સીધી Play Store ખોલશે.
 4. Digital Hub માં ફોટા મૂકવા: એડમિન → ગાઇડ મેનેજ → યોજના ખોલો → ઉપર "ફોટો" અને પગલાંમાં screenshot → સેવ. 3 કલાકમાં જાણકારમાં.
