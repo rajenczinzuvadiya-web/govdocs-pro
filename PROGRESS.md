@@ -1,5 +1,10 @@
 # જાણકાર — કામ ક્યાં પહોંચ્યું (નવું ઉપર)
 
+## 30/11/26 (8) — ફોનમાં Play Store પરથી ઇન્સ્ટોલ; ચેટ પૂરી
+- યુઝરના ફોનમાં Internal testing થી એપ ઇન્સ્ટોલ ✓ (splash, હોમ, યોજના, સેવ બધું ચાલે). પણ ઉપર "✕ jankar.krupadigitalhub.in" પટ્ટી (Custom Tab), ફરી ઇન્સ્ટોલ પછી પણ.
+- Google Digital Asset Links API (`assetlinks:check`, FB:94 ચાવી) = `linked: true` → વેબસાઇટ બરાબર. શક્ય કારણ: ફોનનો default browser Chrome નથી (vivo ફોન) કે Chrome નું જૂનું પરિણામ (1 કલાક). યુઝરને: Default apps → Browser = Chrome, Chrome update, 1 કલાક પછી એપ ફરી ખોલવી. હજી પટ્ટી હોય તો આગળ તપાસ.
+- Play Store માં ભૂખરો આઇકન / package નામ = Store listing હજી નથી ભર્યું (આગળ ભરાશે).
+
 ## 30/11/26 (7) — PWABuilder Android ફાઇલ + `assetlinks.json`
 - યુઝર: Play Store માટે ક્યાં પહોંચ્યા? → PWABuilder ફોર્મ screenshot થી ચકાસ્યું: Package ID `in.krupadigitalhub.jankar` (PWABuilder એ ઉમેરેલું `.twa` કાઢ્યું), Signing key નવી (alias `jankar`, KruPa Digital Hub, IN), Notification delegation ✓. zip બન્યું.
 - `.well-known/assetlinks.json` ઉમેરી (PWABuilder ની ચાવીનો SHA-256 `AA:40:…:6F`). `.nojekyll` છે, એટલે Pages પર ખૂલશે. Play Console: એપ બની (`જાણકાર: યોજના, સહાય, દાખલા`), Internal testing માં 1 (1.0.0.0) ✓ (ટેસ્ટર: યુઝરનો Gmail). Google ની ચાવીનો SHA-256 `FB:94:…:45` પણ `assetlinks.json` માં ✓ (Play Console નવી જગ્યા: Protected with Play → Play Store protection → Manage Play app signing → Classical key).
@@ -356,7 +361,7 @@
 
 ## યુઝરે કરવાનું (નવી ચેટમાં પહેલાં આ યાદ કરાવવું)
 1. GitHub Pages માં "Enforce HTTPS" ✓ (ન થાય તો 1 કલાક પછી).
-2. **Play Console:** એકાઉન્ટ + ઓળખ ✓ (26/11/26). PWABuilder zip ✓, `assetlinks.json` વેબસાઇટ પર ✓ (30/11/26). zip (`signing.keystore` + `signing-key-info.txt`) Google Drive માં સાચવી છે ને? Internal testing ✓, Google SHA-256 ✓ (30/11/26). **હવે:** ફોનમાં Internal testing ની લિંકથી એપ ઇન્સ્ટોલ કરી જોવી → "Set up your app" નાં ખાનાં (`store/README.md` પગલું 5) → Closed testing (12 ટેસ્ટર × 14 દિવસ).
+2. **Play Store (દરેક પગલે Claude સાથે, screenshot મોકલતા રહો):** ✓ એપ બની, Internal testing, ફોનમાં ઇન્સ્ટોલ (30/11/26). (a) ઉપરની પટ્ટી: Default browser = Chrome + Chrome update, પછી એપ ખોલીને કહેવું. (b) **હવે:** Play Console → Dashboard → "Finish setting up your app" → "View tasks" → screenshot (≈10 ખાનાં: Privacy policy, Ads, Content rating, Data safety… જવાબ `store/listing.md`, ≈45 મિનિટ). (c) Store listing: લખાણ + આઇકન + 8 ફોટા (`store/`, ≈20 મિનિટ). (d) Closed testing: 12 Gmail × 14 દિવસ. (e) Production અરજી.
 2b. **નિર્ણય (30/11/26): Digital Hub રોજના ડ્રાફ્ટ** — ગુજરાતની 9 સાઇટ Vercel ને જોડાવા નથી દેતી (UND_ERR_CONNECT_TIMEOUT), PM Kisan નું સર્ટિફિકેટ અધૂરું. યુઝર કહે: 1 = GitHub ના server પરથી ટેસ્ટ (કામચલાઉ branch push ની પરવાનગી જોઈએ), 2 = PM Kisan સર્ટિફિકેટ ઠીક, 3 = ગુજરાતની 9 સાઇટ બંધ.
 3. 12 ટેસ્ટર (Gmail) ભેગા કરવા: 14 દિવસનો ટેસ્ટ. એપ Play Store પર બધા માટે લાઇવ થાય એટલે Claude ને કહેવું ("Play Store લાઇવ") — ઇન્સ્ટોલ પટ્ટી સીધી Play Store ખોલશે.
 4. Digital Hub માં ફોટા મૂકવા: એડમિન → ગાઇડ મેનેજ → યોજના ખોલો → ઉપર "ફોટો" અને પગલાંમાં screenshot → સેવ. 3 કલાકમાં જાણકારમાં.
