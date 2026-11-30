@@ -74,7 +74,7 @@
   <div id="splash" aria-hidden="true">
     <div class="sp-icon"><i class="sp-ring"></i><img data-src="icons/icon-maskable-512.png" alt="" width="512" height="512"></div>
     <div class="sp-text"><b class="sp-name">જાણકાર</b><span class="sp-line">યોજના, સહાય અને દાખલાની માહિતી</span></div>
-    <span class="sp-by">KruPa Digital Hub</span>
+    <span class="sp-by"><span class="sp-dots"><i></i><i></i><i></i></span>KruPa Digital Hub</span>
   </div>
   <script>
     (function () {
@@ -85,12 +85,14 @@
         if (seen !== false || navigator.webdriver || !app) return;
         var d = document.documentElement, el = document.getElementById('splash'), t0 = Date.now(), done = false;
         var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var im = el.querySelector('img'); im.src = im.dataset.src;
+        var im = el.querySelector('img');
+        var go = function () { if (!el.classList.contains('go')) { el.classList.add('go'); t0 = Date.now(); } };
+        im.onload = im.onerror = go; im.src = im.dataset.src; setTimeout(go, 500);
         d.classList.add('splash-on');
-        var end = function () { if (done) return; done = true; el.classList.add('sp-out'); setTimeout(function () { d.classList.remove('splash-on'); }, 420); };
-        var ready = function () { setTimeout(end, Math.max(0, (still ? 600 : 1500) - (Date.now() - t0))); };
+        var end = function () { if (done) return; done = true; el.classList.add('sp-out'); setTimeout(function () { d.classList.remove('splash-on'); }, 500); };
+        var ready = function () { var w = function () { if (!el.classList.contains('go')) return setTimeout(w, 50); setTimeout(end, Math.max(0, (still ? 600 : 2300) - (Date.now() - t0))); }; w(); };
         if (document.readyState === 'complete') ready(); else addEventListener('load', ready);
-        setTimeout(end, 3000);
+        setTimeout(end, 4000);
         addEventListener('pointerdown', end, { once: true, capture: true });
         addEventListener('keydown', end, { once: true, capture: true });
       } catch (e) {}
