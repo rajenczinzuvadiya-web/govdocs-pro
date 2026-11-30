@@ -75,5 +75,35 @@
       "id": "in.krupadigitalhub.jankar"
     }
   ],
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "/icons/shots/1-home.webp",
+      "sizes": "540x1080",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "હોમ: યોજના, દસ્તાવેજ, પ્રસંગ"
+    },
+    {
+      "src": "/icons/shots/2-yojana.webp",
+      "sizes": "540x1080",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "યોજના ગાઇડ"
+    },
+    {
+      "src": "/icons/shots/3-vigat.webp",
+      "sizes": "540x1080",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "યોજનાની પૂરી વિગત"
+    },
+    {
+      "src": "/icons/shots/4-dastavej.webp",
+      "sizes": "540x1080",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "દસ્તાવેજ ગાઇડ"
+    }
+  ]
 }
