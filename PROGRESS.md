@@ -1,5 +1,12 @@
 # જાણકાર — કામ ક્યાં પહોંચ્યું (નવું ઉપર)
 
+## 30/11/26 (6) — v0.19.8: manifest ની લીટી + કમ્પ્યુટરના ફોટા; ચેટ પૂરી
+- યુઝર: PWABuilder (હવે ⚠️ 0, 32 / 46): "ખાનગી માહિતી એપ" વાળી લીટી સારી નથી લાગતી; wide screenshots ઉમેરવા?; નવી ચેટ ક્યારે એ કહેવું.
+- `manifest.json` description: "યોજના, સહાય અને દાખલાની માહિતી સરળ ગુજરાતીમાં: કોને મળે, કયા પુરાવા, ક્યાં અરજી કરવી. સરકારી એપ નથી." (Play Store આ નથી વાપરતું; ત્યાં `store/listing.md` નું લખાણ.) નીતિનાં પેજનું "ખાનગી માહિતી એપ" (= બિન-સરકારી) એમ જ.
+- કમ્પ્યુટરના 2 ફોટા (`icons/shots/wide-*.webp`, 1280×720, `form_factor: wide`) — કમ્પ્યુટર પર ઇન્સ્ટોલ પૉપઅપ માટે. Play Store માં ફક્ત ફોનના 8 ફોટા જરૂરી.
+- બાકીનાં (iarc, display_override, scope_extensions, file_handlers…) જરૂરી નથી.
+- ટેસ્ટ: 1280×720 બે પેજ, તૂટેલો ફોટો 0 — PASS. `sw.js` v41.
+
 ## 30/11/26 (5) — v0.19.7: PWABuilder ની ચેતવણી — manifest માં ફોટા
 - યુઝર: PWABuilder રિપોર્ટ (ભૂલ 0, ચેતવણી 1, manifest 27 / 46) — બીજું કંઈ મોકલું?
 - ચેતવણી = `screenshots` નહોતા. હવે `manifest.json` માં 4 ફોટા (`icons/shots/*.webp`, 540×1080, કુલ 256 KB, `sw.js` માં નહીં): ઇન્સ્ટોલ વખતે Chrome મોટું પૉપઅપ ફોટા સાથે બતાવે.
@@ -344,7 +351,8 @@
 
 ## યુઝરે કરવાનું (નવી ચેટમાં પહેલાં આ યાદ કરાવવું)
 1. GitHub Pages માં "Enforce HTTPS" ✓ (ન થાય તો 1 કલાક પછી).
-2. **Play Console:** એકાઉન્ટ (Personal, "KruPa Digital Hub", $25 ✓, Non-trader ✓, Android ફોન ✓), ઓળખ મંજૂર ✓, સંપર્ક ફોન નંબર ચકાસ્યો ✓ (26/11/26). Google Payments નો ઈમેલ આવે તો Reply માં "please cancel my name change request". **હવે:** PWABuilder (`store/README.md` પગલું 3, splash ના સેટિંગ પગલું 3.6 સાથે; ફોર્મનો screenshot Claude ને; `signing.keystore` + `signing-key-info.txt` Google Drive માં), zip માંની `assetlinks.json` Claude ને.
+2. **Play Console:** એકાઉન્ટ + ઓળખ ✓ (26/11/26). PWABuilder રિપોર્ટ બરાબર (30/11/26: ભૂલ 0, ⚠️ 0). **હવે:** PWABuilder → "Package For Stores" → Android → ફોર્મ (`store/README.md` પગલું 3, 3.6) → ફોર્મનો screenshot Claude ને → Generate → `signing.keystore` + `signing-key-info.txt` Google Drive માં, zip માંની `assetlinks.json` Claude ને.
+2b. **નિર્ણય (30/11/26): Digital Hub રોજના ડ્રાફ્ટ** — ગુજરાતની 9 સાઇટ Vercel ને જોડાવા નથી દેતી (UND_ERR_CONNECT_TIMEOUT), PM Kisan નું સર્ટિફિકેટ અધૂરું. યુઝર કહે: 1 = GitHub ના server પરથી ટેસ્ટ (કામચલાઉ branch push ની પરવાનગી જોઈએ), 2 = PM Kisan સર્ટિફિકેટ ઠીક, 3 = ગુજરાતની 9 સાઇટ બંધ.
 3. 12 ટેસ્ટર (Gmail) ભેગા કરવા: 14 દિવસનો ટેસ્ટ. એપ Play Store પર બધા માટે લાઇવ થાય એટલે Claude ને કહેવું ("Play Store લાઇવ") — ઇન્સ્ટોલ પટ્ટી સીધી Play Store ખોલશે.
 4. Digital Hub માં ફોટા મૂકવા: એડમિન → ગાઇડ મેનેજ → યોજના ખોલો → ઉપર "ફોટો" અને પગલાંમાં screenshot → સેવ. 3 કલાકમાં જાણકારમાં.
 5. **Search Console (29/11/26, જરૂરી):** search.google.com/search-console → ઉપર ડાબે `jankar.krupadigitalhub.in` પસંદ → ઉપરના ખાનામાં `https://jankar.krupadigitalhub.in/` લખી Enter → "Request indexing" → 1–2 મિનિટ. પછી ડાબે "Sitemaps" → ત્યાં "Success" છે? "Couldn't fetch" હોય તો ⋮ → Remove → ફરી `sitemap.xml` → Submit. સ્ક્રીનશૉટ Claude ને. ગૂગલમાં આવતાં 3–14 દિવસ.

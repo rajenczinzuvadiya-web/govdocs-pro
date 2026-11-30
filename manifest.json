@@ -1,7 +1,7 @@
 {
   "name": "જાણકાર",
   "short_name": "જાણકાર",
-  "description": "યોજના, સહાય અને દાખલાની માહિતી, ગુજરાતીમાં. KruPa Digital Hub ની ખાનગી માહિતી એપ, સરકારી નથી.",
+  "description": "યોજના, સહાય અને દાખલાની માહિતી સરળ ગુજરાતીમાં: કોને મળે, કયા પુરાવા, ક્યાં અરજી કરવી. સરકારી એપ નથી.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -104,6 +104,20 @@
       "type": "image/webp",
       "form_factor": "narrow",
       "label": "દસ્તાવેજ ગાઇડ"
+    },
+    {
+      "src": "/icons/shots/wide-1-home.webp",
+      "sizes": "1280x720",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "કમ્પ્યુટર પર હોમ"
+    },
+    {
+      "src": "/icons/shots/wide-2-yojana.webp",
+      "sizes": "1280x720",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "કમ્પ્યુટર પર યોજના ગાઇડ"
     }
   ]
 }
