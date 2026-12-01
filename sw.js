@@ -1,6 +1,6 @@
 // ઑફલાઇન: એપ ફોનમાં સેવ રહે, અને છેલ્લી ડાઉનલોડ થયેલી માહિતી નેટ વગર પણ દેખાય.
 // કોડ બદલો ત્યારે VERSION વધારવું, એટલે યુઝર્સના ફોનમાં નવું વર્ઝન આવે.
-const VERSION = 'v41';
+const VERSION = 'v42';
 const SHELL = `shell-${VERSION}`;
 const DATA = 'data';
 
@@ -17,6 +17,7 @@ const SHELL_FILES = [
   'js/pages.js',
   'js/report.js',
   'js/feedback.js',
+  'js/centers.js',
   'js/wa.js',
   'js/viewer.js',
   'js/analytics.js',
@@ -43,7 +44,7 @@ const SHELL_FILES = [
 
 // યોજનાનો ડેટા પણ ઇન્સ્ટોલ વખતે જ ફોનમાં (28/11/26): પહેલી વાર ખોલ્યા પછી તરત નેટ વગર ખોલો તો પણ યોજના દેખાય.
 // પહેલાં ડેટા ફક્ત બીજી વાર ખોલો ત્યારે સેવ થતો. એક ફાઇલ ન મળે તો પણ ઇન્સ્ટોલ અટકે નહીં.
-const DATA_FILES = ['schemes', 'updates', 'documents', 'events', 'essentials', 'dhyan', 'helplines'].map((f) => `data/${f}.json`);
+const DATA_FILES = ['schemes', 'updates', 'documents', 'events', 'essentials', 'dhyan', 'helplines', 'centers'].map((f) => `data/${f}.json`);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

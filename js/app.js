@@ -11,6 +11,7 @@ import { openViewer, closeViewer } from './viewer.js';
 import { trackPage, trackEvent } from './analytics.js';
 import { NEWS_TYPES, applyPostDates, buildNews, dueItems } from './news.js';
 import { buildIndex, answer as sathiAnswer } from './sathi.js';
+import { CENTER_TYPES, CENTER_SERVICES, CENTER_HEARD, CENTER_REPORTS, CENTER_WA, centerHello, serviceFor, telOf, waOf, mapOf, placeLine, shrinkPhoto, sendCenter, sendCenterReport } from './centers.js';
 
 const state = {
   schemes: [],
@@ -21,6 +22,8 @@ const state = {
   // ધ્યાન રાખો (data/dhyan.json): સૂચના, ફ્રોડ, સામાન્ય ભૂલ — હોમની ફરતી પટ્ટી
   dhyan: [],
   helplines: [],
+  // ફોર્મ ક્યાં ભરાવવું? (data/centers.json, js/centers.js)
+  centers: [],
   profile: store.getProfile(),
   seen: new Set(store.getSeen() || []),
   // ફરજિયાત દસ્તાવેજ (data/essentials.json): બધા માટે + વર્ગ પ્રમાણે
@@ -88,6 +91,7 @@ async function loadData() {
   window.__gjData = null;
   const get = (f) => (pre[f] || fetch('data/' + f, { cache: 'no-cache' })).then((r) => r.json());
   const helplines = get('helplines.json').catch(() => null);
+  const centers = get('centers.json').catch(() => null);
   try {
     const [s, u, d, ev, es, dh] = await Promise.all([
       get('schemes.json'),
@@ -119,6 +123,7 @@ async function loadData() {
   }
   // નંબરનું પેજ: ન મળે તો ખાલી સંદેશ
   state.helplines = ((await helplines) || {}).helplines || state.helplines || [];
+  state.centers = (((await centers) || {}).centers || state.centers || []).filter((c) => c && c.id && c.name && /^[6-9]\d{9}$/.test(c.phone || ''));
   state.loaded = true;
 }
 
@@ -540,9 +545,11 @@ function viewHome() {
         <p class="only-info">${icon('info', 'ic-sm')}<span>${APP.name} ફક્ત માહિતી આપે છે. અરજી, દાખલો કે સહાય અમે આપતા નથી.</span></p>
       </div>
     </section>
+    ${kendraStrip()}
     ${homeDhyan()}
     <div id="home-results">${homeResults()}</div>
     ${homeWho(p)}
+    ${kendraAddStrip()}
     ${otherApps()}
     ${followUs()}`;
 }
@@ -617,7 +624,8 @@ function viewFind() {
           <a class="btn btn-wa" href="https://wa.me/?text=${encodeURIComponent(findShareText(results))}" target="_blank" rel="noopener">${icon('share')}વોટ્સએપ પર યાદી મોકલો</a>
         </div>
         <ul class="tgrid">${results.map((r) => tcard(itemHref(r.s), itemThumb(r.s), r.s.title, '', `<span class="tc-line find-why">${icon('info', 'ic-sm')}${esc(findWhy(r, a))}</span>`)).join('')}</ul>
-        <p class="muted find-note">આ અંદાજ છે. છેલ્લો નિર્ણય સત્તાવાર નિયમ પ્રમાણે — કાર્ડ ખોલી "કોને મળે" વાંચો.</p>` : '<div class="empty">કોઈ યોજના મળી નહીં. એક-બે જવાબ ખાલી રાખી ફરી જુઓ.</div>'}` : ''}`;
+        <p class="muted find-note">આ અંદાજ છે. છેલ્લો નિર્ણય સત્તાવાર નિયમ પ્રમાણે — કાર્ડ ખોલી "કોને મળે" વાંચો.</p>
+        ${kendraStrip()}` : '<div class="empty">કોઈ યોજના મળી નહીં. એક-બે જવાબ ખાલી રાખી ફરી જુઓ.</div>'}` : ''}`;
 }
 
 function essentialsFor(c) {
@@ -1003,6 +1011,7 @@ function viewItem(id) {
       ${s.benefit ? `<div class="fact good"><span class="sq">${icon('gift')}</span><div><div class="k">${k.benefit}</div><div class="v">${esc(s.benefit)}</div></div></div>` : ''}
     </div>
     ${small.length ? `<div class="facts-small">${small.map(([ic, kk, v]) => `<div class="fact">${icon(ic)}<div><div class="k">${kk}</div><div class="v">${esc(v)}</div></div></div>`).join('')}</div>` : ''}
+    ${kendraStrip(serviceFor(s), isDoc(s) ? 'આ કામ નજીકમાં ક્યાં થાય?' : 'આ ફોર્મ નજીકમાં ક્યાં ભરાવવું?')}
     <div class="parts">
       <div class="parts-main">
         ${(s.documents || []).length ? `<section class="card docs-card"><h2 class="box-title">${icon('list')}કયા પુરાવા જોઈએ <span class="count">${s.documents.length}</span></h2>${docChecklist(s)}</section>` : ''}
@@ -1124,6 +1133,235 @@ function viewHelp() {
   return `
     ${pageHead('જરૂરી ફોન નંબર', '', 'phone', '#/')}
     ${state.helplines.length ? `<ul class="tgrid compact">${state.helplines.map(helpCard).join('')}</ul>` : '<div class="empty">નંબર લોડ ન થયા.</div>'}`;
+}
+
+// ---------- ફોર્મ ક્યાં ભરાવવું?: #/kendra, #/kendra/<id>, #/kendra/add (યુઝર 01/12/26) ----------
+// ફોર્મ ભરી આપતાં સેન્ટર (js/centers.js). સેન્ટર પોતે નોંધણી કરે, KruPa Digital Hub એડમિન ચકાસીને ચાલુ કરે ત્યારે જ અહીં.
+// જિલ્લો / તાલુકો પ્રોફાઇલમાંથી આપોઆપ; બધું ફક્ત આ ફોનમાં (ક્યાંય મોકલાતું નથી).
+const kendraFilter = { district: null, taluka: null, q: '', service: '' };
+const centerById = (id) => state.centers.find((c) => c.id === id);
+const centerTypeOf = (c) => CENTER_TYPES[c.type] || CENTER_TYPES.other;
+const centerServices = (c) => [...(c.services || []).map((s) => CENTER_SERVICES[s]).filter(Boolean), ...(c.otherService ? [c.otherService] : [])];
+const centerUrl = (c) => `${appUrl()}#/kendra/${encodeURIComponent(c.id)}`;
+
+/** લાંબી વાદળી પટ્ટી (હોમ, યોજના, દસ્તાવેજ, યોજના શોધો, સાથી). service = એ કામનાં સેન્ટર જ. */
+function kendraStrip(service = '', title = 'ફોર્મ ક્યાં ભરાવવું?') {
+  const p = state.profile || {};
+  const near = p.district ? state.centers.filter((c) => c.district === p.district && (!p.taluka || c.taluka === p.taluka) && (!service || (c.services || []).includes(service))) : [];
+  const line = near.length ? `${p.taluka ? `${p.taluka} તાલુકામાં` : `${p.district} જિલ્લામાં`} ${near.length} દુકાન અને કેન્દ્ર` : 'તમારા ગામ અને તાલુકાની નજીકની દુકાન અને કેન્દ્ર';
+  return `<a class="kstrip" href="#/kendra${service ? `?s=${service}` : ''}">${icon('pin', 'ic ks-ic')}<span class="ks-t"><b>${esc(title)}</b><small>${esc(line)}</small></span><span class="ks-go">શોધો ${icon('chev', 'ic-sm')}</span></a>`;
+}
+/** નાની કેસરી પટ્ટી: સેન્ટર માટે નોંધણી */
+function kendraAddStrip() {
+  return `<a class="kstrip-add" href="#/kendra/add">${icon('plus', 'ic ks-ic')}<span class="ks-t"><b>તમારું સેન્ટર ઉમેરો</b><small>ઓનલાઇન દુકાન, VCE કે ઓફિસ છે? નોંધણી મફત છે</small></span>${icon('chev', 'ic-sm chev')}</a>`;
+}
+
+function centerCard(c) {
+  const t = centerTypeOf(c);
+  const th = pic(c.image) ? `<span class="tile pic" aria-hidden="true"><img src="${esc(pic(c.image))}" alt="" loading="lazy" decoding="async"></span>` : tile(t.ic, t.tone);
+  const sv = centerServices(c);
+  const line = [placeLine(c), sv.slice(0, 2).join(', ') + (sv.length > 2 ? ` +${sv.length - 2}` : '')].filter(Boolean).join(' · ');
+  return `<li><a class="rtile kcard" href="#/kendra/${encodeURIComponent(c.id)}">${th}<span><b>${esc(c.name)}${c.csc ? ' <em class="kbadge">CSC ✓</em>' : ''}</b><small>${esc(line)}</small></span>${icon('chev', 'ic-sm chev')}</a></li>`;
+}
+
+function kendraList() {
+  const f = kendraFilter;
+  const q = f.q.trim().toLowerCase();
+  return state.centers.filter(
+    (c) =>
+      (!f.district || c.district === f.district) &&
+      (!f.taluka || c.taluka === f.taluka) &&
+      (!f.service || (c.services || []).includes(f.service)) &&
+      (!q || `${c.name} ${c.village} ${c.address} ${c.taluka}`.toLowerCase().includes(q))
+  );
+}
+
+function kendraResults() {
+  const f = kendraFilter;
+  const list = kendraList();
+  const where = f.taluka ? `${f.taluka} તાલુકામાં` : f.district ? `${f.district} જિલ્લામાં` : 'અહીં';
+  if (!list.length) {
+    const other = f.district && state.centers.filter((c) => c.district === f.district).length;
+    return `<div class="empty kempty">${icon('pin')}<p><b>${esc(where)} હજી કોઈ સેન્ટરની નોંધણી નથી.</b><br>${other && f.taluka ? `<button type="button" class="linkish" data-action="kendra-all-taluka">આખા ${esc(f.district)} જિલ્લાનાં જુઓ</button><br>` : ''}તમારું સેન્ટર હોય તો નીચેથી ઉમેરો.</p></div>`;
+  }
+  return `<h2 class="section-title">${icon('list')}${esc(where)} <span class="count">${list.length}</span></h2><ul class="rgrid kgrid">${list.map(centerCard).join('')}</ul>`;
+}
+
+function viewKendra(params) {
+  const p = state.profile || {};
+  const f = kendraFilter;
+  if (f.district === null) f.district = DISTRICTS.includes(p.district) ? p.district : '';
+  const talukas = [...new Set(state.centers.filter((c) => c.district === f.district).map((c) => c.taluka))].sort((a, b) => a.localeCompare(b, 'gu'));
+  if (f.taluka === null) f.taluka = talukas.includes(p.taluka) ? p.taluka : '';
+  if (f.taluka && !talukas.includes(f.taluka)) f.taluka = '';
+  const s = params && params.get('s');
+  if (s !== null && s !== undefined) f.service = CENTER_SERVICES[s] ? s : '';
+  const opts = (list, val, all) => `<option value="">${all}</option>${list.map((x) => `<option ${x === val ? 'selected' : ''}>${esc(x)}</option>`).join('')}`;
+  return `
+    ${pageHead('ફોર્મ ક્યાં ભરાવવું?', 'તમારા ગામ અને તાલુકાની નજીકની દુકાન અને કેન્દ્ર', 'pin', '#/')}
+    <form class="card kfilter" id="kendra-filter" role="search">
+      <label class="field">જિલ્લો<select name="district" data-kendra="district">${opts(DISTRICTS, f.district, 'બધા જિલ્લા')}</select></label>
+      <label class="field">તાલુકો<select name="taluka" data-kendra="taluka" ${talukas.length ? '' : 'disabled'}>${opts(talukas, f.taluka, f.district ? 'બધા તાલુકા' : 'પહેલાં જિલ્લો પસંદ કરો')}</select></label>
+      <label class="field">ગામ કે દુકાનનું નામ<input type="search" data-kendra="q" value="${esc(f.q)}" placeholder="ગામનું નામ લખો" autocomplete="off"></label>
+      <div class="kservices" role="group" aria-label="કયું કામ">
+        <button type="button" class="chip${f.service ? '' : ' active'}" data-kendra-service="">બધાં કામ</button>
+        ${Object.entries(CENTER_SERVICES).map(([k, l]) => `<button type="button" class="chip${f.service === k ? ' active' : ''}" data-kendra-service="${k}">${esc(l)}</button>`).join('')}
+      </div>
+    </form>
+    <div id="kendra-results">${kendraResults()}</div>
+    <p class="only-info kfee">${icon('info', 'ic-sm')}<span>સરકારી ફી અને સેવાનો ચાર્જ પહેલાં પૂછી લો. કોઈ વધારે પૈસા માંગે તો સેન્ટર ખોલી “કંઈ ખોટું લાગ્યું?” દબાવો.</span></p>
+    ${kendraAddStrip()}
+    <p class="muted small">${APP.name} ફક્ત માહિતી આપે છે. આ સેન્ટર અમારાં નથી, અને તેમના કામની જવાબદારી અમારી નથી.</p>`;
+}
+
+function centerShareText(c) {
+  return waJoin([
+    [`*📍 ${waLine(c.name)}*`, waLine([placeLine(c), c.district && `જિ. ${c.district}`].filter(Boolean).join(', '))],
+    centerServices(c).length ? ['*અહીં થતાં કામ*', ...centerServices(c).map((t) => `• ${waLine(t)}`)] : null,
+    [`📞 ${c.phone}`, centerUrl(c)],
+  ]);
+}
+
+function viewKendraOne(id) {
+  const c = centerById(id);
+  if (!c) return `<div class="empty">આ સેન્ટર હવે યાદીમાં નથી. <a href="#/kendra">બીજાં સેન્ટર જુઓ</a></div>`;
+  const t = centerTypeOf(c);
+  const sv = centerServices(c);
+  const facts = [
+    ['pin', 'સરનામું', [c.address, placeLine(c), c.district && `જિ. ${c.district}`].filter(Boolean).join(', ')],
+    ['clock', 'ખુલવાનો સમય', c.hours],
+  ].filter(([, , v]) => v);
+  const others = state.centers.filter((x) => x !== c && x.taluka === c.taluka && x.district === c.district).slice(0, 6);
+  return `
+    <nav class="crumb"><a class="back-btn" href="#/kendra" data-action="back" aria-label="પાછા">${icon('arrow')}</a><a href="#/kendra">ફોર્મ ક્યાં ભરાવવું?</a></nav>
+    <div class="detail-head has-pic">
+      ${thumb({ img: c.image, tone: t.tone, ic: t.ic, label: t.label, name: c.name, cls: 'hero' })}
+      <div class="dh-main">
+        <h1>${esc(c.name)}</h1>
+        <p class="lead">${esc(t.label)}${c.csc ? ' · <span class="kbadge">CSC ✓</span>' : ''}</p>
+        <div class="actions">
+          <a class="btn btn-primary btn-lg" href="${telOf(c)}">${icon('call')}ફોન કરો</a>
+          <a class="btn btn-ok" href="${waOf(c, `નમસ્તે 🙏 જાણકાર એપમાંથી તમારો નંબર મળ્યો.`)}" target="_blank" rel="noopener">${icon('whatsapp')}વોટ્સએપ</a>
+          <a class="btn" href="${esc(mapOf(c))}" target="_blank" rel="noopener">${icon('pin')}મેપમાં રસ્તો</a>
+          <a class="btn" href="https://wa.me/?text=${encodeURIComponent(centerShareText(c))}" target="_blank" rel="noopener">${icon('share')}બીજે મોકલો</a>
+        </div>
+      </div>
+    </div>
+    ${facts.length ? `<div class="facts-small">${facts.map(([ic, k, v]) => `<div class="fact">${icon(ic)}<div><div class="k">${k}</div><div class="v">${esc(v)}</div></div></div>`).join('')}</div>` : ''}
+    <div class="parts">
+      <div class="parts-main">
+        ${sv.length ? `<section class="card"><h2 class="box-title">${icon('list')}અહીં થતાં કામ <span class="count">${sv.length}</span></h2><ul class="kdo">${sv.map((x) => `<li>${icon('published', 'ic-sm')}${esc(x)}</li>`).join('')}</ul></section>` : ''}
+      </div>
+      <aside class="parts-side">
+        <div class="card side-box fb-box" id="kendra-report">
+          <h3>${icon('message')}કંઈ ખોટું લાગ્યું?</h3>
+          <p class="small muted">જે સાચું હોય તે દબાવો. અમે ચકાસીશું.</p>
+          <div class="kreport">${Object.entries(CENTER_REPORTS).map(([k, l]) => `<button type="button" class="btn" data-action="kendra-report" data-id="${esc(c.id)}" data-reason="${k}">${esc(l)}</button>`).join('')}</div>
+          <p class="small report-msg" role="status" hidden></p>
+        </div>
+        <div class="card side-box">
+          <h3>${icon('info')}ધ્યાન રાખો</h3>
+          <p class="small muted">સરકારી ફી અને સેવાનો ચાર્જ પહેલાં પૂછી લો. આધાર નંબર કે OTP ફક્ત ફોર્મ ભરતી વખતે, સામે બેસીને જ આપો. ${APP.name} ફક્ત માહિતી આપે છે, આ સેન્ટર અમારું નથી.</p>
+        </div>
+      </aside>
+    </div>
+    ${others.length ? `<h2 class="section-title mt">${icon('pin')}${esc(c.taluka)} તાલુકાનાં બીજાં સેન્ટર</h2><ul class="rgrid kgrid">${others.map(centerCard).join('')}</ul>` : ''}`;
+}
+
+// નોંધણી: મોકલ્યા પછી વોટ્સએપનું પગલું (નંબર ફક્ત આ ટૅબની મેમરીમાં)
+const kendraAdd = { sent: '', photo: '' };
+function viewKendraAdd() {
+  const p = state.profile || {};
+  if (kendraAdd.sent) {
+    const wa = `https://wa.me/${CENTER_WA}?text=${encodeURIComponent(centerHello(kendraAdd.sent))}`;
+    return `
+      ${pageHead('તમારું સેન્ટર ઉમેરો', '', 'plus', '#/kendra')}
+      <section class="card kdone">
+        ${tile('helping', 'green')}
+        <h2>તમારી વિગત અમને મળી ગઈ છે 🙏</h2>
+        <p>હવે છેલ્લું પગલું: નીચેનું બટન દબાવો અને વોટ્સએપ પર મેસેજ મોકલો.</p>
+        <a class="btn btn-ok btn-lg" href="${wa}" target="_blank" rel="noopener" data-action="kendra-wa">${icon('whatsapp')}વોટ્સએપ પર મોકલો</a>
+        <p class="kdone-after" hidden><b>આભાર 🙏</b><br>અમે તમારી વિગત જોઈને 2–3 દિવસમાં તમારું સેન્ટર એપમાં ઉમેરીશું.</p>
+        <p class="small muted">તમારો નંબર: <b>${esc(kendraAdd.sent)}</b></p>
+      </section>`;
+  }
+  const chips = (name, items, type = 'checkbox') => `<div class="fchips">${items.map(([v, t]) => `<label class="fchip"><input type="${type}" name="${name}" value="${esc(v)}"><span>${esc(t)}</span></label>`).join('')}</div>`;
+  return `
+    ${pageHead('તમારું સેન્ટર ઉમેરો', 'ઓનલાઇન ફોર્મ ભરી આપો છો? તમારું સેન્ટર જાણકારમાં મફત ઉમેરો, જેથી નજીકના લોકો તમારી પાસે આવે.', 'plus', '#/kendra')}
+    <form id="kendra-form" class="card stack kform" novalidate>
+      <div class="form-grid">
+        <label class="field">સેન્ટરનું નામ *<input name="name" maxlength="80" required placeholder="જેમ કે: કૃપા ઓનલાઇન સેન્ટર"></label>
+        <label class="field">તમારું નામ *<input name="owner" maxlength="60" required autocomplete="name"></label>
+        <label class="field">મોબાઇલ નંબર (વોટ્સએપ) *<input name="phone" type="tel" inputmode="numeric" maxlength="14" required autocomplete="tel"></label>
+        <label class="field">જિલ્લો *<select name="district" required><option value="">— પસંદ કરો —</option>${DISTRICTS.map((d) => `<option ${d === p.district ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></label>
+        <label class="field">તાલુકો *<input name="taluka" maxlength="40" required value="${esc(p.taluka || '')}"></label>
+        <label class="field">ગામ કે વિસ્તાર *<input name="village" maxlength="60" required></label>
+      </div>
+      <label class="field">સરનામું<input name="address" maxlength="160" placeholder="જેમ કે: બસ સ્ટેન્ડ પાસે, પંચાયત ઘરમાં"></label>
+      ${findBox('store', 'પ્રકાર *', chips('type', Object.entries(CENTER_TYPES).map(([k, v]) => [k, v.label]), 'radio'), 'wide')}
+      ${findBox('list', 'કઈ સેવા આપો છો? * <small>(એક કે વધુ)</small>', chips('services', Object.entries(CENTER_SERVICES)), 'wide')}
+      <label class="field">બીજી સેવા<input name="otherService" maxlength="120" placeholder="ઉપર ન હોય તો અહીં લખો"></label>
+      <div class="kphoto">
+        <span class="kp-label">સેન્ટરનો ફોટો, જેમાં બોર્ડ દેખાય *</span>
+        <label class="btn kp-pick">${icon('plus')}<span>${kendraAdd.photo ? 'ફોટો બદલો' : 'ફોટો પસંદ કરો'}</span><input type="file" name="photo" accept="image/*" hidden data-action="kendra-photo"></label>
+        <img class="kp-prev" alt="" ${kendraAdd.photo ? `src="${kendraAdd.photo}"` : 'hidden'}>
+      </div>
+      <details class="kmore">
+        <summary>વધુ વિગત (ન ભરો તો ચાલે)</summary>
+        <div class="form-grid">
+          <label class="field">ખુલવાનો સમય<input name="hours" maxlength="60" placeholder="જેમ કે: સવારે 9 થી સાંજે 7"></label>
+          <label class="field">CSC ID અથવા VCE કોડ<input name="cscId" maxlength="20" inputmode="numeric"></label>
+          <label class="field">ગૂગલ મેપની લિંક<input name="map" type="url" maxlength="300" placeholder="https://maps.app.goo.gl/…"></label>
+          <label class="field">જાણકાર વિશે ક્યાંથી જાણ્યું?<select name="heard"><option value="">—</option>${Object.entries(CENTER_HEARD).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
+        </div>
+      </details>
+      <label class="kconsent"><input type="checkbox" name="consent"><span>મારું સેન્ટર, ફોટો અને મોબાઇલ નંબર જાણકાર એપમાં બતાવવાની મંજૂરી આપું છું.</span></label>
+      <p class="small muted">આધાર, પાન કે કોઈ કાર્ડનો ફોટો ન મોકલો. અમે ક્યારેય માંગતા નથી. <a href="#/privacy">ગોપનીયતા નીતિ</a></p>
+      <p class="small report-msg" role="status" hidden></p>
+      <button class="btn btn-primary btn-block btn-lg" type="submit">${icon('published')}મોકલો</button>
+    </form>`;
+}
+
+async function sendKendra(form) {
+  const msg = form.querySelector('.report-msg');
+  const say = (html) => {
+    msg.hidden = false;
+    msg.innerHTML = html;
+    msg.scrollIntoView({ block: 'center' });
+  };
+  const fd = new FormData(form);
+  const v = (k) => String(fd.get(k) || '').trim();
+  const phone = v('phone').replace(/\D/g, '').replace(/^(?:91|0)(?=\d{10}$)/, '');
+  const services = fd.getAll('services').map(String);
+  if (v('name').length < 3) return say('સેન્ટરનું નામ લખો.');
+  if (v('owner').length < 2) return say('તમારું નામ લખો.');
+  if (!MOBILE_RE.test(phone)) return say('મોબાઇલ નંબર 10 આંકડાનો લખો.');
+  if (!v('district') || !v('taluka') || v('village').length < 2) return say('જિલ્લો, તાલુકો અને ગામ લખો.');
+  if (!v('type')) return say('પ્રકાર પસંદ કરો: ગ્રામ પંચાયત, CSC, દુકાન…');
+  if (!services.length && !v('otherService')) return say('ઓછામાં ઓછી એક સેવા પસંદ કરો.');
+  if (!kendraAdd.photo) return say('સેન્ટરનો ફોટો ઉમેરો.');
+  if (!fd.get('consent')) return say('નીચે મંજૂરીનું ખાનું ✓ કરો.');
+  const code = String(1000 + Math.floor(Math.random() * 9000));
+  const btn = form.querySelector('[type=submit]');
+  btn.disabled = true;
+  btn.lastChild.textContent = 'મોકલાય છે…';
+  const r = await sendCenter({
+    name: v('name'), owner: v('owner'), phone, type: v('type'), district: v('district'), taluka: v('taluka'), village: v('village'),
+    address: v('address'), services, otherService: v('otherService'), hours: v('hours'), map: v('map'), cscId: v('cscId'), heard: v('heard'),
+    code, consent: true, photo: kendraAdd.photo,
+  });
+  btn.disabled = false;
+  btn.lastChild.textContent = 'મોકલો';
+  if (r === 'ok') {
+    trackEvent('center_added');
+    kendraAdd.sent = code;
+    kendraAdd.photo = '';
+    render();
+    return;
+  }
+  if (r === 'limit') return say('આજે આ ફોનમાંથી ઘણી નોંધણી થઈ છે. કાલે ફરી પ્રયત્ન કરો.');
+  if (r === 'bad') return say('વિગત બરાબર ન લાગી. ફોટો ફરી પસંદ કરી મોકલો.');
+  say('હાલ મોકલી શકાયું નહીં. ઇન્ટરનેટ તપાસી ફરી મોકલો.');
 }
 
 function viewProfile() {
@@ -1425,7 +1663,7 @@ function sathiFaq(id) {
     case 'govt':
       return P(`ના, ${esc(APP.name)} ખાનગી માહિતી એપ છે, સરકારી એપ નથી અને સરકાર સાથે જોડાયેલી નથી. અરજી સત્તાવાર સાઇટ પર કે કચેરીમાં જ થાય.`) + chipRow(chipLink('#/disclaimer', 'alert', 'ડિસ્ક્લેમર'));
     case 'apply':
-      return P('અમે અરજી કે ફોર્મ ભરતા નથી, ફક્ત માહિતી આપીએ છીએ. અરજી સત્તાવાર સાઇટ પર જાતે, અથવા ગ્રામ પંચાયતના VCE, CSC કે જન સેવા કેન્દ્ર પર થાય.') + P('<span class="sb-muted">યોજના કે દાખલાનું નામ લખો, તો પુરાવા અને સત્તાવાર લિંક બતાવું.</span>');
+      return P('અમે અરજી કે ફોર્મ ભરતા નથી, ફક્ત માહિતી આપીએ છીએ. અરજી સત્તાવાર સાઇટ પર જાતે, અથવા ગ્રામ પંચાયતના VCE, CSC કે જન સેવા કેન્દ્ર પર થાય.') + P('<span class="sb-muted">યોજના કે દાખલાનું નામ લખો, તો પુરાવા અને સત્તાવાર લિંક બતાવું.</span>') + kendraStrip();
     case 'status':
       return P('તમારી અરજીનું સ્ટેટસ અમે જોઈ શકતા નથી; અમારી પાસે કોઈની અરજી નથી. જે સત્તાવાર સાઇટ પર અરજી કરી ત્યાં, કે અરજીની પહોંચ લઈ કચેરીમાં પૂછો.') + P('<span class="sb-muted">યોજનાનું નામ લખો, તો સત્તાવાર લિંક બતાવું.</span>');
     case 'trust':
@@ -1449,7 +1687,7 @@ function sathiFaq(id) {
     case 'look':
       return P('અક્ષર મોટા-નાના અને ડાર્ક દેખાવ "પ્રોફાઇલ અને સેટિંગ" માં.') + chipRow(chipLink('#/profile', 'user', 'પ્રોફાઇલ અને સેટિંગ'));
     case 'operator':
-      return P('ઓપરેટર માટે KruPa ની બીજી બે એપ:') + chipRow(k.digitalHub && chipLink(k.digitalHub, 'forms', 'KruPa Digital Hub: VCE ફોર્મ ભરો અને પ્રિન્ટ', true), k.docHub && chipLink(k.docHub, 'copy', 'KruPa Doc Hub: ઝેરોક્ષ દુકાન, ફોટો પરથી A4', true));
+      return P('ઓપરેટર માટે KruPa ની બીજી બે એપ:') + chipRow(k.digitalHub && chipLink(k.digitalHub, 'forms', 'KruPa Digital Hub: VCE ફોર્મ ભરો અને પ્રિન્ટ', true), k.docHub && chipLink(k.docHub, 'copy', 'KruPa Doc Hub: ઝેરોક્ષ દુકાન, ફોટો પરથી A4', true), chipLink('#/kendra/add', 'plus', 'તમારું સેન્ટર જાણકારમાં ઉમેરો'));
     case 'bye':
       return P('🙏 આવજો! જરૂર પડે ત્યારે ફરી પૂછજો.');
   }
@@ -1664,6 +1902,7 @@ const NAV = [
   { route: 'sathi', href: '#/sathi', ic: 'chat', label: 'જાણકાર સાથી' },
   { route: 'saved', href: '#/saved', ic: 'star', label: 'સેવ કરેલ' },
   { route: 'help', href: '#/help', ic: 'call', label: 'જરૂરી ફોન નંબર' },
+  { route: 'kendra', href: '#/kendra', ic: 'pin', label: 'ફોર્મ ક્યાં ભરાવવું' },
   { group: 'મદદ' },
   { route: 'contact', href: '#/contact', ic: 'message', label: 'સંપર્ક અને સૂચન' },
   { route: 'about', href: '#/about', ic: 'info', label: 'અમારા વિશે' },
@@ -1674,6 +1913,7 @@ const navItems = () => NAV;
 function navLinks() {
   const k = APP.krupa || {};
   const op = [
+    `<a class="nl" href="#/kendra/add" data-route="kendra-add">${icon('plus')}<span>તમારું સેન્ટર ઉમેરો<small>ફોર્મ ભરી આપો છો? મફત નોંધણી</small></span></a>`,
     k.digitalHub && `<a class="nl" href="${esc(k.digitalHub)}" target="_blank" rel="noopener">${icon('forms')}<span>KruPa Digital Hub<small>VCE: ફોર્મ ભરો અને પ્રિન્ટ</small></span>${icon('external', 'ext')}</a>`,
     k.docHub && `<a class="nl" href="${esc(k.docHub)}" target="_blank" rel="noopener">${icon('copy')}<span>KruPa Doc Hub<small>ઝેરોક્ષ દુકાન: ફોટો પરથી A4</small></span>${icon('external', 'ext')}</a>`,
   ].filter(Boolean);
@@ -2044,7 +2284,7 @@ function currentRoute() {
   return { name: parts[0] || 'home', arg: decodeURIComponent(parts[1] || ''), params: new URLSearchParams(query) };
 }
 
-const VIEW_NAMES = ['home', 'all', 'docs', 'events', 'event', 'scheme', 'saved', 'today', 'help', 'profile', 'contact', 'for', 'must', 'dhyan', 'find', 'sathi', ...Object.keys(INFO_PAGES)];
+const VIEW_NAMES = ['home', 'all', 'docs', 'events', 'event', 'scheme', 'saved', 'today', 'help', 'profile', 'contact', 'for', 'must', 'dhyan', 'find', 'sathi', 'kendra', ...Object.keys(INFO_PAGES)];
 const views_known = (n) => VIEW_NAMES.includes(n);
 
 function currentTab() {
@@ -2081,6 +2321,7 @@ function render(keep = false) {
       dhyan: viewDhyan,
       find: () => viewFind(params),
       sathi: viewSathi,
+      kendra: () => (arg === 'add' ? viewKendraAdd() : arg ? viewKendraOne(arg) : viewKendra(params)),
     };
     html = INFO_PAGES[name] ? viewInfo(name) : (views[name] || viewHome)();
   }
@@ -2109,6 +2350,8 @@ $view.addEventListener('submit', (e) => {
   const form = e.target;
   e.preventDefault();
   if (form.id === 'contact-form') return sendContact(form);
+  if (form.id === 'kendra-form') return sendKendra(form);
+  if (form.id === 'kendra-filter') return;
   if (form.id === 'sathi-form') {
     const inp = form.querySelector('#sathi-q');
     const q = inp.value;
@@ -2161,7 +2404,27 @@ $view.addEventListener('submit', (e) => {
   }
 });
 
-$view.addEventListener('change', (e) => {
+$view.addEventListener('change', async (e) => {
+  const kf = e.target.dataset && e.target.dataset.kendra;
+  if (kf === 'district' || kf === 'taluka') {
+    kendraFilter[kf] = e.target.value;
+    if (kf === 'district') kendraFilter.taluka = '';
+    render(true);
+    return;
+  }
+  if (e.target.matches('[data-action="kendra-photo"]')) {
+    const form = e.target.closest('form');
+    const label = form.querySelector('.kp-pick span');
+    label.textContent = 'ફોટો તૈયાર થાય છે…';
+    kendraAdd.photo = await shrinkPhoto(e.target.files && e.target.files[0]);
+    const prev = form.querySelector('.kp-prev');
+    if (kendraAdd.photo) {
+      prev.src = kendraAdd.photo;
+      prev.hidden = false;
+    } else prev.hidden = true;
+    label.textContent = kendraAdd.photo ? 'ફોટો બદલો' : 'ફોટો ન ખૂલ્યો, બીજો પસંદ કરો';
+    return;
+  }
   const need = e.target.closest && e.target.closest('#find') && document.querySelector('#find .find-need');
   if (need) need.hidden = true;
   if (e.target.matches('[data-action="wa-app"]')) {
@@ -2175,6 +2438,11 @@ $view.addEventListener('input', (e) => {
   if (e.target.id === 'home-search') {
     homeQuery = e.target.value;
     document.getElementById('home-results').innerHTML = homeResults();
+    return;
+  }
+  if (e.target.dataset && e.target.dataset.kendra === 'q') {
+    kendraFilter.q = e.target.value;
+    document.getElementById('kendra-results').innerHTML = kendraResults();
     return;
   }
   const scope = e.target.dataset && e.target.dataset.scope;
@@ -2254,9 +2522,38 @@ $view.addEventListener('click', async (e) => {
     openViewer(zb ? zb.dataset.zoomSrc : zi.currentSrc || zi.src);
     return;
   }
+  // ફોર્મ ક્યાં ભરાવવું?: કામનાં બટન
+  const ks = e.target.closest('[data-kendra-service]');
+  if (ks) {
+    kendraFilter.service = ks.dataset.kendraService;
+    document.querySelectorAll('[data-kendra-service]').forEach((b) => b.classList.toggle('active', b === ks));
+    document.getElementById('kendra-results').innerHTML = kendraResults();
+    return;
+  }
   const el = e.target.closest('[data-action]');
   if (!el) return;
   const { action, id } = el.dataset;
+
+  if (action === 'kendra-all-taluka') {
+    kendraFilter.taluka = '';
+    render(true);
+    return;
+  }
+  if (action === 'kendra-wa') {
+    const after = $view.querySelector('.kdone-after');
+    if (after) after.hidden = false;
+    return;
+  }
+  if (action === 'kendra-report') {
+    const box = el.closest('#kendra-report');
+    const msg = box.querySelector('.report-msg');
+    box.querySelectorAll('button').forEach((b) => (b.disabled = true));
+    const r = await sendCenterReport(id, el.dataset.reason);
+    msg.hidden = false;
+    msg.textContent = r === 'ok' ? '✓ આભાર, જણાવ્યું. અમે ચકાસીશું.' : 'હાલ મોકલી શકાયું નહીં. ઇન્ટરનેટ તપાસી ફરી દબાવો.';
+    if (r !== 'ok') box.querySelectorAll('button').forEach((b) => (b.disabled = false));
+    return;
+  }
 
   if (action === 'back') {
     e.preventDefault();
@@ -2447,6 +2744,8 @@ document.addEventListener('click', (e) => {
   if (!a) return;
   const h = a.getAttribute('href');
   if (/^https:\/\/wa\.me\/\?text=/.test(h)) trackEvent('share', { method: 'whatsapp', page: location.hash.split('?')[0] || '#/' });
+  // સેન્ટરનો નંબર (tel:+91…) Analytics માં નહીં, ફક્ત ગણતરી
+  else if (h.startsWith('tel:+91')) trackEvent('center_call');
   else if (h.startsWith('tel:')) trackEvent('call', { number: h.slice(4) });
 }, true);
 

@@ -1342,3 +1342,54 @@ html.ib-on .totop { display: none; }
 .find-why { display: inline-flex; align-items: flex-start; gap: .3rem; color: var(--primary); font-weight: 600; }
 .find-why .ic { flex: none; margin-top: .15rem; }
 .btn-wa { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+
+/* ---------- ફોર્મ ક્યાં ભરાવવું? (યુઝર 01/12/26): લાંબી વાદળી પટ્ટી, કેસરી "તમારું સેન્ટર ઉમેરો", યાદી, વિગત, નોંધણી ---------- */
+.kstrip { display: flex; align-items: center; gap: .8rem; margin: 1rem 0; padding: .85rem 1rem; border-radius: 1rem; background: linear-gradient(120deg, #1e2f6b, #2f4aa8); color: #fff; text-decoration: none; box-shadow: var(--shadow-md); min-width: 0; }
+.kstrip:hover { filter: brightness(1.08); }
+.kstrip .ks-ic { width: 2.6rem; height: 2.6rem; padding: .55rem; flex: none; border-radius: .8rem; background: rgba(255, 255, 255, .16); }
+.ks-t { display: grid; flex: 1; min-width: 0; line-height: 1.35; }
+.ks-t b { font-size: 1.05rem; font-weight: 800; overflow-wrap: anywhere; }
+.kstrip .ks-t small { color: rgba(255, 255, 255, .85); font-size: .88rem; overflow-wrap: anywhere; }
+.ks-go { display: inline-flex; align-items: center; gap: .2rem; flex: none; min-height: 2.4rem; padding: 0 .9rem; border-radius: 999px; background: #fff; color: #1e2f6b; font-weight: 800; font-size: .92rem; }
+@media (max-width: 420px) { .ks-go { padding: 0 .6rem; } .kstrip { padding: .75rem .8rem; gap: .6rem; } }
+.kstrip-add { display: flex; align-items: center; gap: .75rem; margin: 1rem 0; padding: .7rem 1rem; border-radius: 1rem; border: 1px solid color-mix(in srgb, var(--kesari) 45%, transparent); background: color-mix(in srgb, var(--kesari) 10%, var(--surface)); color: var(--ink); text-decoration: none; min-width: 0; }
+.kstrip-add:hover { border-color: var(--kesari); }
+.kstrip-add .ks-ic { width: 2.3rem; height: 2.3rem; padding: .5rem; flex: none; border-radius: .7rem; background: var(--kesari); color: #fff; }
+.kstrip-add .ks-t b { color: var(--kesari-ink); }
+.kstrip-add .ks-t small { color: var(--muted); font-size: .85rem; }
+.kstrip-add .chev { color: var(--kesari-ink); flex: none; }
+.kfilter { display: grid; gap: .9rem; }
+@media (min-width: 720px) { .kfilter { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kfilter .kservices { grid-column: 1 / -1; } }
+.kservices { display: flex; flex-wrap: wrap; gap: .45rem; min-width: 0; }
+.kgrid .kcard { min-height: 4.4rem; }
+.kcard .chev { flex: none; color: var(--muted); }
+.kbadge { display: inline-block; padding: 0 .45rem; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-style: normal; font-size: .75rem; font-weight: 800; vertical-align: middle; }
+.kempty { display: grid; justify-items: center; gap: .5rem; text-align: center; }
+.kempty > .ic { width: 2rem; height: 2rem; color: var(--primary); }
+.linkish { border: 0; background: none; padding: .3rem 0; color: var(--primary); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; min-height: 2.4rem; }
+.kfee { margin-top: 1rem; }
+.kdo { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+@media (min-width: 720px) { .kdo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kdo li { display: flex; align-items: center; gap: .5rem; font-weight: 600; overflow-wrap: anywhere; }
+.kdo .ic-sm { color: var(--ok); flex: none; }
+.kreport { display: flex; flex-wrap: wrap; gap: .45rem; margin: .5rem 0; }
+.kreport .btn { min-height: 2.5rem; font-size: .9rem; }
+.kform .fbox { margin: 0; }
+.kphoto { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.kp-label { flex-basis: 100%; font-weight: 600; font-size: .95rem; }
+.kp-pick { cursor: pointer; }
+.kp-prev { width: 9rem; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .75rem; border: 1px solid var(--line); background: var(--primary-soft); }
+.kmore { border: 1px solid var(--line); border-radius: .9rem; padding: .7rem .9rem; }
+.kmore summary { cursor: pointer; font-weight: 700; color: var(--primary); min-height: 2.2rem; display: flex; align-items: center; }
+.kmore[open] summary { margin-bottom: .75rem; }
+.kconsent { display: flex; align-items: flex-start; gap: .6rem; font-weight: 600; line-height: 1.45; cursor: pointer; }
+.kconsent input { width: 1.3rem; height: 1.3rem; margin-top: .15rem; flex: none; accent-color: var(--primary); }
+.kdone { display: grid; justify-items: center; gap: .75rem; text-align: center; padding: 2rem 1rem; }
+.kdone h2 { margin: 0; font-size: 1.3rem; color: var(--primary); }
+.kdone p { margin: 0; max-width: 36rem; }
+.kdone .tile { width: 3.5rem; height: 3.5rem; }
+.kdone-after { padding: .8rem 1rem; border-radius: .9rem; background: var(--ok-soft); color: var(--ink); }
+.kgrid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .kgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .kgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1600px) { .kgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

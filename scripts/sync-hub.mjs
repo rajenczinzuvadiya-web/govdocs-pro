@@ -9,6 +9,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { CATEGORIES } from '../js/options.js';
 import { NEWS_TYPE_IDS } from '../js/news.js';
+import { CENTER_TYPES, CENTER_SERVICES } from '../js/centers.js';
 
 export const FEED_URL = 'https://www.krupadigitalhub.in/api/jankar';
 const MIN_CARDS = 20;
@@ -288,6 +289,40 @@ export function mergeEssentials(feed, E, cardIds) {
   return { ...E, all, roles };
 }
 
+/**
+ * ફોર્મ ક્યાં ભરાવવું? (યુઝર 01/12/26): Digital Hub એડમિને ચાલુ કરેલાં સેન્ટર. ફીડમાં `centers` ન હોય (જૂનું deploy કે
+ * Storage ન ખૂલ્યું) તો null = જાણકારની યાદી એમ જ. ખાલી યાદી = બધાં બંધ (સાચું).
+ */
+export function mergeCenters(feed, C) {
+  if (!Array.isArray(feed?.centers)) return null;
+  const seen = new Set();
+  const centers = [];
+  for (const raw of feed.centers) {
+    const c = {
+      id: str(raw?.id),
+      name: str(raw?.name),
+      type: CENTER_TYPES[raw?.type] ? raw.type : 'other',
+      district: str(raw?.district),
+      taluka: str(raw?.taluka),
+      village: str(raw?.village),
+      address: str(raw?.address),
+      services: strs(raw?.services).filter((x) => CENTER_SERVICES[x]),
+      otherService: str(raw?.otherService),
+      hours: str(raw?.hours),
+      map: link(raw?.map),
+      phone: str(raw?.phone),
+      csc: raw?.csc === true,
+      image: img(raw?.image),
+      updatedOn: isDate(raw?.updatedOn) ? raw.updatedOn : new Date().toISOString().slice(0, 10),
+    };
+    if (!/^\d{8}-[0-9a-f]{6}$/.test(c.id) || seen.has(c.id) || !c.name || !c.district || !c.taluka || !c.village || !/^[6-9]\d{9}$/.test(c.phone)) continue;
+    seen.add(c.id);
+    for (const k of ['address', 'otherService', 'hours', 'map', 'image']) if (!c[k]) delete c[k];
+    centers.push(c);
+  }
+  return { ...C, centers };
+}
+
 // ---------- ફાઇલ સાથે ચલાવવું ----------
 const same = (a, b) => JSON.stringify({ ...a, updatedOn: '' }) === JSON.stringify({ ...b, updatedOn: '' });
 
@@ -310,11 +345,11 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
   let changed = 0;
   // "આજે શું નવું" અને ફોન નંબર પણ અલગ: યોજનાની રોક એમને ન અટકાવે.
-  for (const [f, fn, key] of [['updates.json', mergeUpdates, 'updates'], ['helplines.json', mergeHelplines, 'helplines'], ['dhyan.json', mergeDhyan, 'items']]) {
+  for (const [f, fn, key] of [['updates.json', mergeUpdates, 'updates'], ['helplines.json', mergeHelplines, 'helplines'], ['dhyan.json', mergeDhyan, 'items'], ['centers.json', mergeCenters, 'centers']]) {
     const before = read(f);
     const after = fn(feed, before);
     if (!after) continue;
-    console.log(`Digital Hub: ${{ updates: 'આજે શું નવું', helplines: 'ફોન નંબર', items: 'ધ્યાન રાખો' }[key]} ${after[key].length}`);
+    console.log(`Digital Hub: ${{ updates: 'આજે શું નવું', helplines: 'ફોન નંબર', items: 'ધ્યાન રાખો', centers: 'સેન્ટર' }[key]} ${after[key].length}`);
     if (same(after, before)) continue;
     writeFileSync(at(f), JSON.stringify({ ...after, updatedOn: today }, null, 2) + '\n');
     changed++;

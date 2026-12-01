@@ -34,6 +34,7 @@
   <link rel="modulepreload" href="js/icons.js">
   <link rel="modulepreload" href="js/pages.js">
   <link rel="modulepreload" href="js/feedback.js">
+  <link rel="modulepreload" href="js/centers.js">
   <link rel="modulepreload" href="js/wa.js">
   <link rel="modulepreload" href="js/install.js">
   <link rel="modulepreload" href="js/viewer.js">
@@ -44,7 +45,7 @@
     // યોજનાનો ડેટા પણ તરત મંગાવવો — JS આવે એની રાહ જોયા વગર (js/app.js → loadData વાપરે)
     try {
       window.__gjData = {};
-      ['schemes', 'updates', 'documents', 'events', 'essentials', 'dhyan', 'helplines'].forEach(function (f) {
+      ['schemes', 'updates', 'documents', 'events', 'essentials', 'dhyan', 'helplines', 'centers'].forEach(function (f) {
         f += '.json';
         window.__gjData[f] = fetch('data/' + f, { cache: 'no-cache' });
         window.__gjData[f].catch(function () {});
