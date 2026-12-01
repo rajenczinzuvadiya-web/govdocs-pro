@@ -72,8 +72,12 @@ export const store = {
   getSeenUpdates: () => read('seenUpdates', null),
   setSeenUpdates: (ids) => write('seenUpdates', ids),
 
+  // "તમારું સેન્ટર ઉમેરો" નું અધૂરું ફોર્મ (ભૂલથી બહાર જાય / refresh થાય તો પાછું મળે). null = કાઢી નાખો.
+  getCenterDraft: () => read('centerDraft', null),
+  setCenterDraft: (d) => write('centerDraft', d),
+
   clearAll() {
-    ['profile', 'saved', 'notified', 'seen', 'docs'].forEach((k) => {
+    ['profile', 'saved', 'notified', 'seen', 'docs', 'centerDraft'].forEach((k) => {
       delete memory[k];
       try { localStorage.removeItem(PREFIX + k); } catch { /* ignore */ }
     });

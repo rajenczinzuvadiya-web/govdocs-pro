@@ -1412,3 +1412,8 @@ html.ib-on .totop { display: none; }
   .dh-main .actions .btn-lg { flex: 1 1 100%; flex-direction: row; min-height: 3.1rem; font-size: 1rem; }
   .dh-main .actions .lg-only { display: none; }
 }
+/* સેન્ટર ફોર્મ: ફોટોની સમજ, અધૂરું ફોર્મ સચવાય છે (01/12/26) */
+.kp-help { flex-basis: 100%; margin-top: -.45rem; line-height: 1.45; }
+.kdraft-note { display: flex; align-items: flex-start; gap: .45rem; margin: 0; line-height: 1.45; }
+.kdraft-note .ic-sm { flex: none; margin-top: .15rem; color: var(--primary); }
+.kform .field > small { font-weight: 400; line-height: 1.45; }

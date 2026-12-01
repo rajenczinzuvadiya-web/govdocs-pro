@@ -312,12 +312,12 @@ export function mergeCenters(feed, C) {
       map: link(raw?.map),
       phone: str(raw?.phone),
       csc: raw?.csc === true,
-      image: img(raw?.image),
+      // ફોટો ફક્ત ચકાસણી માટે (યુઝર 01/12/26): જાહેર data/centers.json માં ક્યારેય નહીં
       updatedOn: isDate(raw?.updatedOn) ? raw.updatedOn : new Date().toISOString().slice(0, 10),
     };
     if (!/^\d{8}-[0-9a-f]{6}$/.test(c.id) || seen.has(c.id) || !c.name || !c.district || !c.taluka || !c.village || !/^[6-9]\d{9}$/.test(c.phone)) continue;
     seen.add(c.id);
-    for (const k of ['address', 'otherService', 'hours', 'map', 'image']) if (!c[k]) delete c[k];
+    for (const k of ['address', 'otherService', 'hours', 'map']) if (!c[k]) delete c[k];
     centers.push(c);
   }
   return { ...C, centers };

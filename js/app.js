@@ -1160,7 +1160,8 @@ function kendraAddStrip() {
 
 function centerCard(c) {
   const t = centerTypeOf(c);
-  const th = pic(c.image) ? `<span class="tile pic" aria-hidden="true"><img src="${esc(pic(c.image))}" alt="" loading="lazy" decoding="async"></span>` : tile(t.ic, t.tone);
+  // ફોટો ફક્ત અમારી ચકાસણી માટે, એપમાં ક્યારેય નહીં (યુઝર 01/12/26)
+  const th = tile(t.ic, t.tone);
   const sv = centerServices(c);
   const line = [placeLine(c), sv.slice(0, 2).join(', ') + (sv.length > 2 ? ` +${sv.length - 2}` : '')].filter(Boolean).join(' · ');
   return `<li><a class="rtile kcard" href="#/kendra/${encodeURIComponent(c.id)}">${th}<span><b>${esc(c.name)}${c.csc ? ' <em class="kbadge">CSC ✓</em>' : ''}</b><small>${esc(line)}</small></span>${icon('chev', 'ic-sm chev')}</a></li>`;
@@ -1186,7 +1187,7 @@ function kendraList() {
 
 function kendraResults() {
   const f = kendraFilter;
-  if (!f.district) return `<div class="empty kempty">${icon('pin')}<p><b>ઉપર તમારો જિલ્લો પસંદ કરો.</b><br>પછી તમારા તાલુકા અને ગામની નજીકનાં સેન્ટર દેખાશે.</p></div>`;
+  if (!f.district) return `<div class="empty kempty">${icon('pin')}<p><b>ઉપર તમારો જિલ્લો પસંદ કરો.</b><br>જે જિલ્લામાં સેન્ટર નોંધાયાં છે એ જ યાદીમાં છે.</p></div>`;
   const list = kendraList();
   const where = f.taluka ? `${f.taluka} તાલુકામાં` : `${f.district} જિલ્લામાં`;
   if (!list.length) {
@@ -1230,7 +1231,17 @@ function setKendraWork(service, work) {
 function viewKendra(params) {
   const p = state.profile || {};
   const f = kendraFilter;
-  if (f.district === null) f.district = DISTRICTS.includes(p.district) ? p.district : '';
+  // યુઝર 01/12/26: જે જિલ્લામાં સેન્ટર નોંધાયું હોય એ જ જિલ્લા યાદીમાં
+  const count = {};
+  state.centers.forEach((c) => (count[c.district] = (count[c.district] || 0) + 1));
+  const districts = DISTRICTS.filter((d) => count[d]);
+  if (f.district === null) f.district = districts.includes(p.district) ? p.district : districts.length === 1 ? districts[0] : '';
+  if (f.district && !districts.includes(f.district)) f.district = '';
+  if (!districts.length)
+    return `
+    ${pageHead('ફોર્મ ક્યાં ભરાવવું?', 'તમારા ગામ અને તાલુકાની નજીકની દુકાન અને કેન્દ્ર', 'pin', '#/')}
+    <div class="empty kempty">${icon('pin')}<p><b>હજી કોઈ સેન્ટરની નોંધણી નથી.</b><br>થોડા દિવસમાં અહીં તમારા જિલ્લાનાં સેન્ટર દેખાશે.</p></div>
+    ${kendraAddStrip()}`;
   const talukas = [...new Set(state.centers.filter((c) => c.district === f.district).map((c) => c.taluka))].sort((a, b) => a.localeCompare(b, 'gu'));
   if (f.taluka === null) f.taluka = talukas.includes(p.taluka) ? p.taluka : '';
   if (f.taluka && !talukas.includes(f.taluka)) f.taluka = '';
@@ -1241,11 +1252,11 @@ function viewKendra(params) {
   }
   if (params && params.has('from')) f.from = findItem(params.get('from')) ? params.get('from') : '';
   else if (params && params.has('s')) f.from = '';
-  const opts = (list, val, all) => `<option value="">${all}</option>${list.map((x) => `<option ${x === val ? 'selected' : ''}>${esc(x)}</option>`).join('')}`;
+  const opts = (list, val, all, n = {}) => `<option value="">${all}</option>${list.map((x) => `<option value="${esc(x)}" ${x === val ? 'selected' : ''}>${esc(x)}${n[x] ? ` (${n[x]})` : ''}</option>`).join('')}`;
   return `
     ${pageHead('ફોર્મ ક્યાં ભરાવવું?', 'તમારા ગામ અને તાલુકાની નજીકની દુકાન અને કેન્દ્ર', 'pin', '#/')}
     <form class="card kfilter" id="kendra-filter" role="search">
-      <label class="field">જિલ્લો<select name="district" data-kendra="district">${opts(DISTRICTS, f.district, '— જિલ્લો પસંદ કરો —')}</select></label>
+      <label class="field">જિલ્લો<select name="district" data-kendra="district">${opts(districts, f.district, '— જિલ્લો પસંદ કરો —', count)}</select></label>
       <label class="field">તાલુકો<select name="taluka" data-kendra="taluka" ${talukas.length ? '' : 'disabled'}>${opts(talukas, f.taluka, f.district ? 'બધા તાલુકા' : 'પહેલાં જિલ્લો પસંદ કરો')}</select></label>
       <label class="field">ગામ કે દુકાનનું નામ<input type="search" data-kendra="q" value="${esc(f.q)}" placeholder="ગામનું નામ લખો" autocomplete="off"></label>
       <div class="field kwork-field">શું કામ છે?${kendraWorkButton()}</div>
@@ -1283,7 +1294,7 @@ function viewKendraOne(id) {
   return `
     <nav class="crumb"><a class="back-btn" href="#/kendra" data-action="back" aria-label="પાછા">${icon('arrow')}</a><a href="#/kendra">ફોર્મ ક્યાં ભરાવવું?</a></nav>
     <div class="detail-head has-pic">
-      ${thumb({ img: c.image, tone: t.tone, ic: t.ic, label: t.label, name: c.name, cls: 'hero' })}
+      ${thumb({ tone: t.tone, ic: t.ic, label: t.label, name: c.name, cls: 'hero' })}
       <div class="dh-main">
         <h1>${esc(c.name)}</h1>
         <p class="lead">${esc(t.label)}${c.csc ? ' · <span class="kbadge">CSC ✓</span>' : ''}</p>
@@ -1318,6 +1329,7 @@ function viewKendraOne(id) {
 
 // નોંધણી: મોકલ્યા પછી વોટ્સએપનું પગલું (નંબર ફક્ત આ ટૅબની મેમરીમાં)
 const kendraAdd = { sent: '', photo: '' };
+const MAP_RE = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.[a-z.]+|(www\.)?google\.[a-z.]+\/maps)\b/i;
 function viewKendraAdd() {
   const p = state.profile || {};
   if (kendraAdd.sent) {
@@ -1337,6 +1349,7 @@ function viewKendraAdd() {
   return `
     ${pageHead('તમારું સેન્ટર ઉમેરો', 'ઓનલાઇન ફોર્મ ભરી આપો છો? તમારું સેન્ટર જાણકારમાં મફત ઉમેરો, જેથી નજીકના લોકો તમારી પાસે આવે.', 'plus', '#/kendra')}
     <form id="kendra-form" class="card stack kform" novalidate>
+      <p class="small muted kdraft-note">${icon('published', 'ic-sm')}તમે લખો તે આ ફોનમાં સચવાય છે. ભૂલથી બહાર જાઓ તો પણ પાછા આવો ત્યારે મળી જશે.</p>
       <div class="form-grid">
         <label class="field">સેન્ટરનું નામ *<input name="name" maxlength="80" required placeholder="જેમ કે: કૃપા ઓનલાઇન સેન્ટર"></label>
         <label class="field">તમારું નામ *<input name="owner" maxlength="60" required autocomplete="name"></label>
@@ -1349,8 +1362,10 @@ function viewKendraAdd() {
       ${findBox('store', 'પ્રકાર *', chips('type', Object.entries(CENTER_TYPES).map(([k, v]) => [k, v.label]), 'radio'), 'wide')}
       ${findBox('list', 'કઈ સેવા આપો છો? * <small>(એક કે વધુ)</small>', chips('services', Object.entries(CENTER_SERVICES)), 'wide')}
       <label class="field">બીજી સેવા<input name="otherService" maxlength="120" placeholder="ઉપર ન હોય તો અહીં લખો"></label>
+      <label class="field">ગૂગલ મેપની લિંક <small>(ન હોય તો ચાલે)</small><input name="map" type="url" inputmode="url" maxlength="300" placeholder="https://maps.app.goo.gl/…"><small class="muted">સેન્ટર પર ઊભા રહી ગૂગલ મેપ ખોલો → વાદળી ટપકું દબાવો → શેર → લિંક કૉપી કરી અહીં ચોંટાડો.</small></label>
       <div class="kphoto">
-        <span class="kp-label">સેન્ટરનો ફોટો, જેમાં બોર્ડ દેખાય *</span>
+        <span class="kp-label">તમારા સેન્ટર કે દુકાનનો ફોટો *</span>
+        <small class="kp-help muted">બોર્ડ, કાઉન્ટર કે કમ્પ્યુટર પર કામ કરતા હો એવો ફોટો. ફક્ત અમારી ચકાસણી માટે છે, એપમાં કોઈને દેખાશે નહીં.</small>
         <label class="btn kp-pick">${icon('plus')}<span>${kendraAdd.photo ? 'ફોટો બદલો' : 'ફોટો પસંદ કરો'}</span><input type="file" name="photo" accept="image/*" hidden data-action="kendra-photo"></label>
         <img class="kp-prev" alt="" ${kendraAdd.photo ? `src="${kendraAdd.photo}"` : 'hidden'}>
       </div>
@@ -1359,16 +1374,63 @@ function viewKendraAdd() {
         <div class="form-grid">
           <label class="field">ખુલવાનો સમય<input name="hours" maxlength="60" placeholder="જેમ કે: સવારે 9 થી સાંજે 7"></label>
           <label class="field">CSC ID અથવા VCE કોડ<input name="cscId" maxlength="20" inputmode="numeric"></label>
-          <label class="field">ગૂગલ મેપની લિંક<input name="map" type="url" maxlength="300" placeholder="https://maps.app.goo.gl/…"></label>
           <label class="field">જાણકાર વિશે ક્યાંથી જાણ્યું?<select name="heard"><option value="">—</option>${Object.entries(CENTER_HEARD).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
         </div>
       </details>
-      <label class="kconsent"><input type="checkbox" name="consent"><span>મારું સેન્ટર, ફોટો અને મોબાઇલ નંબર જાણકાર એપમાં બતાવવાની મંજૂરી આપું છું.</span></label>
+      <label class="kconsent"><input type="checkbox" name="consent"><span>મારા સેન્ટરનું નામ, સરનામું અને મોબાઇલ નંબર જાણકાર એપમાં બતાવવાની મંજૂરી આપું છું.</span></label>
       <p class="small muted">આધાર, પાન કે કોઈ કાર્ડનો ફોટો ન મોકલો. અમે ક્યારેય માંગતા નથી. <a href="#/privacy">ગોપનીયતા નીતિ</a></p>
       <p class="small report-msg" role="status" hidden></p>
       <button class="btn btn-primary btn-block btn-lg" type="submit">${icon('published')}મોકલો</button>
     </form>`;
 }
+
+// અધૂરું ફોર્મ (યુઝર 01/12/26): લખો તેમ ફોનમાં સચવાય; બહાર જાય તો વચ્ચે પૉપઅપ, refresh / બંધ કરે તો બ્રાઉઝરની ચેતવણી
+const KDRAFT_TEXT = ['name', 'owner', 'phone', 'village', 'address', 'otherService', 'map', 'hours', 'cscId'];
+const KDRAFT_ALL = [...KDRAFT_TEXT, 'district', 'taluka', 'type', 'heard'];
+let kAddOpen = false;
+function kendraDraftSave(form) {
+  const fd = new FormData(form);
+  const d = { services: fd.getAll('services').map(String), photo: kendraAdd.photo, consent: Boolean(fd.get('consent')) };
+  KDRAFT_ALL.forEach((k) => (d[k] = String(fd.get(k) || '')));
+  store.setCenterDraft(d);
+}
+function kendraDirty() {
+  const d = store.getCenterDraft();
+  return Boolean(d && !kendraAdd.sent && (d.photo || d.type || (d.services || []).length || KDRAFT_TEXT.some((k) => String(d[k] || '').trim())));
+}
+function kendraDraftFill(form) {
+  const d = store.getCenterDraft();
+  if (!d) return;
+  KDRAFT_ALL.forEach((k) => {
+    const el = form.elements[k];
+    if (!el || !d[k]) return;
+    if (el instanceof RadioNodeList) el.forEach((r) => (r.checked = r.value === d[k]));
+    else el.value = d[k];
+  });
+  form.querySelectorAll('input[name="services"]').forEach((i) => (i.checked = (d.services || []).includes(i.value)));
+  form.elements.consent.checked = Boolean(d.consent);
+  if (!kendraAdd.photo && d.photo) kendraAdd.photo = d.photo;
+  if (kendraAdd.photo) {
+    const prev = form.querySelector('.kp-prev');
+    prev.src = kendraAdd.photo;
+    prev.hidden = false;
+    form.querySelector('.kp-pick span').textContent = 'ફોટો બદલો';
+  }
+}
+function kendraLeaveAsk() {
+  openModal(`<div class="dialog-head"><h2>ફોર્મ હજી મોકલ્યું નથી</h2><button class="top-btn" type="button" data-close="1" aria-label="બંધ કરો">${icon('close')}</button></div>
+    <p>તમે ભરેલી વિગત આ ફોનમાં સચવાયેલી છે. પાછા જશો તો ત્યાંથી જ આગળ ભરી શકશો.</p>
+    <div class="row">
+      <button class="btn" type="button" data-close="1">પછી ભરીશ</button>
+      <a class="btn btn-primary" href="#/kendra/add">ફોર્મ પૂરું કરો</a>
+    </div>
+    <p class="small"><button type="button" class="linkish" data-action="kendra-draft-clear">ભરેલું બધું કાઢી નાખો</button></p>`);
+}
+window.addEventListener('beforeunload', (e) => {
+  if (!kAddOpen || !kendraDirty()) return;
+  e.preventDefault();
+  e.returnValue = '';
+});
 
 async function sendKendra(form) {
   const msg = form.querySelector('.report-msg');
@@ -1387,7 +1449,8 @@ async function sendKendra(form) {
   if (!v('district') || !v('taluka') || v('village').length < 2) return say('જિલ્લો, તાલુકો અને ગામ લખો.');
   if (!v('type')) return say('પ્રકાર પસંદ કરો: ગ્રામ પંચાયત, CSC, દુકાન…');
   if (!services.length && !v('otherService')) return say('ઓછામાં ઓછી એક સેવા પસંદ કરો.');
-  if (!kendraAdd.photo) return say('સેન્ટરનો ફોટો ઉમેરો.');
+  if (v('map') && !MAP_RE.test(v('map'))) return say('ગૂગલ મેપની લિંક બરાબર નથી. ગૂગલ મેપમાંથી શેર → કૉપી કરી ચોંટાડો, કે ખાનું ખાલી રાખો.');
+  if (!kendraAdd.photo) return say('તમારા સેન્ટર કે દુકાનનો ફોટો ઉમેરો.');
   if (!fd.get('consent')) return say('નીચે મંજૂરીનું ખાનું ✓ કરો.');
   const code = String(1000 + Math.floor(Math.random() * 9000));
   const btn = form.querySelector('[type=submit]');
@@ -1404,6 +1467,7 @@ async function sendKendra(form) {
     trackEvent('center_added');
     kendraAdd.sent = code;
     kendraAdd.photo = '';
+    store.setCenterDraft(null);
     render();
     return;
   }
@@ -2298,6 +2362,13 @@ $modal.addEventListener('click', (e) => {
     if (r) r(c.dataset.confirm === '1');
     return;
   }
+  if (e.target.closest('[data-action="kendra-draft-clear"]')) {
+    store.setCenterDraft(null);
+    kendraAdd.photo = '';
+    closeModal();
+    toast('ભરેલું ફોર્મ કાઢી નાખ્યું');
+    return;
+  }
   const kp = e.target.closest('[data-kendra-pick]');
   if (kp) return setKendraWork(kp.dataset.kendraPick, '');
   const kt = e.target.closest('[data-kendra-text]');
@@ -2390,6 +2461,9 @@ function render(keep = false) {
   }
   stopDhyan();
   $view.innerHTML = html;
+  const kform = $view.querySelector('#kendra-form');
+  if (kform) kendraDraftFill(kform);
+  kAddOpen = Boolean(kform);
   // ચેટમાં નીચેનું ખાનું: જમણે નીચેનું "જાણકાર સાથી" બટન અને "ઉપર જાઓ" ન જોઈએ
   document.documentElement.classList.toggle('on-sathi', name === 'sathi' && state.loaded);
   if (name === 'home' || !views_known(name)) startDhyan(), startTyping();
@@ -2467,7 +2541,11 @@ $view.addEventListener('submit', (e) => {
   }
 });
 
+$view.addEventListener('input', (e) => {
+  if (e.target.form && e.target.form.id === 'kendra-form' && e.target.name !== 'photo') kendraDraftSave(e.target.form);
+});
 $view.addEventListener('change', async (e) => {
+  if (e.target.form && e.target.form.id === 'kendra-form' && e.target.name !== 'photo') kendraDraftSave(e.target.form);
   const kf = e.target.dataset && e.target.dataset.kendra;
   if (kf === 'district' || kf === 'taluka') {
     kendraFilter[kf] = e.target.value;
@@ -2486,6 +2564,7 @@ $view.addEventListener('change', async (e) => {
       prev.hidden = false;
     } else prev.hidden = true;
     label.textContent = kendraAdd.photo ? 'ફોટો બદલો' : 'ફોટો ન ખૂલ્યો, બીજો પસંદ કરો';
+    kendraDraftSave(form);
     return;
   }
   const need = e.target.closest && e.target.closest('#find') && document.querySelector('#find .find-need');
@@ -2870,7 +2949,9 @@ window.addEventListener('hashchange', () => {
   closeDrawer();
   closePm();
   closeGs(false);
+  const wasForm = kAddOpen;
   render();
+  if (wasForm && !kAddOpen && kendraDirty()) kendraLeaveAsk();
 });
 
 window.addEventListener('appinstalled', () => toast('એપ ઇન્સ્ટોલ થઈ ગઈ ✓'));
@@ -2899,6 +2980,7 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     reloaded = true;
+    kAddOpen = false;
     location.reload();
   });
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
