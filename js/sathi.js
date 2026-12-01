@@ -180,7 +180,7 @@ const FAQ = [
   ['suggest', ['સૂચન', 'suchan', 'suggestion', 'ફરિયાદ', 'fariyad', 'complaint', 'feedback', 'ભૂલ જણાવવી', 'ભૂલ', 'bhul'], false],
   ['free', ['મફત', 'mafat', 'free', 'ચાર્જ', 'charge', 'પૈસા લાગે', 'paisa lage', 'રૂપિયા લાગે'], true],
   ['govt', ['સરકારી', 'sarkari', 'government', 'govt', 'સરકારની', 'sarkar'], true],
-  ['apply', ['ભરી આપો', 'કરી આપો', 'કરી આપશો', 'ભરી આપશો', 'bhari apo', 'kari apo', 'kari apso', 'bhari apso', 'કઢાવી આપો', 'kadhavi apo'], false],
+  ['apply', ['ભરી આપો', 'કરી આપો', 'કરી આપશો', 'ભરી આપશો', 'bhari apo', 'kari apo', 'kari apso', 'bhari apso', 'કઢાવી આપો', 'kadhavi apo', 'ક્યાં ભરાવવું', 'ક્યાં ભરાવું', 'kya bharavu', 'kya bharavvu', 'નજીક સેન્ટર', 'નજીકનું સેન્ટર', 'સેવા કેન્દ્ર', 'jan seva kendra', 'online dukan', 'ઓનલાઇન દુકાન'], false],
   ['status', ['સ્ટેટસ', 'status', 'મંજૂર', 'manjur', 'approve', 'approved', 'શું થયું', 'su thayu', 'shu thayu'], false],
   ['trust', ['સાચી', 'સાચું', 'sachi', 'sachu', 'ભરોસો', 'bharoso', 'વિશ્વાસ', 'vishvas', 'ખોટી', 'khoti', 'source'], false],
   ['privacy', ['ગોપનીયતા', 'privacy', 'ડેટા', 'data', 'સુરક્ષિત', 'safe', 'સેફ'], true],

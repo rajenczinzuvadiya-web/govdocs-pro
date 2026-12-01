@@ -96,6 +96,15 @@ https://www.india.gov.in
 | App activity → App interactions | ✓ | No | Required | Analytics |
 | Device or other IDs | (પહેલેથી ✓) Purpose માં Analytics પણ ✓ | No | Required | Analytics |
 
+**"તમારું સેન્ટર ઉમેરો" (01/12/26 થી, ફોર્મ ભરી આપતાં સેન્ટર માટે): ઉપરનાં Name અને Phone number ના Purpose માં "App functionality" પણ ✓, અને એક નવું ✓:**
+
+| વિભાગ → ખાનું | Collected | Shared | Optional? | શા માટે |
+|---|---|---|---|---|
+| Photos and videos → Photos | ✓ | No | Optional (સેન્ટર નોંધણી કરે તો જ) | App functionality |
+| Location → Approximate location | ✓ | No | Optional (સેન્ટરનું ગામ / તાલુકો, નોંધણીમાં) | App functionality |
+
+સેન્ટરનું નામ, ફોટો, નંબર અને ગામ એપમાં બધાને દેખાય છે, એ સેન્ટરની ✓ મંજૂરીથી. Google આને "Shared" ગણતું નથી (અમે બીજી કંપનીને આપતા નથી).
+
 ## ફોટા
 
 | Play Console માં | ફાઇલ |

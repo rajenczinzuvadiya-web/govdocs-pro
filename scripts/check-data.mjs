@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { CATEGORIES } from '../js/options.js';
 import { NEWS_TYPE_IDS } from '../js/news.js';
+import { CENTER_TYPES, CENTER_SERVICES } from '../js/centers.js';
 
 const cats = new Set(CATEGORIES.map((c) => c.id));
 const errors = [];
@@ -137,9 +138,23 @@ for (const [c, list] of Object.entries(essentials.roles || {})) {
   checkEss(list, c);
 }
 
+// ફોર્મ ક્યાં ભરાવવું? (data/centers.json): Digital Hub એડમિને ચાલુ કરેલાં સેન્ટર (sync-hub). શરૂઆતમાં ખાલી ચાલે.
+const { centers = [] } = read('centers.json');
+const cIds = new Set();
+for (const c of centers) {
+  const at = `સેન્ટર "${c.id}"`;
+  if (!/^\d{8}-[0-9a-f]{6}$/.test(c.id || '') || cIds.has(c.id)) errors.push(`${at}: id ખોટું કે બે વાર`);
+  cIds.add(c.id);
+  if (!c.name || !c.district || !c.taluka || !c.village) errors.push(`${at}: નામ / જિલ્લો / તાલુકો / ગામ ખૂટે છે`);
+  if (!/^[6-9]\d{9}$/.test(c.phone || '')) errors.push(`${at}: મોબાઇલ નંબર ખોટો`);
+  if (!CENTER_TYPES[c.type]) errors.push(`${at}: અજાણ્યો પ્રકાર "${c.type}"`);
+  (c.services || []).forEach((x) => CENTER_SERVICES[x] || errors.push(`${at}: અજાણી સેવા "${x}"`));
+  for (const u of [c.image, c.map]) if (u && !String(u).startsWith('https://')) errors.push(`${at}: લિંક https:// થી શરૂ થવી જોઈએ`);
+}
+
 errors.forEach((e) => console.log('❌', e));
 console.log(
-  `\nયોજના ${schemes.length}, દસ્તાવેજ ${documents.length}, પ્રસંગ ${events.length}, આજે શું નવું ${updates.length}, ફોન નંબર ${helplines.length} · ` +
+  `\nયોજના ${schemes.length}, દસ્તાવેજ ${documents.length}, પ્રસંગ ${events.length}, આજે શું નવું ${updates.length}, ફોન નંબર ${helplines.length}, સેન્ટર ${centers.length} · ` +
     `${errors.length} ભૂલ · ${unverified} કાર્ડની ચકાસણી બાકી`
 );
 process.exit(errors.length ? 1 : 0);
