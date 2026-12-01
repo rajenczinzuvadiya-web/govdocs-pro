@@ -1,5 +1,9 @@
 # જાણકાર — કામ ક્યાં પહોંચ્યું (નવું ઉપર)
 
+## 01/12/26 (8) — Closed testing Google ને મોકલ્યું; ચેટ પૂરી
+- Store listing: AI લેબલ (આઇકન, બેનર, 8 ફોટા — યોજના / દસ્તાવેજના Gemini ફોટા માણસ જેવા), ટૂંકું વર્ણન "…સરળ ગુજરાતીમાં. સરકારી એપ નથી.", પૂરું વર્ણન નવું. ફોટાનો ક્રમ હોમ → યોજના → … → ફરજિયાત.
+- Closed testing (Alpha): India, Internal વાળી 1 (1.0.0.0) "Add from library", ગુજરાતી નોંધ, 5 ટેસ્ટર, Feedback ઈમેલ; Advertising ID = No; "Submit 14 changes for review" ✓ (in review).
+
 ## 01/12/26 (7) — Play Console: 11 માંથી 10 ✓, Store listing ચાલુ; નવું બેનર (દેખાવ A)
 - Data safety (8 ખાનાં, Device IDs માં Fraud prevention પણ), Government / Financial / Health = No, Category Education + tags Books & reference, Education, સંપર્ક ઈમેલ + વેબસાઇટ ✓.
 - `store/listing.md` પૂરું વર્ણન: "ફોર્મ ક્યાં ભરાવવું" અને "છેલ્લી તારીખની યાદ" ઉમેર્યાં.
@@ -408,7 +412,7 @@
 
 ## યુઝરે કરવાનું (નવી ચેટમાં પહેલાં આ યાદ કરાવવું)
 1. GitHub Pages માં "Enforce HTTPS" ✓ (ન થાય તો 1 કલાક પછી).
-2. **Play Store (દરેક પગલે Claude સાથે, screenshot મોકલતા રહો):** ✓ એપ બની, Internal testing, ફોનમાં ઇન્સ્ટોલ (30/11/26). (a) ઉપરની પટ્ટી: Default browser = Chrome + Chrome update, પછી એપ ખોલીને કહેવું. (b) ✓ App content 11 / 11 (01/12/26). (c) ✓ Store listing: નવું વર્ણન, નવું બેનર, 8 ફોટા, AI લેબલ (આઇકન, બેનર, ફોટા — Gemini ના માણસવાળા ફોટા). (d) **હવે:** Closed testing: 12 Gmail × 14 દિવસ. (e) Production અરજી.
+2. **Play Store (દરેક પગલે Claude સાથે, screenshot મોકલતા રહો):** ✓ એપ બની, Internal testing, ફોનમાં ઇન્સ્ટોલ (30/11/26). (a) ઉપરની પટ્ટી: Default browser = Chrome + Chrome update, પછી એપ ખોલીને કહેવું. (b) ✓ App content 11 / 11 (01/12/26). (c) ✓ Store listing: નવું વર્ણન, નવું બેનર, 8 ફોટા, AI લેબલ (આઇકન, બેનર, ફોટા — Gemini ના માણસવાળા ફોટા). (d) ✓ Closed testing (Alpha) Google ને તપાસ માટે મોકલ્યું 01/12/26: India, 1 (1.0.0.0), 5 ટેસ્ટર-યાદી (Jayeshbhai, Jorubhai, Rajenkumar, Wife + 1), Feedback krupadigitalhub@gmail.com, Advertising ID = No. **હવે:** બીજા 7-10 Gmail ભેગા કરી Testers માં ઉમેરવા (એક યાદી "જાણકાર ટેસ્ટર"); Google મંજૂર કરે (ઈમેલ) એટલે Claude ને કહેવું → ટેસ્ટરને લિંક + મેસેજ. 12 ટેસ્ટર જોડાય તે દિવસથી 14 દિવસ. પછી Closed testing: 12 Gmail × 14 દિવસ. (e) Production અરજી.
 2b. **નિર્ણય (30/11/26): Digital Hub રોજના ડ્રાફ્ટ** — ગુજરાતની 9 સાઇટ Vercel ને જોડાવા નથી દેતી (UND_ERR_CONNECT_TIMEOUT), PM Kisan નું સર્ટિફિકેટ અધૂરું. યુઝર કહે: 1 = GitHub ના server પરથી ટેસ્ટ (કામચલાઉ branch push ની પરવાનગી જોઈએ), 2 = PM Kisan સર્ટિફિકેટ ઠીક, 3 = ગુજરાતની 9 સાઇટ બંધ.
 3. 12 ટેસ્ટર (Gmail) ભેગા કરવા: 14 દિવસનો ટેસ્ટ. એપ Play Store પર બધા માટે લાઇવ થાય એટલે Claude ને કહેવું ("Play Store લાઇવ") — ઇન્સ્ટોલ પટ્ટી સીધી Play Store ખોલશે.
 4. Digital Hub માં ફોટા મૂકવા: એડમિન → ગાઇડ મેનેજ → યોજના ખોલો → ઉપર "ફોટો" અને પગલાંમાં screenshot → સેવ. 3 કલાકમાં જાણકારમાં.
