@@ -11,6 +11,7 @@ import { openViewer, closeViewer } from './viewer.js';
 import { trackPage, trackEvent } from './analytics.js';
 import { NEWS_TYPES, applyPostDates, buildNews, dueItems } from './news.js';
 import { buildIndex, answer as sathiAnswer } from './sathi.js';
+import { readState, writeState, registerDueCheck, askPermission, permission as notifyPermission } from './reminders.js';
 import { CENTER_TYPES, CENTER_SERVICES, CENTER_HEARD, CENTER_REPORTS, CENTER_WA, centerHello, serviceFor, telOf, waOf, mapOf, placeLine, shrinkPhoto, sendCenter, sendCenterReport } from './centers.js';
 
 const state = {
@@ -49,7 +50,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => $toast.classList.remove('show'), 3200);
 }
 
-const todayISO = () => new Date().toISOString().slice(0, 10);
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const visible = (list) => list.filter((s) => !isExpired(s));
 const allItems = () => [...state.schemes, ...state.docs];
 const findItem = (id) => state.schemes.find((s) => s.id === id) || state.docs.find((s) => s.id === id);
@@ -290,9 +291,24 @@ function reminderNote() {
     </div>`;
 }
 
+/** સેવ કરેલી યોજના sw.js માટે (એપ ખોલ્યા વગર યાદ, js/reminders.js) */
+function writeReminders(notified = store.getNotified()) {
+  const saved = store.getSaved();
+  const items = saved
+    .map(findItem)
+    .filter((s) => s && s.lastDate && !isExpired(s))
+    .map((s) => ({ id: s.id, title: s.title, lastDate: s.lastDate, url: appUrl() + itemHref(s) }));
+  return writeState({ saved, items, notified, days: APP.reminderDays });
+}
+
 async function notifyDue() {
-  if (!('Notification' in window) || Notification.permission !== 'granted' || !('serviceWorker' in navigator)) return;
-  const notified = store.getNotified();
+  // sw.js એ આજે બતાવ્યું હોય તો ફરી નહીં
+  const st = await readState();
+  const notified = { ...store.getNotified(), ...((st && st.notified) || {}) };
+  store.setNotified(notified);
+  await writeReminders(notified);
+  if (notifyPermission() !== 'granted') return;
+  registerDueCheck();
   const today = todayISO();
   const due = dueSoon().filter((s) => notified[s.id] !== today);
   if (!due.length) return;
@@ -308,6 +324,7 @@ async function notifyDue() {
       notified[s.id] = today;
     }
     store.setNotified(notified);
+    writeReminders(notified);
   } catch {
     /* નોટિફિકેશન ન બતાવી શકાય તો હોમ પરની સૂચના તો છે જ */
   }
@@ -1033,11 +1050,32 @@ function viewItem(id) {
 
 // ---------- સેવ, આજનું, ફોન નંબર, પ્રોફાઇલ, એપ વિશે ----------
 
+/** "સેવ કરેલ" માં: ફોનમાં નોટિફિકેશનથી યાદ (ચાલુ / બંધ / ચાલુ કરો) */
+function notifyBox() {
+  const p = notifyPermission();
+  if (p === 'unsupported' || !store.getSaved().length) return '';
+  const days = APP.reminderDays;
+  if (p === 'granted') {
+    return `<p class="note note-ok mt">${icon('bell')}<span>યાદ ચાલુ છે: છેલ્લી તારીખના ${days} દિવસ પહેલાંથી ફોનમાં નોટિફિકેશન આવશે.</span></p>`;
+  }
+  if (p === 'denied') {
+    return `<div class="note note-warn mt">${icon('bell')}<div><strong>ફોનમાં નોટિફિકેશન બંધ છે</strong>
+      <p>ફોનમાં: સેટિંગ → Apps → ${esc(APP.name)} (કે Chrome) → Notifications → ચાલુ.</p>
+      <p>કમ્પ્યુટરમાં: સરનામાની ડાબે તાળાનું નિશાન → Notifications → Allow.</p>
+      <p>ત્યાં સુધી એપ ખોલો ત્યારે અહીં યાદ દેખાશે.</p></div></div>`;
+  }
+  return `<div class="notify-card mt">${tile('bell', 'blue')}
+    <span><b>છેલ્લી તારીખની યાદ</b><small>${days} દિવસ પહેલાંથી ફોનમાં નોટિફિકેશન, એપ ખોલ્યા વગર પણ.</small></span>
+    <button type="button" class="btn btn-primary" data-action="notify-on">${icon('bell', 'ic-sm')}યાદ ચાલુ કરો</button>
+  </div>`;
+}
+
 function viewSaved() {
   const saved = store.getSaved().map(findItem).filter(Boolean);
   return `
     ${pageHead('સેવ કરેલ', 'સેવ કરેલી યોજનાની છેલ્લી તારીખ પહેલાં યાદ કરાવીશું.', 'star')}
     ${reminderNote()}
+    ${notifyBox()}
     <div class="mt">${itemList(saved, 'હજુ કંઈ સેવ નથી કર્યું. યોજના કે દાખલો ખોલીને "સેવ કરો" દબાવો.')}</div>`;
 }
 
@@ -2800,8 +2838,9 @@ $view.addEventListener('click', async (e) => {
     el.setAttribute('aria-pressed', String(now));
     el.innerHTML = `${icon('star', now ? 'ic filled' : 'ic')}<span>${now ? 'સેવ થયેલ' : 'સેવ કરો'}</span>`;
     toast(now ? (s.lastDate ? 'સેવ થયું. છેલ્લી તારીખ પહેલાં યાદ કરાવીશું.' : 'સેવ થયું ✓') : 'સેવમાંથી કાઢ્યું');
-    if (now && s.lastDate && 'Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission().catch(() => {});
+    writeReminders();
+    if (now && s.lastDate && notifyPermission() === 'default') {
+      askPermission().then(() => writeReminders());
     }
   }
 
@@ -2873,10 +2912,19 @@ $view.addEventListener('click', async (e) => {
     render();
   }
 
+  if (action === 'notify-on') {
+    const r = await askPermission();
+    await writeReminders();
+    toast(r === 'granted' ? 'યાદ ચાલુ થઈ ✓' : r === 'denied' ? 'નોટિફિકેશનની ના પાડી. ફોનના સેટિંગમાંથી ચાલુ કરી શકાય.' : 'યાદ હજી બંધ છે.');
+    render();
+    return;
+  }
+
   if (action === 'reset') {
     const ok = await appConfirm('તમારી પ્રોફાઇલ, સેવ કરેલું અને ✓ ચેકલિસ્ટ આ ફોનમાંથી કાઢી નાખીએ?', 'હા, કાઢી નાખો', true);
     if (!ok) return;
     store.clearAll();
+    writeReminders({});
     state.profile = null;
     state.seen = new Set(allItems().map((x) => x.id));
     store.setSeen([...state.seen]);

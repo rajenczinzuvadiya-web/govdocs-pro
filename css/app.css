@@ -747,6 +747,13 @@ button.help-row { width: 100%; font: inherit; color: inherit; text-align: left; 
 .due-card small { color: var(--danger); font-weight: 700; font-size: .85rem; }
 .due-card .tile { width: 2.6rem; height: 2.6rem; flex: none; }
 .due-card .chev { color: var(--danger); flex: none; }
+.notify-card { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .8rem 1rem; border-radius: 1rem; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+.notify-card > span:not(.tile) { display: grid; flex: 1 1 12rem; min-width: 0; line-height: 1.35; }
+.notify-card b { font-weight: 800; }
+.notify-card small { color: var(--muted); font-size: .85rem; }
+.notify-card .tile { width: 2.6rem; height: 2.6rem; flex: none; }
+.notify-card .btn { flex: none; }
+@media (max-width: 520px) { .notify-card .btn { width: 100%; } }
 
 /* ---------- પૉપઅપ (વચ્ચે, KruPa #228) ---------- */
 .overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: .75rem; background: rgba(10, 15, 28, .5); }
