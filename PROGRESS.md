@@ -408,7 +408,7 @@
 
 ## યુઝરે કરવાનું (નવી ચેટમાં પહેલાં આ યાદ કરાવવું)
 1. GitHub Pages માં "Enforce HTTPS" ✓ (ન થાય તો 1 કલાક પછી).
-2. **Play Store (દરેક પગલે Claude સાથે, screenshot મોકલતા રહો):** ✓ એપ બની, Internal testing, ફોનમાં ઇન્સ્ટોલ (30/11/26). (a) ઉપરની પટ્ટી: Default browser = Chrome + Chrome update, પછી એપ ખોલીને કહેવું. (b) **હવે:** Play Console → Dashboard → "Finish setting up your app" → "View tasks" → screenshot (≈10 ખાનાં: Privacy policy, Ads, Content rating, Data safety… જવાબ `store/listing.md`, ≈45 મિનિટ). (c) Store listing: લખાણ + આઇકન + 8 ફોટા (`store/`, ≈20 મિનિટ). (d) Closed testing: 12 Gmail × 14 દિવસ. (e) Production અરજી.
+2. **Play Store (દરેક પગલે Claude સાથે, screenshot મોકલતા રહો):** ✓ એપ બની, Internal testing, ફોનમાં ઇન્સ્ટોલ (30/11/26). (a) ઉપરની પટ્ટી: Default browser = Chrome + Chrome update, પછી એપ ખોલીને કહેવું. (b) ✓ App content 11 / 11 (01/12/26). (c) ✓ Store listing: નવું વર્ણન, નવું બેનર, 8 ફોટા, AI લેબલ (આઇકન, બેનર, ફોટા — Gemini ના માણસવાળા ફોટા). (d) **હવે:** Closed testing: 12 Gmail × 14 દિવસ. (e) Production અરજી.
 2b. **નિર્ણય (30/11/26): Digital Hub રોજના ડ્રાફ્ટ** — ગુજરાતની 9 સાઇટ Vercel ને જોડાવા નથી દેતી (UND_ERR_CONNECT_TIMEOUT), PM Kisan નું સર્ટિફિકેટ અધૂરું. યુઝર કહે: 1 = GitHub ના server પરથી ટેસ્ટ (કામચલાઉ branch push ની પરવાનગી જોઈએ), 2 = PM Kisan સર્ટિફિકેટ ઠીક, 3 = ગુજરાતની 9 સાઇટ બંધ.
 3. 12 ટેસ્ટર (Gmail) ભેગા કરવા: 14 દિવસનો ટેસ્ટ. એપ Play Store પર બધા માટે લાઇવ થાય એટલે Claude ને કહેવું ("Play Store લાઇવ") — ઇન્સ્ટોલ પટ્ટી સીધી Play Store ખોલશે.
 4. Digital Hub માં ફોટા મૂકવા: એડમિન → ગાઇડ મેનેજ → યોજના ખોલો → ઉપર "ફોટો" અને પગલાંમાં screenshot → સેવ. 3 કલાકમાં જાણકારમાં.
