@@ -1424,7 +1424,16 @@ function kendraLeaveAsk() {
       <button class="btn" type="button" data-close="1">પછી ભરીશ</button>
       <a class="btn btn-primary" href="#/kendra/add">ફોર્મ પૂરું કરો</a>
     </div>
-    <p class="small"><button type="button" class="linkish" data-action="kendra-draft-clear">ભરેલું બધું કાઢી નાખો</button></p>`);
+    <div class="kclear">
+      <button type="button" class="btn kclear-btn" data-action="kendra-draft-ask">${icon('trash')}ભરેલું બધું કાઢી નાખો</button>
+      <div class="kclear-ask" hidden>
+        <p><b>ભરેલી બધી વિગત અને ફોટો કાઢી નાખીએ?</b><br>પછી ફોર્મ ફરીથી ભરવું પડશે.</p>
+        <div class="row">
+          <button type="button" class="btn" data-action="kendra-draft-keep">ના, રાખો</button>
+          <button type="button" class="btn btn-danger" data-action="kendra-draft-clear">${icon('trash')}હા, કાઢી નાખો</button>
+        </div>
+      </div>
+    </div>`);
 }
 window.addEventListener('beforeunload', (e) => {
   if (!kAddOpen || !kendraDirty()) return;
@@ -2360,6 +2369,15 @@ $modal.addEventListener('click', (e) => {
     confirmResolve = null;
     closeModal();
     if (r) r(c.dataset.confirm === '1');
+    return;
+  }
+  const kAsk = e.target.closest('[data-action="kendra-draft-ask"], [data-action="kendra-draft-keep"]');
+  if (kAsk) {
+    const box = kAsk.closest('.kclear');
+    const ask = kAsk.dataset.action === 'kendra-draft-ask';
+    box.querySelector('.kclear-btn').hidden = ask;
+    box.querySelector('.kclear-ask').hidden = !ask;
+    box.querySelector(ask ? '[data-action="kendra-draft-keep"]' : '.kclear-btn').focus();
     return;
   }
   if (e.target.closest('[data-action="kendra-draft-clear"]')) {
