@@ -72,7 +72,7 @@ privacy.html, terms.html, about.html, disclaimer.html, dmca.html   નિયમ�
 yojana/, dastavej/, prasang/   દરેક કાર્ડ / પ્રસંગનું અલગ પેજ (Google, શેર) ← scripts/build-pages.mjs; sitemap.xml, 404.html પણ
 js/pages.js         માહિતીનાં પેજનું લખાણ
 icons/icon-source.png  આઇકનનું મૂળ ચિત્ર (1024, આખો ચોરસ; બદલો પછી node scripts/make-icons.mjs)
-store/feature-bg.png   Play Store ના મોટા ફોટાનું ચિત્ર (નામ script ઉમેરે)
+store/feature-bg.png   જૂનું બેનર ચિત્ર (01/12/26 થી વપરાતું નથી; નવું બેનર script જાતે બનાવે)
 store/              Play Store: લખાણ (listing.md), ફોટા, અપલોડની રીત (README.md)
 scripts/check-data.mjs    ડેટા ચકાસણી
 scripts/sync-hub.mjs      KruPa Digital Hub માંથી યોજના / દસ્તાવેજ / પ્રસંગ (દર 3 કલાકે, .github/workflows/sync-hub.yml)
