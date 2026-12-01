@@ -1,5 +1,10 @@
 # જાણકાર — કામ ક્યાં પહોંચ્યું (નવું ઉપર)
 
+## 01/12/26 (7) — Play Console: 11 માંથી 10 ✓, Store listing ચાલુ; નવું બેનર (દેખાવ A)
+- Data safety (8 ખાનાં, Device IDs માં Fraud prevention પણ), Government / Financial / Health = No, Category Education + tags Books & reference, Education, સંપર્ક ઈમેલ + વેબસાઇટ ✓.
+- `store/listing.md` પૂરું વર્ણન: "ફોર્મ ક્યાં ભરાવવું" અને "છેલ્લી તારીખની યાદ" ઉમેર્યાં.
+- યુઝરને જૂનું બેનર (ચોપડી + માણસ) ન ગમ્યું → 3 દેખાવ, યુઝરે A પસંદ કર્યો: વાદળી, ડાબે આઇકન + "જાણકાર" + "યોજના, સહાય અને દાખલાની માહિતી, સરળ ગુજરાતીમાં", જમણે ફોનમાં હોમ. `scripts/store-images.mjs` (ફક્ત બેનર: `FG_ONLY=1`).
+
 ## 01/12/26 (6) — v0.21.1: Play Console Data safety + ગોપનીયતા નીતિમાં "માહિતી કાઢી નાખવી" સાફ
 - યુઝર Play Console "Finish setting up your app" કરે છે: Privacy policy, Sign in details (No, લોગિન નથી), Ads (No), Content rating (All Other App Types, બધું No, "news or educational" = Yes → 3+ / Everyone બધે), Target audience (ફક્ત 18 and over, "Restrict minors" ખાલી — વિદ્યાર્થીઓ માટે), Data safety ચાલુ (Yes, encrypted Yes, એકાઉન્ટ નથી, Delete data URL = privacy.html).
 - Google ની શરત (ડિલીટ લિંકમાં પગલાં + કયો ડેટા) માટે "માહિતી કાઢી નાખવી" નવું: ફોનમાંનું કેવી રીતે, ઈમેલ (વિષય "જાણકાર: માહિતી કાઢી નાખો"), શું કાઢી નખાય (ભૂલ / સૂચન, નામ, નંબર, સેન્ટરની વિગત + ફોટો), કંઈ રાખતા નથી, 7 દિવસ. `sw.js` v47.
