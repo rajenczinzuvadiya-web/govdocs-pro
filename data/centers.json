@@ -1,4 +1,30 @@
 {
   "updatedOn": "2026-12-01",
-  "centers": []
+  "centers": [
+    {
+      "id": "20261201-47febf",
+      "name": "KruPa Digital",
+      "type": "vce",
+      "district": "સુરેન્દ્રનગર",
+      "taluka": "ચુડા",
+      "village": "નવી મોરવાડ",
+      "address": "શ્રી નવી મોરવાડ પે.સેન્ટર શાળા સામે, નવી મોરવાડ",
+      "services": [
+        "pan",
+        "ration",
+        "income",
+        "ayushman",
+        "eshram",
+        "khedut",
+        "scholarship",
+        "pension",
+        "bharti",
+        "bill",
+        "print"
+      ],
+      "phone": "7777919148",
+      "csc": false,
+      "updatedOn": "2026-12-01"
+    }
+  ]
 }
