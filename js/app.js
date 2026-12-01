@@ -893,8 +893,8 @@ function viewEvent(id) {
     <div class="detail-head has-pic">${thumb({ img: e.image, tone: 'blue', emo: e.icon, name: e.title, cls: 'hero' })}
       <div class="dh-main"><h1>${esc(e.title)}</h1><p class="lead">${esc(e.summary)}</p>
         <div class="actions">
-          <a class="btn btn-ok" href="https://wa.me/?text=${encodeURIComponent(eventShareText(e))}" target="_blank" rel="noopener">${icon('share')}વોટ્સએપ પર મોકલો</a>
-          ${canShare() ? `<button class="btn" type="button" data-action="share-event" data-id="${esc(e.id)}">${icon('external')}બીજે મોકલો</button>` : ''}
+          <a class="btn btn-ok" href="https://wa.me/?text=${encodeURIComponent(eventShareText(e))}" target="_blank" rel="noopener">${icon('share')}<span>વોટ્સએપ<span class="lg-only"> પર મોકલો</span></span></a>
+          ${canShare() ? `<button class="btn" type="button" data-action="share-event" data-id="${esc(e.id)}">${icon('external')}<span>બીજે મોકલો</span></button>` : ''}
         </div>
       </div>
     </div>
@@ -1000,8 +1000,8 @@ function viewItem(id) {
         <p class="lead">${esc(s.summary)}</p>
         <div class="actions">
           <button class="btn" data-action="save" data-id="${esc(s.id)}" aria-pressed="${saved}">${icon('star', saved ? 'ic filled' : 'ic')}<span>${saved ? 'સેવ થયેલ' : 'સેવ કરો'}</span></button>
-          <a class="btn btn-ok" href="${wa}" target="_blank" rel="noopener">${icon('share')}વોટ્સએપ પર મોકલો</a>
-          ${canShare() ? `<button class="btn" type="button" data-action="share-sheet" data-id="${esc(s.id)}">${icon('external')}બીજે મોકલો</button>` : ''}
+          <a class="btn btn-ok" href="${wa}" target="_blank" rel="noopener">${icon('share')}<span>વોટ્સએપ<span class="lg-only"> પર મોકલો</span></span></a>
+          ${canShare() ? `<button class="btn" type="button" data-action="share-sheet" data-id="${esc(s.id)}">${icon('external')}<span>બીજે મોકલો</span></button>` : ''}
         </div>
       </div>
     </div>
@@ -1011,7 +1011,7 @@ function viewItem(id) {
       ${s.benefit ? `<div class="fact good"><span class="sq">${icon('gift')}</span><div><div class="k">${k.benefit}</div><div class="v">${esc(s.benefit)}</div></div></div>` : ''}
     </div>
     ${small.length ? `<div class="facts-small">${small.map(([ic, kk, v]) => `<div class="fact">${icon(ic)}<div><div class="k">${kk}</div><div class="v">${esc(v)}</div></div></div>`).join('')}</div>` : ''}
-    ${kendraStrip(serviceFor(s), isDoc(s) ? 'આ કામ નજીકમાં ક્યાં થાય?' : 'આ ફોર્મ નજીકમાં ક્યાં ભરાવવું?')}
+    ${kendraStrip(serviceFor(s), isDoc(s) ? 'આ કામ નજીકમાં ક્યાં થાય?' : 'આ ફોર્મ નજીકમાં ક્યાં ભરાવવું?', s.id)}
     <div class="parts">
       <div class="parts-main">
         ${(s.documents || []).length ? `<section class="card docs-card"><h2 class="box-title">${icon('list')}કયા પુરાવા જોઈએ <span class="count">${s.documents.length}</span></h2>${docChecklist(s)}</section>` : ''}
@@ -1138,18 +1138,20 @@ function viewHelp() {
 // ---------- ફોર્મ ક્યાં ભરાવવું?: #/kendra, #/kendra/<id>, #/kendra/add (યુઝર 01/12/26) ----------
 // ફોર્મ ભરી આપતાં સેન્ટર (js/centers.js). સેન્ટર પોતે નોંધણી કરે, KruPa Digital Hub એડમિન ચકાસીને ચાલુ કરે ત્યારે જ અહીં.
 // જિલ્લો / તાલુકો પ્રોફાઇલમાંથી આપોઆપ; બધું ફક્ત આ ફોનમાં (ક્યાંય મોકલાતું નથી).
-const kendraFilter = { district: null, taluka: null, q: '', service: '' };
+// service = યાદીનું કામ (CENTER_SERVICES), work = જાતે લખેલું કામ, from = જે યોજના / દસ્તાવેજ પરથી આવ્યા (વોટ્સએપ મેસેજમાં)
+const kendraFilter = { district: null, taluka: null, q: '', service: '', work: '', from: '' };
 const centerById = (id) => state.centers.find((c) => c.id === id);
 const centerTypeOf = (c) => CENTER_TYPES[c.type] || CENTER_TYPES.other;
 const centerServices = (c) => [...(c.services || []).map((s) => CENTER_SERVICES[s]).filter(Boolean), ...(c.otherService ? [c.otherService] : [])];
 const centerUrl = (c) => `${appUrl()}#/kendra/${encodeURIComponent(c.id)}`;
 
 /** લાંબી વાદળી પટ્ટી (હોમ, યોજના, દસ્તાવેજ, યોજના શોધો, સાથી). service = એ કામનાં સેન્ટર જ. */
-function kendraStrip(service = '', title = 'ફોર્મ ક્યાં ભરાવવું?') {
+function kendraStrip(service = '', title = 'ફોર્મ ક્યાં ભરાવવું?', from = '') {
   const p = state.profile || {};
   const near = p.district ? state.centers.filter((c) => c.district === p.district && (!p.taluka || c.taluka === p.taluka) && (!service || (c.services || []).includes(service))) : [];
   const line = near.length ? `${p.taluka ? `${p.taluka} તાલુકામાં` : `${p.district} જિલ્લામાં`} ${near.length} દુકાન અને કેન્દ્ર` : 'તમારા ગામ અને તાલુકાની નજીકની દુકાન અને કેન્દ્ર';
-  return `<a class="kstrip" href="#/kendra${service ? `?s=${service}` : ''}">${icon('pin', 'ic ks-ic')}<span class="ks-t"><b>${esc(title)}</b><small>${esc(line)}</small></span><span class="ks-go">શોધો ${icon('chev', 'ic-sm')}</span></a>`;
+  const q = [service && `s=${service}`, from && `from=${encodeURIComponent(from)}`].filter(Boolean).join('&');
+  return `<a class="kstrip" href="#/kendra${q ? `?${q}` : ''}">${icon('pin', 'ic ks-ic')}<span class="ks-t"><b>${esc(title)}</b><small>${esc(line)}</small></span><span class="ks-go">શોધો ${icon('chev', 'ic-sm')}</span></a>`;
 }
 /** નાની કેસરી પટ્ટી: સેન્ટર માટે નોંધણી */
 function kendraAddStrip() {
@@ -1164,27 +1166,65 @@ function centerCard(c) {
   return `<li><a class="rtile kcard" href="#/kendra/${encodeURIComponent(c.id)}">${th}<span><b>${esc(c.name)}${c.csc ? ' <em class="kbadge">CSC ✓</em>' : ''}</b><small>${esc(line)}</small></span>${icon('chev', 'ic-sm chev')}</a></li>`;
 }
 
+// જાતે લખેલું કામ: સેવાનું નામ કે સેન્ટરે લખેલી "બીજી સેવા" માં શબ્દ
+const workText = (c) => `${centerServices(c).join(' ')} ${c.name}`.toLowerCase();
 function kendraList() {
   const f = kendraFilter;
   const q = f.q.trim().toLowerCase();
+  const w = f.work.trim().toLowerCase();
+  // યુઝર 01/12/26: જિલ્લો પસંદ કર્યા પછી જ, એ જ જિલ્લા / તાલુકામાં નોંધાયેલાં સેન્ટર
+  if (!f.district) return [];
   return state.centers.filter(
     (c) =>
-      (!f.district || c.district === f.district) &&
+      c.district === f.district &&
       (!f.taluka || c.taluka === f.taluka) &&
       (!f.service || (c.services || []).includes(f.service)) &&
+      (!w || w.split(/\s+/).every((t) => workText(c).includes(t))) &&
       (!q || `${c.name} ${c.village} ${c.address} ${c.taluka}`.toLowerCase().includes(q))
   );
 }
 
 function kendraResults() {
   const f = kendraFilter;
+  if (!f.district) return `<div class="empty kempty">${icon('pin')}<p><b>ઉપર તમારો જિલ્લો પસંદ કરો.</b><br>પછી તમારા તાલુકા અને ગામની નજીકનાં સેન્ટર દેખાશે.</p></div>`;
   const list = kendraList();
-  const where = f.taluka ? `${f.taluka} તાલુકામાં` : f.district ? `${f.district} જિલ્લામાં` : 'અહીં';
+  const where = f.taluka ? `${f.taluka} તાલુકામાં` : `${f.district} જિલ્લામાં`;
   if (!list.length) {
     const other = f.district && state.centers.filter((c) => c.district === f.district).length;
+    if (f.service || f.work) return `<div class="empty kempty">${icon('pin')}<p><b>${esc(where)} આ કામ કરતું કોઈ સેન્ટર હજી નોંધાયું નથી.</b><br><button type="button" class="linkish" data-action="kendra-work-clear">બધાં સેન્ટર જુઓ</button></p></div>`;
     return `<div class="empty kempty">${icon('pin')}<p><b>${esc(where)} હજી કોઈ સેન્ટરની નોંધણી નથી.</b><br>${other && f.taluka ? `<button type="button" class="linkish" data-action="kendra-all-taluka">આખા ${esc(f.district)} જિલ્લાનાં જુઓ</button><br>` : ''}તમારું સેન્ટર હોય તો નીચેથી ઉમેરો.</p></div>`;
   }
   return `<h2 class="section-title">${icon('list')}${esc(where)} <span class="count">${list.length}</span></h2><ul class="rgrid kgrid">${list.map(centerCard).join('')}</ul>`;
+}
+
+// "શું કામ છે?" ખાનું (યુઝર 01/12/26: મોબાઇલમાં ખસેડવાનાં બટનને બદલે): દબાવો એટલે વચ્ચે પૉપઅપ — લખો કે યાદીમાંથી પસંદ કરો
+function kendraWorkLabel() {
+  const f = kendraFilter;
+  return f.service ? CENTER_SERVICES[f.service] : f.work;
+}
+function kendraWorkButton() {
+  const l = kendraWorkLabel();
+  return `<span class="kwork"><button type="button" class="kwork-btn${l ? ' on' : ''}" data-action="kendra-work">${icon('search')}<span>${esc(l || 'લખો કે પસંદ કરો: આધાર, આવકનો દાખલો…')}</span></button>${l ? `<button type="button" class="kwork-x" data-action="kendra-work-clear" aria-label="કામ ખાલી કરો">${icon('close', 'ic-sm')}</button>` : ''}</span>`;
+}
+function kendraWorkRows(q = '') {
+  const t = q.trim().toLowerCase();
+  const rows = Object.entries(CENTER_SERVICES).filter(([, l]) => !t || l.toLowerCase().includes(t));
+  return `${t ? `<button type="button" class="kw-row kw-free" data-kendra-text="${esc(q.trim())}">${icon('search')}<span>“${esc(q.trim())}” કામ શોધો</span></button>` : ''}
+    ${rows.map(([k, l]) => `<button type="button" class="kw-row${kendraFilter.service === k ? ' on' : ''}" data-kendra-pick="${k}">${icon('published', 'ic-sm')}<span>${esc(l)}</span></button>`).join('')}`;
+}
+function openKendraWork() {
+  openModal(`<div class="dialog-head"><h2>શું કામ છે?</h2><button class="top-btn" type="button" data-close="1" aria-label="બંધ કરો">${icon('close')}</button></div>
+    <label class="search-big kw-search">${icon('search')}<input id="kw-q" type="search" placeholder="કામ લખો, જેમ કે આધાર" value="${esc(kendraFilter.work)}" autocomplete="off" enterkeyhint="search"></label>
+    <div class="kw-list" id="kw-list">${kendraWorkRows(kendraFilter.work)}</div>`);
+  const inp = document.getElementById('kw-q');
+  if (inp) inp.focus();
+}
+function setKendraWork(service, work) {
+  kendraFilter.service = service;
+  kendraFilter.work = work;
+  kendraFilter.from = '';
+  closeModal();
+  render(true);
 }
 
 function viewKendra(params) {
@@ -1195,18 +1235,20 @@ function viewKendra(params) {
   if (f.taluka === null) f.taluka = talukas.includes(p.taluka) ? p.taluka : '';
   if (f.taluka && !talukas.includes(f.taluka)) f.taluka = '';
   const s = params && params.get('s');
-  if (s !== null && s !== undefined) f.service = CENTER_SERVICES[s] ? s : '';
+  if (s !== null && s !== undefined) {
+    f.service = CENTER_SERVICES[s] ? s : '';
+    f.work = '';
+  }
+  if (params && params.has('from')) f.from = findItem(params.get('from')) ? params.get('from') : '';
+  else if (params && params.has('s')) f.from = '';
   const opts = (list, val, all) => `<option value="">${all}</option>${list.map((x) => `<option ${x === val ? 'selected' : ''}>${esc(x)}</option>`).join('')}`;
   return `
     ${pageHead('ફોર્મ ક્યાં ભરાવવું?', 'તમારા ગામ અને તાલુકાની નજીકની દુકાન અને કેન્દ્ર', 'pin', '#/')}
     <form class="card kfilter" id="kendra-filter" role="search">
-      <label class="field">જિલ્લો<select name="district" data-kendra="district">${opts(DISTRICTS, f.district, 'બધા જિલ્લા')}</select></label>
+      <label class="field">જિલ્લો<select name="district" data-kendra="district">${opts(DISTRICTS, f.district, '— જિલ્લો પસંદ કરો —')}</select></label>
       <label class="field">તાલુકો<select name="taluka" data-kendra="taluka" ${talukas.length ? '' : 'disabled'}>${opts(talukas, f.taluka, f.district ? 'બધા તાલુકા' : 'પહેલાં જિલ્લો પસંદ કરો')}</select></label>
       <label class="field">ગામ કે દુકાનનું નામ<input type="search" data-kendra="q" value="${esc(f.q)}" placeholder="ગામનું નામ લખો" autocomplete="off"></label>
-      <div class="kservices" role="group" aria-label="કયું કામ">
-        <button type="button" class="chip${f.service ? '' : ' active'}" data-kendra-service="">બધાં કામ</button>
-        ${Object.entries(CENTER_SERVICES).map(([k, l]) => `<button type="button" class="chip${f.service === k ? ' active' : ''}" data-kendra-service="${k}">${esc(l)}</button>`).join('')}
-      </div>
+      <div class="field kwork-field">શું કામ છે?${kendraWorkButton()}</div>
     </form>
     <div id="kendra-results">${kendraResults()}</div>
     ${kendraAddStrip()}
@@ -1219,6 +1261,13 @@ function centerShareText(c) {
     centerServices(c).length ? ['*અહીં થતાં કામ*', ...centerServices(c).map((t) => `• ${waLine(t)}`)] : null,
     [`📞 ${c.phone}`, centerUrl(c)],
   ]);
+}
+
+// સેન્ટરને વોટ્સએપ: યોજના / દસ્તાવેજ પરથી કે કામ પસંદ કરીને આવ્યા હોય તો "તમે આ કામ કરો છો?" (યુઝર 01/12/26)
+function kendraHello() {
+  const it = kendraFilter.from && findItem(kendraFilter.from);
+  const work = it ? it.title : kendraWorkLabel();
+  return work ? `નમસ્તે 🙏 જાણકાર એપમાંથી તમારો નંબર મળ્યો. તમે "${work}" નું કામ કરો છો?` : 'નમસ્તે 🙏 જાણકાર એપમાંથી તમારો નંબર મળ્યો.';
 }
 
 function viewKendraOne(id) {
@@ -1240,7 +1289,7 @@ function viewKendraOne(id) {
         <p class="lead">${esc(t.label)}${c.csc ? ' · <span class="kbadge">CSC ✓</span>' : ''}</p>
         <div class="actions">
           <a class="btn btn-primary btn-lg" href="${telOf(c)}">${icon('call')}ફોન કરો</a>
-          <a class="btn btn-ok" href="${waOf(c, `નમસ્તે 🙏 જાણકાર એપમાંથી તમારો નંબર મળ્યો.`)}" target="_blank" rel="noopener">${icon('whatsapp')}વોટ્સએપ</a>
+          <a class="btn btn-ok" href="${waOf(c, kendraHello())}" target="_blank" rel="noopener">${icon('whatsapp')}વોટ્સએપ</a>
           <a class="btn" href="${esc(mapOf(c))}" target="_blank" rel="noopener">${icon('pin')}મેપમાં રસ્તો</a>
           <a class="btn" href="https://wa.me/?text=${encodeURIComponent(centerShareText(c))}" target="_blank" rel="noopener">${icon('share')}બીજે મોકલો</a>
         </div>
@@ -2249,6 +2298,10 @@ $modal.addEventListener('click', (e) => {
     if (r) r(c.dataset.confirm === '1');
     return;
   }
+  const kp = e.target.closest('[data-kendra-pick]');
+  if (kp) return setKendraWork(kp.dataset.kendraPick, '');
+  const kt = e.target.closest('[data-kendra-text]');
+  if (kt) return setKendraWork('', kt.dataset.kendraText);
   const close = e.target.closest('[data-close]');
   if (close && (close !== e.currentTarget.firstElementChild || e.target === close)) {
     if (confirmResolve) {
@@ -2257,6 +2310,17 @@ $modal.addEventListener('click', (e) => {
     }
     closeModal();
   }
+});
+// "શું કામ છે?" પૉપઅપ: લખો તેમ યાદી, Enter = લખેલું કામ
+$modal.addEventListener('input', (e) => {
+  if (e.target.id === 'kw-q') document.getElementById('kw-list').innerHTML = kendraWorkRows(e.target.value);
+});
+$modal.addEventListener('keydown', (e) => {
+  if (e.target.id !== 'kw-q' || e.key !== 'Enter') return;
+  e.preventDefault();
+  const v = e.target.value.trim();
+  const exact = Object.entries(CENTER_SERVICES).find(([, l]) => l === v);
+  setKendraWork(exact ? exact[0] : '', exact ? '' : v);
 });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
@@ -2336,9 +2400,6 @@ function render(keep = false) {
   if (name === 'today' && state.loaded) store.setSeenUpdates(state.updates.map((u) => u.id));
   renderBell();
   window.scrollTo(0, keep ? y : 0);
-  // ફોનમાં એક હારનાં કામનાં બટન: પસંદ કરેલું દેખાય
-  const kOn = $view.querySelector('.kservices .chip.active');
-  if (kOn) kOn.parentElement.scrollLeft = kOn.offsetLeft - kOn.parentElement.offsetLeft - 16;
   sathiViewport();
   if (name === 'sathi' && state.loaded && !state.error) sathiAfterRender(params);
   if (state.loaded) trackPage(document.title);
@@ -2524,18 +2585,12 @@ $view.addEventListener('click', async (e) => {
     openViewer(zb ? zb.dataset.zoomSrc : zi.currentSrc || zi.src);
     return;
   }
-  // ફોર્મ ક્યાં ભરાવવું?: કામનાં બટન
-  const ks = e.target.closest('[data-kendra-service]');
-  if (ks) {
-    kendraFilter.service = ks.dataset.kendraService;
-    document.querySelectorAll('[data-kendra-service]').forEach((b) => b.classList.toggle('active', b === ks));
-    document.getElementById('kendra-results').innerHTML = kendraResults();
-    return;
-  }
   const el = e.target.closest('[data-action]');
   if (!el) return;
   const { action, id } = el.dataset;
 
+  if (action === 'kendra-work') return openKendraWork();
+  if (action === 'kendra-work-clear') return setKendraWork('', '');
   if (action === 'kendra-all-taluka') {
     kendraFilter.taluka = '';
     render(true);
