@@ -1209,7 +1209,6 @@ function viewKendra(params) {
       </div>
     </form>
     <div id="kendra-results">${kendraResults()}</div>
-    <p class="only-info kfee">${icon('info', 'ic-sm')}<span>સરકારી ફી અને સેવાનો ચાર્જ પહેલાં પૂછી લો. કોઈ વધારે પૈસા માંગે તો સેન્ટર ખોલી “કંઈ ખોટું લાગ્યું?” દબાવો.</span></p>
     ${kendraAddStrip()}
     <p class="muted small">${APP.name} ફક્ત માહિતી આપે છે. આ સેન્ટર અમારાં નથી, અને તેમના કામની જવાબદારી અમારી નથી.</p>`;
 }
@@ -1255,13 +1254,13 @@ function viewKendraOne(id) {
       <aside class="parts-side">
         <div class="card side-box fb-box" id="kendra-report">
           <h3>${icon('message')}કંઈ ખોટું લાગ્યું?</h3>
-          <p class="small muted">જે સાચું હોય તે દબાવો. અમે ચકાસીશું.</p>
+          <p class="small muted">સેન્ટર કાયમ બંધ હોય કે નંબર / સરનામું ખોટું હોય તો જણાવો. અમે ચકાસીશું.</p>
           <div class="kreport">${Object.entries(CENTER_REPORTS).map(([k, l]) => `<button type="button" class="btn" data-action="kendra-report" data-id="${esc(c.id)}" data-reason="${k}">${esc(l)}</button>`).join('')}</div>
           <p class="small report-msg" role="status" hidden></p>
         </div>
         <div class="card side-box">
           <h3>${icon('info')}ધ્યાન રાખો</h3>
-          <p class="small muted">સરકારી ફી અને સેવાનો ચાર્જ પહેલાં પૂછી લો. આધાર નંબર કે OTP ફક્ત ફોર્મ ભરતી વખતે, સામે બેસીને જ આપો. ${APP.name} ફક્ત માહિતી આપે છે, આ સેન્ટર અમારું નથી.</p>
+          <p class="small muted">આધાર નંબર કે OTP ફક્ત ફોર્મ ભરતી વખતે, સામે બેસીને જ આપો. ${APP.name} ફક્ત માહિતી આપે છે, આ સેન્ટર અમારું નથી.</p>
         </div>
       </aside>
     </div>
@@ -2337,6 +2336,9 @@ function render(keep = false) {
   if (name === 'today' && state.loaded) store.setSeenUpdates(state.updates.map((u) => u.id));
   renderBell();
   window.scrollTo(0, keep ? y : 0);
+  // ફોનમાં એક હારનાં કામનાં બટન: પસંદ કરેલું દેખાય
+  const kOn = $view.querySelector('.kservices .chip.active');
+  if (kOn) kOn.parentElement.scrollLeft = kOn.offsetLeft - kOn.parentElement.offsetLeft - 16;
   sathiViewport();
   if (name === 'sathi' && state.loaded && !state.error) sathiAfterRender(params);
   if (state.loaded) trackPage(document.title);

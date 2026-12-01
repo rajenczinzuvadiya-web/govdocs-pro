@@ -30,7 +30,8 @@ export const CENTER_SERVICES = {
 
 export const CENTER_HEARD = { group: 'વોટ્સએપ ગ્રુપ', friend: 'મિત્ર', other: 'બીજું' };
 
-export const CENTER_REPORTS = { closed: 'બંધ છે', phone: 'નંબર ખોટો છે', money: 'વધારે પૈસા માંગ્યા', other: 'બીજું' };
+// યુઝર 01/12/26: ફક્ત સેન્ટર છે કે નહીં અને માહિતી સાચી છે કે નહીં. ચાર્જ સેન્ટરનો પોતાનો નિર્ણય, આપણે જોતા નથી.
+export const CENTER_REPORTS = { closed: 'કાયમ બંધ છે', wrong: 'નંબર કે માહિતી ખોટી છે' };
 
 // એડમિન સેન્ટર ચાલુ કરે ત્યારે વોટ્સએપ પર જવાબ આ નંબર પર (યુઝર 01/12/26)
 export const CENTER_WA = '917777919128';
