@@ -1417,3 +1417,11 @@ html.ib-on .totop { display: none; }
 .kdraft-note { display: flex; align-items: flex-start; gap: .45rem; margin: 0; line-height: 1.45; }
 .kdraft-note .ic-sm { flex: none; margin-top: .15rem; color: var(--primary); }
 .kform .field > small { font-weight: 400; line-height: 1.45; }
+/* ફોર્મ અધૂરું પૉપઅપ: "ભરેલું બધું કાઢી નાખો" (યુઝર 01/12/26) */
+.kclear { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.kclear-btn { width: 100%; justify-content: center; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); background: color-mix(in srgb, var(--danger) 6%, transparent); }
+.kclear-btn:hover { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.kclear-ask { border-radius: .9rem; padding: .9rem; background: color-mix(in srgb, var(--danger) 7%, transparent); border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); }
+.kclear-ask p { margin: 0; line-height: 1.5; }
+.kclear-ask .row { margin-top: .75rem; }
+.kclear-btn[hidden], .kclear-ask[hidden] { display: none; }
