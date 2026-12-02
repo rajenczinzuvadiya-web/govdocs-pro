@@ -11,7 +11,8 @@ let unverified = 0;
 const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 const read = (f) => JSON.parse(readFileSync(new URL('../data/' + f, import.meta.url)));
 
-const { schemes } = read('schemes.json');
+const { schemes, groups: schemeGroups = [] } = read('schemes.json');
+const schemeGroupIds = new Set(schemeGroups.map((g) => g.id));
 const { documents, groups } = read('documents.json');
 const { events } = read('events.json');
 const groupIds = new Set(groups.map((g) => g.id));
@@ -34,12 +35,15 @@ function checkItem(s, kind) {
   if ((s.kind || 'scheme') !== kind) errors.push(`${at}: kind "${kind}" હોવું જોઈએ`);
   if (kind === 'scheme') {
     if (!Array.isArray(s.categories) || !s.categories.length) errors.push(`${at}: "categories" ખાલી છે`);
+    // વિભાગ (યુઝર 02/12/26): વિભાગની યાદી હોય તો દરેક યોજનાનો વિભાગ એમાંથી
+    if (schemeGroupIds.size && !schemeGroupIds.has(s.group)) errors.push(`${at}: અજાણ્યો વિભાગ "${s.group}"`);
   } else if (!groupIds.has(s.group)) {
     errors.push(`${at}: અજાણ્યો વિભાગ "${s.group}"`);
   }
   (s.categories || []).forEach((c) => cats.has(c) || errors.push(`${at}: અજાણ્યો વર્ગ "${c}"`));
   const links = [s.officialLink, ...(s.sources || []).map((x) => x.url), s.image];
   links.forEach((u) => u && !u.startsWith('https://') && errors.push(`${at}: લિંક https:// થી શરૂ થવી જોઈએ (${u})`));
+  if (s.notes != null && (!Array.isArray(s.notes) || s.notes.some((x) => typeof x !== 'string' || !x.trim()))) errors.push(`${at}: "notes" લીટીઓની યાદી હોવી જોઈએ`);
   if (s.lastDate != null && !isDate(s.lastDate)) errors.push(`${at}: lastDate YYYY-MM-DD કે null હોવી જોઈએ`);
   if (s.updatedOn && !isDate(s.updatedOn)) errors.push(`${at}: updatedOn YYYY-MM-DD હોવી જોઈએ`);
   if (typeof s.verified !== 'boolean') errors.push(`${at}: verified true/false હોવું જોઈએ`);
