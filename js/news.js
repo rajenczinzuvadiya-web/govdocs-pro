@@ -74,3 +74,13 @@ export function dueItems(schemes, today = todayIso(), days = SOON_DAYS) {
     .filter((s) => s.kind !== 'doc' && isDate(s.lastDate) && s.lastDate >= today && s.lastDate <= until)
     .sort((a, b) => (a.lastDate < b.lastDate ? -1 : a.lastDate > b.lastDate ? 1 : 0));
 }
+
+/**
+ * "તમે કોણ છો" પ્રમાણે ક્રમ (યુઝર, આગળનું કામ 1): પ્રોફાઇલના વર્ગની પોસ્ટ ઉપર (ખેડૂતને ખેતીની પહેલાં),
+ * બાકીની નીચે. બંનેમાં નવી ઉપર (મૂળ ક્રમ એમ જ). વર્ગ પસંદ ન હોય તો બધું `rest` માં.
+ */
+export function splitForProfile(items, cats) {
+  const mine = [], rest = [];
+  for (const u of items || []) ((cats || []).length && (u.categories || []).some((c) => cats.includes(c)) ? mine : rest).push(u);
+  return { mine, rest };
+}
