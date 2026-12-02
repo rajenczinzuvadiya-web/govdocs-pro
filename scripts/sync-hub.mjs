@@ -7,7 +7,7 @@
 // - Digital Hub માંથી આવેલું કાર્ડ ત્યાં બંધ / કાઢી નાખ્યું હોય તો અહીંથી પણ જાય. જાણકારનાં પોતાનાં કાર્ડ રહે.
 // - સલામતી: Digital Hub થોડાં જ કાર્ડ આપે (ભૂલ, બંધ સાઇટ) તો કંઈ બદલાતું નથી.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { CATEGORIES } from '../js/options.js';
+import { CATEGORIES, SCHEME_GROUP_LOOK } from '../js/options.js';
 import { NEWS_TYPE_IDS } from '../js/news.js';
 import { CENTER_TYPES, CENTER_SERVICES } from '../js/centers.js';
 
@@ -35,7 +35,7 @@ const link = (v) => (str(v).startsWith('https://') ? str(v) : '');
 const img = (v) => (/^https:\/\/[^\s"'<>]+$/.test(str(v)) ? str(v) : '');
 
 /** Digital Hub નું એક કાર્ડ → જાણકારનું કાર્ડ (ખોટું હોય તો null). */
-function card(raw, kind, local, groupIds) {
+function card(raw, kind, local, groupIds, schemeGroupIds = new Set()) {
   if (!raw || typeof raw.id !== 'string' || !/^[a-z0-9-]{2,80}$/.test(raw.id)) return null;
   const cats = strs(raw.categories).filter((c) => CATS.has(c));
   const localCats = strs(local?.categories).filter((c) => CATS.has(c));
@@ -51,12 +51,15 @@ function card(raw, kind, local, groupIds) {
     title: str(raw.title),
     summary: str(raw.summary),
     categories,
-    ...(kind === 'doc' ? { group: str(raw.group) } : {}),
+    // વિભાગ: દસ્તાવેજ = group, યોજના = Digital Hub નો વિભાગ (hubGroup, યુઝર 02/12/26 "વિભાગ પ્રમાણે")
+    group: kind === 'doc' ? str(raw.group) : schemeGroupIds.has(str(raw.hubGroup)) ? str(raw.hubGroup) : schemeGroupIds.has(local?.group) ? local.group : 'other',
     benefit: str(raw.benefit),
     eligibility: strs(raw.eligibility),
     fee: str(raw.fee),
     validity: str(raw.validity),
     documents: strs(raw.documents),
+    // "વધુ માહિતી" (Digital Hub માં પહેલાં ફક્ત લોગિન પછી; યુઝર 02/12/26: હવે બધાને)
+    ...(strs(raw.notes).length ? { notes: strs(raw.notes).map((x) => x.trim()) } : {}),
     lastDate: isDate(raw.lastDate) ? raw.lastDate : isDate(local?.lastDate) ? local.lastDate : null,
     officialLink,
     source: str(raw.source) || sources[0]?.label || local?.source || '',
@@ -82,6 +85,12 @@ function card(raw, kind, local, groupIds) {
 export function merge(feed, { schemes: S, documents: D, events: E }) {
   const notes = [];
   const groupIds = new Set(D.groups.map((g) => g.id));
+  // યોજનાના વિભાગ: ફીડના `groups` (kind scheme) માંથી, આઇકન / રંગ js/options.js; ફીડમાં ન હોય તો હાલના
+  const feedGroups = (Array.isArray(feed?.groups) ? feed.groups : [])
+    .filter((g) => g && g.kind === 'scheme' && /^[a-z0-9-]{2,40}$/.test(str(g.id)) && str(g.label))
+    .map((g) => ({ id: g.id, label: str(g.label), ...(SCHEME_GROUP_LOOK[g.id] || SCHEME_GROUP_LOOK.other) }));
+  const schemeGroups = feedGroups.length ? feedGroups : S.groups || [];
+  const schemeGroupIds = new Set(schemeGroups.map((g) => g.id));
   const renamed = { ...(S.renamed || {}) };
   const localById = new Map([...S.schemes, ...D.documents].map((c) => [c.id, c]));
   const feedS = Array.isArray(feed?.schemes) ? feed.schemes : [];
@@ -97,7 +106,7 @@ export function merge(feed, { schemes: S, documents: D, events: E }) {
     const got = new Map();
     for (const raw of list) {
       const local = localById.get(raw?.id) || localById.get(renamed[raw?.id]);
-      const c = card(raw, kind, local, groupIds);
+      const c = card(raw, kind, local, groupIds, schemeGroupIds);
       if (c && !got.has(c.id)) got.set(c.id, c);
       else if (raw?.id) notes.push(`અધૂરું કાર્ડ છોડ્યું: ${raw.id}`);
     }
@@ -155,7 +164,7 @@ export function merge(feed, { schemes: S, documents: D, events: E }) {
   ];
 
   return {
-    schemes: { ...S, schemes, renamed },
+    schemes: { ...S, groups: schemeGroups, schemes, renamed },
     documents: { ...D, documents },
     events: { ...E, events },
     notes,

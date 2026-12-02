@@ -11,7 +11,7 @@
 - યુઝરના લિમિટની બચત: એક scripted Playwright ચેક (PASS / FAIL), screenshot ફક્ત ભૂલ હોય કે યુઝરને બતાવવો હોય ત્યારે.
 - ડેટા: `data/*.json`, ચકાસણી `node scripts/check-data.mjs`. ફક્ત સત્તાવાર પેજ પરથી ચકાસ્યા પછી `verified: true`.
 - `main` માં merge = GitHub Pages પર લાઇવ. કોડ બદલાય ત્યારે `js/config.js` નું `version` અને `sw.js` નું `VERSION` વધારવું.
-- યોજના / દસ્તાવેજ / પ્રસંગ KruPa Digital Hub ગાઇડ મેનેજમાં (16/11/26): `from: "hub"` કાર્ડ અહીં ન બદલવું, `scripts/sync-hub.mjs` દર કલાકે અને Digital Hub માં સેવ થાય ત્યારે તરત બદલી નાખે.
+- યોજના / દસ્તાવેજ / પ્રસંગ KruPa Digital Hub → "જાણકાર એપ" ના ટેબમાં મેનેજ (16/11/26; Digital Hub નું `/guide` પેજ 02/12/26 થી નથી, બધું જાણકારમાં): `from: "hub"` કાર્ડ અહીં ન બદલવું, `scripts/sync-hub.mjs` દર કલાકે અને Digital Hub માં સેવ થાય ત્યારે તરત બદલી નાખે.
 - `data/` બદલાય એટલે `node scripts/build-pages.mjs` (દરેક કાર્ડનું અલગ પેજ + sitemap; `check-data` પેજ ન હોય તો ભૂલ બતાવે). sync workflow આપોઆપ ચલાવે.
 - "આજે શું નવું" પોસ્ટ ઉમેરવી: ફક્ત `data/` ની જરૂરી ફાઇલ બદલવી (આખી JSON ન વાંચવી; `node -e` થી જરૂરી કાર્ડ શોધવું), `node scripts/check-data.mjs`, પછી commit. ફક્ત ડેટા બદલાય ત્યારે version વધારવાની જરૂર નથી.
 - Play Store: `store/` (લખાણ, ફોટા, અપલોડની રીત). દેખાવ બદલાય ત્યારે `node scripts/store-images.mjs` થી ફોટા ફરી બનાવવા.

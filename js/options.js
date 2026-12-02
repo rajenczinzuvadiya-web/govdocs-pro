@@ -15,6 +15,19 @@ export const CATEGORIES = [
   { id: 'vepari', label: 'નાના વેપારી / દુકાનદાર', icon: 'store', tone: 'orange', hint: 'વ્યવસાય લોન, Udyam' },
 ];
 
+// યોજનાના વિભાગ (KruPa Digital Hub ના GUIDE_GROUPS, યુઝર 02/12/26 "વિભાગ પ્રમાણે"): નામ Digital Hub માંથી,
+// આઇકન અને રંગ અહીં. નવો વિભાગ આવે ને અહીં ન હોય તો સાદો આઇકન.
+export const SCHEME_GROUP_LOOK = {
+  pension: { icon: 'helping', tone: 'amber' },
+  women: { icon: 'woman', tone: 'pink' },
+  health: { icon: 'health', tone: 'red' },
+  farmer: { icon: 'wheat', tone: 'green' },
+  home: { icon: 'house', tone: 'brown' },
+  work: { icon: 'briefcase', tone: 'indigo' },
+  student: { icon: 'graduation', tone: 'sky' },
+  other: { icon: 'clipboard', tone: 'slate' },
+};
+
 export const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
 
 export const JATI = [

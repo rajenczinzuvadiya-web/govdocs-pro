@@ -18,6 +18,8 @@ const state = {
   schemes: [],
   docs: [],
   docGroups: [],
+  // યોજનાના વિભાગ (Digital Hub માંથી, યુઝર 02/12/26 "વિભાગ પ્રમાણે")
+  schemeGroups: [],
   events: [],
   updates: [],
   // ધ્યાન રાખો (data/dhyan.json): સૂચના, ફ્રોડ, સામાન્ય ભૂલ — હોમની ફરતી પટ્ટી
@@ -111,6 +113,7 @@ async function loadData() {
     state.updates = buildNews(u.updates, state.schemes);
     state.docs = (d.documents || []).map(calmCard);
     state.docGroups = d.groups || [];
+    state.schemeGroups = s.groups || [];
     state.events = (ev.events || []).map(calm);
     state.dataUpdatedOn = s.updatedOn || null;
     state.error = false;
@@ -146,7 +149,7 @@ const catTile = (id, size = '') => {
   const c = CATEGORY_BY_ID[id];
   return c ? tile(c.icon, c.tone, size) : tile('clipboard', 'slate', size);
 };
-const groupOf = (id) => state.docGroups.find((g) => g.id === id);
+const groupOf = (id) => state.docGroups.find((g) => g.id === id) || state.schemeGroups.find((g) => g.id === id);
 const groupTile = (id, size = '') => {
   const g = groupOf(id);
   return g ? tile(g.icon, g.tone, size) : tile('clipboard', 'slate', size);
@@ -760,7 +763,8 @@ function followUs() {
 
 // ---------- યાદી: યોજના અને દસ્તાવેજ ----------
 
-const filters = { all: { q: '', cat: '' }, docs: { q: '', cat: '' } };
+// cat = "કોના માટે" (યોજના) કે વિભાગ (દસ્તાવેજ), grp = યોજનાનો વિભાગ
+const filters = { all: { q: '', cat: '', grp: '' }, docs: { q: '', cat: '' } };
 
 function searchText(s) {
   const cats = (s.categories || []).map((c) => (CATEGORY_BY_ID[c] ? CATEGORY_BY_ID[c].label : ''));
@@ -776,6 +780,7 @@ function filtered(scope) {
   const items = scope === 'docs' ? state.docs : visible(state.schemes);
   return items.filter((s) => {
     if (f.cat && !(scope === 'docs' ? s.group === f.cat : s.categories.includes(f.cat))) return false;
+    if (f.grp && s.group !== f.grp) return false;
     return !q || searchText(s).includes(q);
   });
 }
@@ -787,25 +792,36 @@ function refreshList(scope) {
   if (n) n.textContent = countLabel(scope);
 }
 
+// વિભાગ પ્રમાણે (યુઝર 02/12/26): વિભાગ પસંદ ન હોય અને શોધ ખાલી હોય ત્યારે યાદી વિભાગનાં મથાળાં સાથે
 function listBody(scope) {
   const items = filtered(scope);
+  const f = filters[scope];
+  const groups = scope === 'docs' ? state.docGroups : state.schemeGroups;
+  if (items.length && groups.length && !(scope === 'docs' ? f.cat : f.grp) && !f.q.trim()) {
+    const known = new Set(groups.map((g) => g.id));
+    return [...groups, { id: '', label: 'બીજી માહિતી', icon: 'clipboard', tone: 'slate' }]
+      .map((g) => [g, items.filter((s) => (g.id ? s.group === g.id : !known.has(s.group)))])
+      .filter(([, l]) => l.length)
+      .map(([g, l]) => `<section class="grp-sec"><h2 class="section-title grp-title">${tile(g.icon, g.tone, 'sm')}${esc(g.label)}<span class="count">${l.length}</span></h2>${itemList(l, '')}</section>`)
+      .join('');
+  }
   return itemList(items, `કંઈ મળ્યું નહીં. <button type="button" class="btn-link" data-action="clear-filter" data-scope="${scope}" style="border:0;background:none;cursor:pointer;font:inherit">બધું બતાવો</button>`);
 }
 
 const countLabel = (scope) => `કુલ ${filtered(scope).length} ${{ docs: 'દસ્તાવેજ' }[scope] ?? 'યોજના'}`;
 
 // "કોના માટે: બધા ▾" — એપનું પોતાનું નાનું લિસ્ટ, ✓ પસંદ કરેલા પર (KruPa BoxSelect #352)
-function filterSelect(scope, label, chips, counts) {
-  const f = filters[scope];
+function filterSelect(scope, label, chips, counts, key = 'cat') {
+  const f = { cat: filters[scope][key] };
   const current = chips.find((c) => c.id === f.cat);
   const opts = [{ id: '', label: 'બધા' }, ...chips];
   return `
-    <div class="dd" data-dd="${scope}">
-      <button type="button" class="dd-btn" data-action="dd-toggle" aria-haspopup="listbox" aria-expanded="false"><span>${label}:</span><b>${esc(current ? current.label : 'બધા')}</b>${icon('chevdown', 'ic-sm')}</button>
+    <div class="dd${current ? '' : ' is-all'}" data-dd="${scope}">
+      <button type="button" class="dd-btn" data-action="dd-toggle" aria-haspopup="listbox" aria-expanded="false"><span>${label}<i>:</i></span><b>${esc(current ? current.label : 'બધા')}</b>${icon('chevdown', 'ic-sm')}</button>
       <div class="dd-list" role="listbox" aria-label="${label}">${opts
         .map(
           (c) =>
-            `<button type="button" role="option" data-action="filter" data-scope="${scope}" data-cat="${c.id}" aria-selected="${f.cat === c.id}"><span class="tick">${f.cat === c.id ? '✓' : ''}</span>${esc(c.label)}<span class="n">${c.id ? counts(c.id) : ''}</span></button>`
+            `<button type="button" role="option" data-action="filter" data-scope="${scope}" data-key="${key}" data-cat="${c.id}" aria-selected="${f.cat === c.id}"><span class="tick">${f.cat === c.id ? '✓' : ''}</span>${esc(c.label)}<span class="n">${c.id ? counts(c.id) : ''}</span></button>`
         )
         .join('')}</div>
     </div>`;
@@ -822,6 +838,7 @@ function listPage(scope, title, sub, ic, placeholder, chips, label) {
         <input class="search" data-scope="${scope}" type="search" placeholder="${placeholder}" value="${esc(f.q)}" aria-label="શોધો">
       </label>
       ${filterSelect(scope, label, chips, counts)}
+      ${scope === 'all' && state.schemeGroups.length ? filterSelect(scope, 'વિભાગ', state.schemeGroups, (id) => visible(state.schemes).filter((s) => s.group === id).length, 'grp') : ''}
       <span class="fcount" id="${scope}-count">${countLabel(scope)}</span>
     </div>
     <div id="${scope}-list">${listBody(scope)}</div>`;
@@ -829,6 +846,7 @@ function listPage(scope, title, sub, ic, placeholder, chips, label) {
 
 function viewAll(params) {
   if (params.get('c') !== null) filters.all.cat = params.get('c');
+  if (params.get('g') !== null) filters.all.grp = params.get('g');
   if (params.get('q') !== null) filters.all.q = params.get('q');
   return listPage('all', 'યોજના ગાઇડ', 'કોને મળે, કેટલો લાભ, કયા પુરાવા અને અરજી કેવી રીતે કરવી.', 'book', 'યોજના શોધો… (જેમ કે પેન્શન, લોન)', CATEGORIES, 'કોના માટે');
 }
@@ -1008,7 +1026,7 @@ function viewItem(id) {
   return `
     <nav class="crumb">
       <a class="back-btn" href="${k.listHref}" data-action="back" aria-label="પાછા">${icon('arrow')}</a>
-      <a href="${k.listHref}">${k.list}</a>${isDoc(s) && groupOf(s.group) ? ` › <span>${esc(groupOf(s.group).label)}</span>` : ''}
+      <a href="${k.listHref}">${k.list}</a>${groupOf(s.group) ? ` › <span>${esc(groupOf(s.group).label)}</span>` : ''}
     </nav>
     <div class="detail-head has-pic">
       ${itemThumb(s, { badges: false, cls: 'hero' })}
@@ -1032,6 +1050,7 @@ function viewItem(id) {
     <div class="parts">
       <div class="parts-main">
         ${(s.documents || []).length ? `<section class="card docs-card"><h2 class="box-title">${icon('list')}કયા પુરાવા જોઈએ <span class="count">${s.documents.length}</span></h2>${docChecklist(s)}</section>` : ''}
+        ${(s.notes || []).length ? `<section class="card notes-card"><h2 class="box-title">${icon('info')}વધુ માહિતી</h2>${dots(s.notes)}</section>` : ''}
       </div>
       <aside class="parts-side">
         <div class="card side-box fb-box">
@@ -2888,7 +2907,7 @@ $view.addEventListener('click', async (e) => {
 
   if (action === 'filter') {
     const scope = el.dataset.scope;
-    filters[scope].cat = el.dataset.cat;
+    filters[scope][el.dataset.key || 'cat'] = el.dataset.cat;
     const dd = el.closest('.dd');
     if (dd) {
       dd.querySelectorAll('[role=option]').forEach((o) => {
@@ -2897,6 +2916,8 @@ $view.addEventListener('click', async (e) => {
         o.querySelector('.tick').textContent = on ? '✓' : '';
       });
       dd.querySelector('.dd-btn b').textContent = el.dataset.cat ? el.childNodes[1].textContent : 'બધા';
+      // ફોનમાં "બધા" ને બદલે ખાનાનું નામ (બે ખાનાં હોય ત્યારે ગૂંચવણ નહીં)
+      dd.classList.toggle('is-all', !el.dataset.cat);
       closeDd(dd);
       dd.querySelector('.dd-btn').focus();
     }
@@ -2922,7 +2943,7 @@ $view.addEventListener('click', async (e) => {
 
   if (action === 'clear-filter') {
     const scope = el.dataset.scope;
-    filters[scope] = { q: '', cat: '' };
+    filters[scope] = { q: '', cat: '', grp: '' };
     render();
   }
 

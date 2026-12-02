@@ -144,7 +144,7 @@ ${expired ? `<p class="due">છેલ્લી તારીખ (${ddmmyy(s.lastD
   <div>
     ${s.benefit ? `<section class="box benefit"><h2>${kind === 'doc' ? 'શેમાં કામ આવે' : 'લાભ'}</h2><p>${esc(s.benefit)}</p></section>` : ''}
     ${(s.eligibility || []).length ? `<section class="box"><h2>${kind === 'doc' ? 'કોણ કઢાવી શકે' : 'કોને મળે'}</h2><ul>${s.eligibility.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}
-    ${(s.documents || []).length ? `<section class="box"><h2>જરૂરી પુરાવા (${s.documents.length})</h2><ol>${s.documents.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></section>` : ''}
+    ${(s.documents || []).length ? `<section class="box"><h2>જરૂરી પુરાવા (${s.documents.length})</h2><ol>${s.documents.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></section>` : ''}${(s.notes || []).length ? `\n    ` : ''}${(s.notes || []).length ? `<section class="box"><h2>વધુ માહિતી</h2><ul>${s.notes.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}
   </div>
   <div>
     ${facts.length ? `<section class="box"><h2>ટૂંકી વિગત</h2><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>` : ''}

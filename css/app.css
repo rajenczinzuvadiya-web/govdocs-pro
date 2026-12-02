@@ -557,6 +557,9 @@ button { font: inherit; color: inherit; }
 .rempty a { color: var(--primary); font-weight: 700; }
 
 /* ---------- યાદીની ઉપર: શોધ + "કોના માટે" + ગણતરી એક જ હારમાં (KruPa #146) ---------- */
+/* વિભાગ પ્રમાણે યાદી (યુઝર 02/12/26) */
+.grp-sec:first-child .grp-title { margin-top: .25rem; }
+.grp-title .tile { flex: none; }
 .fbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
 .fbar .search-box { flex: 1 1 15rem; max-width: 26rem; }
 .fbar .search { min-height: 2.75rem; }
@@ -568,6 +571,7 @@ button { font: inherit; color: inherit; }
 }
 .dd-btn span { color: var(--muted); }
 .dd-btn b { font-weight: 700; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-btn i { font-style: normal; }
 .dd-btn:hover, .dd.open .dd-btn { border-color: var(--primary); }
 .dd-list {
   position: absolute; left: 0; top: calc(100% + .25rem); z-index: 25; display: none; min-width: 16rem; max-width: calc(100vw - 2rem);
@@ -589,6 +593,8 @@ button { font: inherit; color: inherit; }
   .fbar .search-box { flex: 1 1 0; min-width: 0; max-width: none; }
   .fbar .dd-btn { padding: 0 .65rem; }
   .fbar .dd-btn > span { display: none; }
+  .fbar .dd.is-all .dd-btn > span { display: inline; }
+  .fbar .dd.is-all .dd-btn > span i, .fbar .dd.is-all .dd-btn b { display: none; }
   .fbar .dd-btn b { max-width: 6.5rem; }
   .fbar .dd-list { left: auto; right: 0; }
   .fcount { flex-basis: 100%; margin: 0; text-align: right; font-size: .78rem; }
