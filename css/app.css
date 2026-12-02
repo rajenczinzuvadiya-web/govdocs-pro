@@ -721,6 +721,8 @@ button.help-row { width: 100%; font: inherit; color: inherit; text-align: left; 
 
 /* ---------- આજનું ---------- */
 .news { display: grid; gap: .75rem; }
+.news-who { font-size: .85rem; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.news-hint { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
 @media (min-width: 1024px) { .news { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .news article { display: grid; gap: .5rem; align-content: start; }
 .news article.warn { border-left: 4px solid var(--kesari); }

@@ -9,7 +9,7 @@ import { installWaPicker, isAndroid, readWaApp, saveWaApp } from './wa.js';
 import { canInstall, setupInstall } from './install.js';
 import { openViewer, closeViewer } from './viewer.js';
 import { trackPage, trackEvent } from './analytics.js';
-import { NEWS_TYPES, applyPostDates, buildNews, dueItems } from './news.js';
+import { NEWS_TYPES, applyPostDates, buildNews, dueItems, splitForProfile } from './news.js';
 import { buildIndex, answer as sathiAnswer } from './sathi.js';
 import { readState, writeState, registerDueCheck, askPermission, permission as notifyPermission } from './reminders.js';
 import { CENTER_TYPES, CENTER_SERVICES, CENTER_HEARD, CENTER_REPORTS, CENTER_WA, centerHello, serviceFor, telOf, waOf, mapOf, placeLine, shrinkPhoto, sendCenter, sendCenterReport } from './centers.js';
@@ -1136,7 +1136,21 @@ function viewToday() {
         : ''
     }
     ${types.length > 1 ? `<div class="chips news-chips" role="group" aria-label="પ્રકાર">${chip('', 'બધું', all.length)}${types.map((k) => chip(k, NEWS_TYPES[k].label, all.filter((u) => u.type === k).length)).join('')}</div>` : ''}
-    <div class="news mt">${items.length ? items.map(newsCard).join('') : '<div class="empty">હમણાં કોઈ નવી માહિતી નથી.</div>'}</div>`;
+    ${newsList(items)}`;
+}
+
+// "તમે કોણ છો" પ્રમાણે: પોતાના વર્ગની પોસ્ટ "તમારા માટે" માં ઉપર, બાકીની "બીજી માહિતી" માં (યુઝર, આગળનું કામ 1)
+function newsList(items) {
+  if (!items.length) return '<div class="news mt"><div class="empty">હમણાં કોઈ નવી માહિતી નથી.</div></div>';
+  const cats = (state.profile && state.profile.categories) || [];
+  const { mine, rest } = splitForProfile(items, cats);
+  const list = (arr, mt = ' mt') => `<div class="news${mt}">${arr.map(newsCard).join('')}</div>`;
+  if (!cats.length) return `<p class="muted small mt news-hint">${icon('user', 'ic-sm')}<a href="#/profile">તમે કોણ છો? પસંદ કરો</a>, એટલે તમારા કામની માહિતી ઉપર આવશે.</p>${list(items)}`;
+  if (!mine.length) return list(items);
+  const who = cats.map((c) => CATEGORY_BY_ID[c] && CATEGORY_BY_ID[c].label).filter(Boolean).join(', ');
+  return `
+    <h2 class="section-title">${icon('user')}તમારા માટે<small class="muted news-who">${esc(who)}</small><span class="count">${mine.length}</span></h2>${list(mine, '')}
+    ${rest.length ? `<h2 class="section-title">${icon('list')}બીજી માહિતી<span class="count">${rest.length}</span></h2>${list(rest, '')}` : ''}`;
 }
 
 function helpShareText(h) {
