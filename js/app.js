@@ -376,6 +376,7 @@ function homeResults() {
     ${itemList(hits, 'કંઈ મળ્યું નહીં. બીજો શબ્દ લખી જુઓ, જેમ કે "પેન્શન" કે "aavak".')}`;
 }
 
+// યુઝર 03/12/26: શોધનું પરિણામ શોધ ખાનાની બરાબર નીચે (પહેલાં સેન્ટર / ધ્યાન પટ્ટી પછી હતું, મોબાઇલમાં દેખાતું નહીં).
 // યુઝર 27/11/26: "તમારા માટે યોજના શોધો" હવે "શું જાણવું છે?" ના ખાનામાં જ, 4 કાર્ડ નીચે આખી પહોળાઈની હાર
 // (5મું નાનું કાર્ડ 2-2 ની ગોઠવણ તોડે; અલગ ખાનું હોમ લાંબું કરે).
 // હોમ (યુઝર 24/11/26): ટૂંકું — "શું જાણવું છે?" (શોધ + 4 ભાગ) અને "તમે કોણ છો?" (વર્ગ). પછી તરત બીજી એપ અને ફોલો.
@@ -560,14 +561,14 @@ function viewHome() {
         <label class="search-big">${icon('search')}
           <input id="home-search" type="search" placeholder="યોજના કે દાખલો શોધો…" value="${esc(homeQuery)}" aria-label="યોજના કે દાખલો શોધો" autocomplete="off">
         </label>
+        <div id="home-results">${homeResults()}</div>
         ${homeAsk()}
         <a class="find-cta" href="#/find">${tile('idea', 'blue')}<span><b>તમારા માટે યોજના શોધો</b><small>તમે કોણ છો, શું કરો છો, આવક, જાતિ… પ્રમાણે</small></span>${icon('chev', 'ic-sm chev')}</a>
-        <p class="only-info">${icon('info', 'ic-sm')}<span>${APP.name} ફક્ત માહિતી આપે છે. અરજી, દાખલો કે સહાય અમે આપતા નથી.</span></p>
+        <p class="only-info">${icon('info', 'ic-sm')}<span>${APP.name} સરકારી એપ નથી. દાખલો કે સહાય સરકાર આપે છે. ફોર્મ ભરાવવા <a href="#/kendra">"ફોર્મ ક્યાં ભરાવવું?"</a> માં નજીકનું સેન્ટર શોધો.</span></p>
       </div>
     </section>
     ${kendraStrip()}
     ${homeDhyan()}
-    <div id="home-results">${homeResults()}</div>
     ${homeWho(p)}
     ${kendraAddStrip()}
     ${otherApps()}
@@ -2375,13 +2376,14 @@ function renderBell() {
   document.getElementById('bell').setAttribute('aria-label', n ? `આજે શું નવું: ${n}` : 'આજે શું નવું');
 }
 
-// 📞 ઇમરજન્સી નંબર (યુઝર 24/11/26): હોમ પર નહીં, ઉપરની પટ્ટીના બટનથી પૉપઅપ. ટેપ કરો એટલે ફોન લાગે.
+// 📞 ઇમરજન્સી નંબર (યુઝર 24/11/26): હોમ પર નહીં, ઉપરની પટ્ટીના બટનથી પૉપઅપ.
+// યુઝર 03/12/26: દરેક નંબરમાં બે બટન — નંબર દબાવો = વિગત જુઓ, લીલું "ફોન કરો" = ફોન લાગે.
 function openHelplines() {
   const list = state.helplines;
   openModal(`
     <div class="dialog-head"><h2>ઇમરજન્સી નંબર</h2><button class="top-btn" type="button" data-close="1" aria-label="બંધ કરો">${icon('close')}</button></div>
     ${list.length
-      ? `<div class="help-list one mt">${list.map((h) => `<a class="help-row" href="tel:${esc(h.number)}">${lineTile('call', safeTone(h.tone || 'green'))}<div><div class="num">${esc(h.display || h.number)}</div><div class="t">${esc(h.title)}</div></div>${icon('chev', 'ic chev')}</a>`).join('')}</div>`
+      ? `<div class="help-list one mt">${list.map((h) => `<div class="hl-item"><a class="hl-view" href="#/help/${esc(h.number)}">${lineTile('call', safeTone(h.tone || 'green'))}<span class="hl-t"><b class="num">${esc(h.display || h.number)}</b><small>${esc(h.title)}</small><em>જુઓ ${icon('chev', 'ic-xs')}</em></span></a><a class="hl-call" href="tel:${esc(h.number)}" aria-label="${esc(h.display || h.number)} પર ફોન કરો">${icon('call', 'ic-sm')}ફોન કરો</a></div>`).join('')}</div>`
       : '<p>નંબર લોડ ન થયા. ઇન્ટરનેટ ચાલુ કરીને ફરી ખોલો.</p>'}
     ${list.length ? `<p class="mt"><a class="btn btn-block" href="#/help">${icon('info')}દરેક નંબરની વિગત જુઓ</a></p>` : ''}`);
 }
