@@ -1,5 +1,9 @@
 # જાણકાર — કામ ક્યાં પહોંચ્યું (નવું ઉપર)
 
+## 03/12/26 (3) — એપમાં ઉપરની URL પટ્ટીનું કારણ: Google ની નવી ચાવી
+- બધા ટેસ્ટરના ફોનમાં પટ્ટી. Play Console → Protected with Play → Manage Play app signing: "App signing key — In use" નવી (Quantum-ready), FB:94 વાળી "Previous". નવી ચાવી `90:C2:…:3B` `.well-known/assetlinks.json` માં ઉમેરી (જૂની બે રાખી).
+- યુઝરે: 1-2 કલાક પછી એપ બંધ કરી ફરી ખોલવી; ન જાય તો Chrome cache સાફ / એપ ફરી ઇન્સ્ટોલ.
+
 ## 03/12/26 (2) — Google એ Closed testing મંજૂર કર્યું
 - Play Console નોટિફિકેશન 03/12/26: "App update published" — જાણકાર (in.krupadigitalhub.jankar) Closed testing (Alpha) ચાલુ.
 - હવે યુઝરે: Testers ટેબમાંથી "Join on Android" લિંક કૉપી → ટેસ્ટરને વોટ્સએપ મેસેજ (`store/README.md` પગલું C) → 12+ Gmail ભેગાં કરવાં. 12 જોડાય ત્યારથી 14 દિવસ.
