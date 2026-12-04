@@ -12,7 +12,7 @@ import { trackPage, trackEvent } from './analytics.js';
 import { NEWS_TYPES, applyPostDates, buildNews, dueItems, splitForProfile } from './news.js';
 import { buildIndex, answer as sathiAnswer } from './sathi.js';
 import { readState, writeState, registerDueCheck, askPermission, permission as notifyPermission } from './reminders.js';
-import { CENTER_TYPES, CENTER_SERVICES, CENTER_HEARD, CENTER_REPORTS, CENTER_WA, centerHello, serviceFor, telOf, waOf, mapOf, placeLine, shrinkPhoto, sendCenter, sendCenterReport } from './centers.js';
+import { CENTER_TYPES, CENTER_SERVICES, CENTER_HEARD, CENTER_REPORTS, CENTER_WA, centerHello, centerHeardSend, guOnly, guDigits, serviceFor, telOf, waOf, mapOf, placeLine, shrinkPhoto, sendCenter, sendCenterReport } from './centers.js';
 
 const state = {
   schemes: [],
@@ -563,8 +563,11 @@ function viewHome() {
         </label>
         <div id="home-results">${homeResults()}</div>
         ${homeAsk()}
-        <a class="find-cta" href="#/find">${tile('idea', 'blue')}<span><b>તમારા માટે યોજના શોધો</b><small class="mq"><span>તમે કોણ છો, શું કરો છો, આવક, જાતિ… પ્રમાણે</span></small></span>${icon('chev', 'ic-sm chev')}</a>
-        <p class="only-info">${icon('info', 'ic-sm')}<span>${APP.name} સરકારી એપ નથી. દાખલો કે સહાય સરકાર આપે છે. ફોર્મ ભરાવવા <a href="#/kendra">"ફોર્મ ક્યાં ભરાવવું?"</a> માં નજીકનું સેન્ટર શોધો.</span></p>
+        <a class="find-cta" href="#/find">${tile('idea', 'blue')}<span><b>તમારા માટે યોજના શોધો</b><small>તમે કોણ છો, આવક, જાતિ… પ્રમાણે</small></span>${icon('chev', 'ic-sm chev')}</a>
+        <a class="only-info" href="#/kendra" aria-label="${APP.name} સરકારી એપ નથી. દાખલો કે સહાય સરકાર આપે છે. ફોર્મ ભરાવવા નજીકનું સેન્ટર શોધો.">
+          <span class="oi-ic">${icon('info', 'ic-sm')}</span>
+          <span class="mq" aria-hidden="true"><span><b>${APP.name} સરકારી એપ નથી.</b> દાખલો કે સહાય સરકાર આપે છે. ફોર્મ ભરાવવા <u>"ફોર્મ ક્યાં ભરાવવું?"</u> માં નજીકનું સેન્ટર શોધો.</span></span>
+        </a>
       </div>
     </section>
     ${kendraStrip()}
@@ -1334,7 +1337,7 @@ function viewKendra(params) {
     </form>
     <div id="kendra-results">${kendraResults()}</div>
     ${kendraAddStrip()}
-    <p class="muted small">${APP.name} ફક્ત માહિતી આપે છે. આ સેન્ટર અમારાં નથી, અને તેમના કામની જવાબદારી અમારી નથી.</p>`;
+    <aside class="knote" role="note">${tile('bell', 'orange')}<p><b>${APP.name} ફક્ત માહિતી આપે છે.</b><span>આ સેન્ટર અમારાં નથી. તેમના કામ અને ચાર્જની જવાબદારી સેન્ટરની પોતાની છે.</span></p></aside>`;
 }
 
 function centerShareText(c) {
@@ -1416,22 +1419,30 @@ function viewKendraAdd() {
       </section>`;
   }
   const chips = (name, items, type = 'checkbox') => `<div class="fchips">${items.map(([v, t]) => `<label class="fchip"><input type="${type}" name="${name}" value="${esc(v)}"><span>${esc(t)}</span></label>`).join('')}</div>`;
+  // યુઝર 04/12/26: બધું ગુજરાતીમાં (data-gu: અંગ્રેજી અક્ષર નહીં, અંક 0-9), પ્રકાર ડ્રોપડાઉન, બીજી સેવા "+" થી
+  const gu = (name, max, extra = '') => `<input name="${name}" maxlength="${max}" data-gu lang="gu" ${extra}><small class="gu-warn" hidden>ગુજરાતીમાં લખો. અંક 0-9 ચાલે.</small>`;
   return `
     ${pageHead('તમારું સેન્ટર ઉમેરો', 'ઓનલાઇન ફોર્મ ભરી આપો છો? તમારું સેન્ટર જાણકારમાં મફત ઉમેરો, જેથી નજીકના લોકો તમારી પાસે આવે.', 'plus', '#/kendra')}
     <form id="kendra-form" class="card stack kform" novalidate>
+      <div class="kgu-note">${icon('info', 'ic-sm')}<p><b>બધી વિગત ગુજરાતીમાં લખો.</b><span>મોબાઇલ નંબર અને અંક અંગ્રેજીમાં (0-9). ફોનના કીબોર્ડમાં ગુજરાતી ભાષા ચાલુ કરો.</span></p></div>
       <p class="small muted kdraft-note">${icon('published', 'ic-sm')}તમે લખો તે આ ફોનમાં સચવાય છે. ભૂલથી બહાર જાઓ તો પણ પાછા આવો ત્યારે મળી જશે.</p>
       <div class="form-grid">
-        <label class="field">સેન્ટરનું નામ<input name="name" maxlength="80" required placeholder="જેમ કે: કૃપા ઓનલાઇન સેન્ટર"></label>
-        <label class="field">તમારું નામ<input name="owner" maxlength="60" required autocomplete="name"></label>
-        <label class="field">મોબાઇલ નંબર (વોટ્સએપ)<input name="phone" type="tel" inputmode="numeric" maxlength="14" required autocomplete="tel"></label>
+        <label class="field">સેન્ટરનું નામ${gu('name', 80, 'required placeholder="જેમ કે: કૃપા ઓનલાઇન સેન્ટર"')}</label>
+        <label class="field">તમારું નામ${gu('owner', 60, 'required')}</label>
+        <label class="field">મોબાઇલ નંબર (વોટ્સએપ)<input name="phone" type="tel" inputmode="numeric" maxlength="16" required autocomplete="tel" placeholder="10 આંકડા" data-digits></label>
         <label class="field">જિલ્લો<select name="district" required><option value="">— પસંદ કરો —</option>${DISTRICTS.map((d) => `<option ${d === p.district ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></label>
-        <label class="field">તાલુકો<input name="taluka" maxlength="40" required value="${esc(p.taluka || '')}"></label>
-        <label class="field">ગામ કે વિસ્તાર<input name="village" maxlength="60" required></label>
+        <label class="field">તાલુકો${gu('taluka', 40, `required value="${esc(p.taluka || '')}"`)}</label>
+        <label class="field">ગામ કે વિસ્તાર${gu('village', 60, 'required')}</label>
       </div>
-      <label class="field"><span>સરનામું <small>(ન ભરો તો ચાલે)</small></span><input name="address" maxlength="160" placeholder="જેમ કે: બસ સ્ટેન્ડ પાસે, પંચાયત ઘરમાં"></label>
-      <div class="field kchoose"><span>પ્રકાર <small>(એપમાં દેખાશે નહીં)</small></span>${chips('type', Object.entries(CENTER_TYPES).map(([k, v]) => [k, v.label]), 'radio')}</div>
-      <div class="field kchoose"><span>કઈ સેવા આપો છો? <small>(જેટલી હોય તેટલી પસંદ કરો)</small></span>${chips('services', Object.entries(CENTER_SERVICES))}</div>
-      <label class="field"><span>બીજી સેવા <small>(ન ભરો તો ચાલે)</small></span><input name="otherService" maxlength="120" placeholder="ઉપર ન હોય તો અહીં લખો"></label>
+      <label class="field"><span>સરનામું <small>(ન ભરો તો ચાલે)</small></span>${gu('address', 160, 'placeholder="જેમ કે: બસ સ્ટેન્ડ પાસે, પંચાયત ઘરમાં"')}</label>
+      <div class="form-grid">
+        <label class="field"><span>પ્રકાર <small>(એપમાં દેખાશે નહીં)</small></span><select name="type" required><option value="">— પસંદ કરો —</option>${Object.entries(CENTER_TYPES).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}</select></label>
+        <label class="field"><span>ખુલવાનો સમય <small>(ન ભરો તો ચાલે)</small></span>${gu('hours', 60, 'placeholder="જેમ કે: સવારે 9 થી સાંજે 7"')}</label>
+      </div>
+      <div class="field kchoose"><span>કઈ સેવા આપો છો? <small>(જેટલી હોય તેટલી પસંદ કરો)</small></span>
+        <div class="fchips" id="ksv">${Object.entries(CENTER_SERVICES).map(([v, t]) => `<label class="fchip"><input type="checkbox" name="services" value="${esc(v)}"><span>${esc(t)}</span></label>`).join('')}<button type="button" class="fchip-add" data-action="ksv-open">${icon('plus', 'ic-sm')}બીજી સેવા</button></div>
+        <div class="ksv-new" hidden><input data-gu lang="gu" maxlength="40" placeholder="સેવાનું નામ, જેમ કે: પાસપોર્ટ" aria-label="બીજી સેવાનું નામ" data-ksv-input><button type="button" class="btn btn-primary" data-action="ksv-add">${icon('plus', 'ic-sm')}ઉમેરો</button><small class="gu-warn" hidden>ગુજરાતીમાં લખો. અંક 0-9 ચાલે.</small></div>
+      </div>
       <label class="field"><span>ગૂગલ મેપની લિંક <small>(ન ભરો તો ચાલે)</small></span><input name="map" type="url" inputmode="url" maxlength="300" placeholder="https://maps.app.goo.gl/…"><small class="muted">સેન્ટર પર ઊભા રહી ગૂગલ મેપ ખોલો → વાદળી ટપકું દબાવો → શેર → લિંક કૉપી કરી અહીં ચોંટાડો.</small></label>
       <div class="kphoto">
         <span class="kp-label">તમારા સેન્ટર કે દુકાનનો ફોટો</span>
@@ -1439,9 +1450,8 @@ function viewKendraAdd() {
         <label class="btn kp-pick">${icon('camera')}<span>${kendraAdd.photo ? 'ફોટો બદલો' : 'ફોટો પસંદ કરો'}</span><input type="file" name="photo" accept="image/*" hidden data-action="kendra-photo"></label>
         <img class="kp-prev" alt="" ${kendraAdd.photo ? `src="${kendraAdd.photo}"` : 'hidden'}>
       </div>
-      <div class="form-grid">
-        <label class="field"><span>ખુલવાનો સમય <small>(ન ભરો તો ચાલે)</small></span><input name="hours" maxlength="60" placeholder="જેમ કે: સવારે 9 થી સાંજે 7"></label>
-        <label class="field"><span>જાણકાર વિશે ક્યાંથી જાણ્યું? <small>(ન ભરો તો ચાલે)</small></span><select name="heard"><option value="">—</option>${Object.entries(CENTER_HEARD).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
+      <div class="field kchoose"><span>જાણકાર વિશે ક્યાંથી જાણ્યું? <small>(ન ભરો તો ચાલે)</small></span>${chips('heard', Object.entries(CENTER_HEARD), 'radio')}
+        <div class="kheard-other" hidden>${gu('heardOther', 60, 'placeholder="ક્યાંથી? અહીં લખો" aria-label="બીજે ક્યાંથી જાણ્યું"')}</div>
       </div>
       <label class="kconsent"><input type="checkbox" name="consent"><span>મારા સેન્ટરનું નામ, સરનામું અને મોબાઇલ નંબર જાણકાર એપમાં બતાવવાની મંજૂરી આપું છું.</span></label>
       <p class="small muted">આધાર, પાન કે કોઈ કાર્ડનો ફોટો ન મોકલો. અમે ક્યારેય માંગતા નથી. <a href="#/privacy">ગોપનીયતા નીતિ</a></p>
@@ -1451,18 +1461,37 @@ function viewKendraAdd() {
 }
 
 // અધૂરું ફોર્મ (યુઝર 01/12/26): લખો તેમ ફોનમાં સચવાય; બહાર જાય તો વચ્ચે પૉપઅપ, refresh / બંધ કરે તો બ્રાઉઝરની ચેતવણી
-const KDRAFT_TEXT = ['name', 'owner', 'phone', 'village', 'address', 'otherService', 'map', 'hours'];
+const KDRAFT_TEXT = ['name', 'owner', 'phone', 'village', 'address', 'map', 'hours', 'heardOther'];
 const KDRAFT_ALL = [...KDRAFT_TEXT, 'district', 'taluka', 'type', 'heard'];
+const KSV_MAX = 120; // Digital Hub માં otherService ની મર્યાદા
+const ksvChip = (t) => `<label class="fchip"><input type="checkbox" name="extra" value="${esc(t)}" checked><span>${esc(t)}</span></label>`;
+function ksvAdd(form) {
+  const inp = form.querySelector('[data-ksv-input]');
+  const t = guOnly(inp.value).text.replace(/\s+/g, ' ').trim();
+  if (t.length < 2) return inp.focus();
+  const have = new FormData(form).getAll('extra').map(String);
+  if (!have.includes(t)) {
+    if ([...have, t].join(', ').length > KSV_MAX) return toast('હવે વધુ સેવા ઉમેરી શકાય નહીં');
+    form.querySelector('[data-action="ksv-open"]').insertAdjacentHTML('beforebegin', ksvChip(t));
+  }
+  inp.value = '';
+  form.querySelector('.ksv-new').hidden = true;
+  kendraDraftSave(form);
+}
+function kheardSync(form) {
+  const other = form.querySelector('input[name="heard"]:checked');
+  form.querySelector('.kheard-other').hidden = !(other && other.value === 'other');
+}
 let kAddOpen = false;
 function kendraDraftSave(form) {
   const fd = new FormData(form);
-  const d = { services: fd.getAll('services').map(String), photo: kendraAdd.photo, consent: Boolean(fd.get('consent')) };
+  const d = { services: fd.getAll('services').map(String), extra: fd.getAll('extra').map(String), photo: kendraAdd.photo, consent: Boolean(fd.get('consent')) };
   KDRAFT_ALL.forEach((k) => (d[k] = String(fd.get(k) || '')));
   store.setCenterDraft(d);
 }
 function kendraDirty() {
   const d = store.getCenterDraft();
-  return Boolean(d && !kendraAdd.sent && (d.photo || d.type || (d.services || []).length || KDRAFT_TEXT.some((k) => String(d[k] || '').trim())));
+  return Boolean(d && !kendraAdd.sent && (d.photo || d.type || (d.services || []).length || (d.extra || []).length || KDRAFT_TEXT.some((k) => String(d[k] || '').trim())));
 }
 function kendraDraftFill(form) {
   const d = store.getCenterDraft();
@@ -1474,6 +1503,10 @@ function kendraDraftFill(form) {
     else el.value = d[k];
   });
   form.querySelectorAll('input[name="services"]').forEach((i) => (i.checked = (d.services || []).includes(i.value)));
+  // જૂના ફોર્મનું "બીજી સેવા" લખાણ પણ ચિપ બને
+  const extra = [...(d.extra || []), ...String(d.otherService || '').split(',').map((x) => x.trim()).filter(Boolean)];
+  [...new Set(extra)].forEach((t) => form.querySelector('[data-action="ksv-open"]').insertAdjacentHTML('beforebegin', ksvChip(t)));
+  kheardSync(form);
   form.elements.consent.checked = Boolean(d.consent);
   if (!kendraAdd.photo && d.photo) kendraAdd.photo = d.photo;
   if (kendraAdd.photo) {
@@ -1483,12 +1516,15 @@ function kendraDraftFill(form) {
     form.querySelector('.kp-pick span').textContent = 'ફોટો બદલો';
   }
 }
-function kendraLeaveAsk() {
+// યુઝર 04/12/26: બીજે દબાવે ત્યારે પહેલાં પૂછવું (પેજ બદલાયા પછી નહીં). to = જ્યાં જવું હતું; ન હોય = પાછા બટનથી નીકળ્યા.
+let kLeaveOk = false;
+function kendraLeaveAsk(to = '') {
   openModal(`<div class="dialog-head"><h2>ફોર્મ હજી મોકલ્યું નથી</h2><button class="top-btn" type="button" data-close="1" aria-label="બંધ કરો">${icon('close')}</button></div>
-    <p>તમે ભરેલી વિગત આ ફોનમાં સચવાયેલી છે. પાછા જશો તો ત્યાંથી જ આગળ ભરી શકશો.</p>
+    <p>તમે ભરેલી વિગત આ ફોનમાં સચવાયેલી છે. પછી પાછા આવશો તો ત્યાંથી જ આગળ ભરી શકશો.</p>
     <div class="row">
-      <button class="btn" type="button" data-close="1">પછી ભરીશ</button>
-      <a class="btn btn-primary" href="#/kendra/add">ફોર્મ પૂરું કરો</a>
+      ${to
+        ? `<a class="btn" href="${esc(to)}" data-kleave>પછી ભરીશ</a><button class="btn btn-primary" type="button" data-close="1">ફોર્મ પૂરું કરો</button>`
+        : `<button class="btn" type="button" data-close="1">પછી ભરીશ</button><a class="btn btn-primary" href="#/kendra/add">ફોર્મ પૂરું કરો</a>`}
     </div>
     <div class="kclear">
       <button type="button" class="btn kclear-btn" data-action="kendra-draft-ask">${icon('trash')}ભરેલું બધું કાઢી નાખો</button>
@@ -1501,6 +1537,18 @@ function kendraLeaveAsk() {
       </div>
     </div>`);
 }
+document.addEventListener('click', (e) => {
+  if (!kAddOpen || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a || a.target === '_blank' || $modal.contains(a)) return;
+  const to = a.getAttribute('href');
+  if (to === '#/kendra/add' || to === location.hash || !kendraDirty()) return;
+  e.preventDefault();
+  e.stopPropagation();
+  closeDrawer();
+  closePm();
+  kendraLeaveAsk(to);
+}, true);
 window.addEventListener('beforeunload', (e) => {
   if (!kAddOpen || !kendraDirty()) return;
   e.preventDefault();
@@ -1518,12 +1566,13 @@ async function sendKendra(form) {
   const v = (k) => String(fd.get(k) || '').trim();
   const phone = v('phone').replace(/\D/g, '').replace(/^(?:91|0)(?=\d{10}$)/, '');
   const services = fd.getAll('services').map(String);
+  const otherService = fd.getAll('extra').map(String).join(', ').slice(0, KSV_MAX);
   if (v('name').length < 3) return say('સેન્ટરનું નામ લખો.');
   if (v('owner').length < 2) return say('તમારું નામ લખો.');
   if (!MOBILE_RE.test(phone)) return say('મોબાઇલ નંબર 10 આંકડાનો લખો.');
   if (!v('district') || !v('taluka') || v('village').length < 2) return say('જિલ્લો, તાલુકો અને ગામ લખો.');
   if (!v('type')) return say('પ્રકાર પસંદ કરો: ગ્રામ પંચાયત, CSC, દુકાન…');
-  if (!services.length && !v('otherService')) return say('ઓછામાં ઓછી એક સેવા પસંદ કરો.');
+  if (!services.length && !otherService) return say('ઓછામાં ઓછી એક સેવા પસંદ કરો.');
   if (v('map') && !MAP_RE.test(v('map'))) return say('ગૂગલ મેપની લિંક બરાબર નથી. ગૂગલ મેપમાંથી શેર → કૉપી કરી ચોંટાડો, કે ખાનું ખાલી રાખો.');
   if (!kendraAdd.photo) return say('તમારા સેન્ટર કે દુકાનનો ફોટો ઉમેરો.');
   if (!fd.get('consent')) return say('નીચે મંજૂરીનું ખાનું ✓ કરો.');
@@ -1533,7 +1582,7 @@ async function sendKendra(form) {
   btn.lastChild.textContent = 'મોકલાય છે…';
   const r = await sendCenter({
     name: v('name'), owner: v('owner'), phone, type: v('type'), district: v('district'), taluka: v('taluka'), village: v('village'),
-    address: v('address'), services, otherService: v('otherService'), hours: v('hours'), map: v('map'), cscId: '', heard: v('heard'),
+    address: v('address'), services, otherService, hours: v('hours'), map: v('map'), cscId: '', ...centerHeardSend(v('heard'), v('heardOther')),
     code, consent: true, photo: kendraAdd.photo,
   });
   btn.disabled = false;
@@ -2448,11 +2497,13 @@ $modal.addEventListener('click', (e) => {
     box.querySelector(ask ? '[data-action="kendra-draft-keep"]' : '.kclear-btn').focus();
     return;
   }
+  if (e.target.closest('[data-kleave]')) kLeaveOk = true;
   if (e.target.closest('[data-action="kendra-draft-clear"]')) {
     store.setCenterDraft(null);
     kendraAdd.photo = '';
     closeModal();
     toast('ભરેલું ફોર્મ કાઢી નાખ્યું');
+    if (kAddOpen) render();
     return;
   }
   const kp = e.target.closest('[data-kendra-pick]');
@@ -2628,10 +2679,35 @@ $view.addEventListener('submit', (e) => {
 });
 
 $view.addEventListener('input', (e) => {
-  if (e.target.form && e.target.form.id === 'kendra-form' && e.target.name !== 'photo') kendraDraftSave(e.target.form);
+  const t = e.target;
+  if (t.matches && t.matches('[data-gu]')) {
+    const r = guOnly(t.value);
+    if (r.text !== t.value) {
+      const at = Math.max(0, (t.selectionStart || r.text.length) - (t.value.length - r.text.length));
+      t.value = r.text;
+      try { t.setSelectionRange(at, at); } catch { /* */ }
+    }
+    const w = t.parentElement.querySelector('.gu-warn');
+    if (w && r.removed) w.hidden = false;
+  } else if (t.matches && t.matches('[data-digits]')) {
+    let clean = guDigits(t.value).replace(/\D/g, '');
+    if (clean.length > 10) clean = clean.replace(/^(?:91|0)/, '').slice(0, 10);
+    if (clean !== t.value) t.value = clean;
+  }
+  if (t.form && t.form.id === 'kendra-form' && t.name !== 'photo') kendraDraftSave(t.form);
+});
+$view.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-ksv-input]')) {
+    e.preventDefault();
+    ksvAdd(e.target.form);
+  }
 });
 $view.addEventListener('change', async (e) => {
-  if (e.target.form && e.target.form.id === 'kendra-form' && e.target.name !== 'photo') kendraDraftSave(e.target.form);
+  if (e.target.form && e.target.form.id === 'kendra-form' && e.target.name !== 'photo') {
+    if (e.target.name === 'extra' && !e.target.checked) e.target.closest('.fchip').remove();
+    if (e.target.name === 'heard') kheardSync(e.target.form);
+    kendraDraftSave(e.target.form);
+  }
   const kf = e.target.dataset && e.target.dataset.kendra;
   if (kf === 'district' || kf === 'taluka') {
     kendraFilter[kf] = e.target.value;
@@ -2722,11 +2798,24 @@ $view.addEventListener('pointerdown', (e) => {
   if (l) l.dataset.was = String(l.querySelector('input').checked);
 });
 $view.addEventListener('click', (e) => {
+  const ks = e.target.closest('[data-action="ksv-open"], [data-action="ksv-add"]');
+  if (ks) {
+    const form = ks.closest('form');
+    if (ks.dataset.action === 'ksv-add') return ksvAdd(form);
+    const box = form.querySelector('.ksv-new');
+    box.hidden = false;
+    box.querySelector('input').focus();
+    return;
+  }
   const inp = e.target.closest('.fchip input[type=radio]');
   if (!inp) return;
   const l = inp.closest('.fchip');
   if (l.dataset.was === 'true') inp.checked = false;
   l.dataset.was = String(inp.checked);
+  if (inp.form && inp.form.id === 'kendra-form') {
+    kheardSync(inp.form);
+    kendraDraftSave(inp.form);
+  }
 });
 
 $view.addEventListener('click', async (e) => {
@@ -3049,7 +3138,8 @@ window.addEventListener('hashchange', () => {
   closeGs(false);
   const wasForm = kAddOpen;
   render();
-  if (wasForm && !kAddOpen && kendraDirty()) kendraLeaveAsk();
+  if (wasForm && !kAddOpen && !kLeaveOk && kendraDirty()) kendraLeaveAsk();
+  kLeaveOk = false;
 });
 
 window.addEventListener('appinstalled', () => toast('એપ ઇન્સ્ટોલ થઈ ગઈ ✓'));

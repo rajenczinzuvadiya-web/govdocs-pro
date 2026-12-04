@@ -28,7 +28,32 @@ export const CENTER_SERVICES = {
   print: 'ઝેરોક્ષ / પ્રિન્ટ',
 };
 
-export const CENTER_HEARD = { group: 'વોટ્સએપ ગ્રુપ', friend: 'મિત્ર', other: 'બીજું' };
+// યુઝર 04/12/26: વધુ વિકલ્પ. Digital Hub હાલ group / friend / other જ ઓળખે, એટલે મોકલતી વખતે
+// heard = HEARD_SEND (બાકીનાં = other) અને આખું નામ heardText માં (centerHeardSend).
+export const CENTER_HEARD = {
+  group: 'વોટ્સએપ ગ્રુપ',
+  channel: 'વોટ્સએપ ચેનલ',
+  youtube: 'YouTube',
+  facebook: 'Facebook',
+  instagram: 'Instagram',
+  google: 'Google પર શોધ્યું',
+  digitalhub: 'KruPa Digital Hub',
+  friend: 'મિત્ર કે ઓળખીતા',
+  other: 'બીજું',
+};
+const HEARD_SEND = new Set(['group', 'friend', 'other']);
+export function centerHeardSend(key, otherText = '') {
+  if (!CENTER_HEARD[key]) return { heard: '', heardText: '' };
+  const text = key === 'other' ? otherText.trim() : CENTER_HEARD[key];
+  return { heard: HEARD_SEND.has(key) ? key : 'other', heardText: text.slice(0, 80) };
+}
+
+// ગુજરાતી લખાણ (યુઝર 04/12/26): અંગ્રેજી અક્ષર નહીં, અંક અંગ્રેજીમાં (૦-૯ → 0-9)
+export const guDigits = (t) => String(t).replace(/[૦-૯]/g, (d) => String(d.charCodeAt(0) - 0x0ae6));
+export function guOnly(t) {
+  const clean = guDigits(t).replace(/[A-Za-z]/g, '');
+  return { text: clean, removed: clean.length !== guDigits(t).length };
+}
 
 // યુઝર 01/12/26: ફક્ત સેન્ટર છે કે નહીં અને માહિતી સાચી છે કે નહીં. ચાર્જ સેન્ટરનો પોતાનો નિર્ણય, આપણે જોતા નથી.
 export const CENTER_REPORTS = { closed: 'કાયમ બંધ છે', wrong: 'નંબર કે માહિતી ખોટી છે' };
