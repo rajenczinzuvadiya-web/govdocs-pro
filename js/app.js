@@ -563,7 +563,7 @@ function viewHome() {
         </label>
         <div id="home-results">${homeResults()}</div>
         ${homeAsk()}
-        <a class="find-cta" href="#/find">${tile('idea', 'blue')}<span><b>તમારા માટે યોજના શોધો</b><small>તમે કોણ છો, શું કરો છો, આવક, જાતિ… પ્રમાણે</small></span>${icon('chev', 'ic-sm chev')}</a>
+        <a class="find-cta" href="#/find">${tile('idea', 'blue')}<span><b>તમારા માટે યોજના શોધો</b><small class="mq"><span>તમે કોણ છો, શું કરો છો, આવક, જાતિ… પ્રમાણે</span></small></span>${icon('chev', 'ic-sm chev')}</a>
         <p class="only-info">${icon('info', 'ic-sm')}<span>${APP.name} સરકારી એપ નથી. દાખલો કે સહાય સરકાર આપે છે. ફોર્મ ભરાવવા <a href="#/kendra">"ફોર્મ ક્યાં ભરાવવું?"</a> માં નજીકનું સેન્ટર શોધો.</span></p>
       </div>
     </section>
@@ -1189,8 +1189,8 @@ function viewHelpOne(num) {
     <nav class="crumb"><a class="back-btn" href="#/help" data-action="back" aria-label="પાછા">${icon('arrow')}</a><a href="#/help">જરૂરી ફોન નંબર</a></nav>
     <div class="detail-head has-pic">${helpThumb(h, 'th-num hero')}
       <div class="dh-main"><h1>${esc(h.title)}</h1>${h.about ? `<p class="lead">${esc(h.about)}</p>` : ''}
-        <div class="actions">
-          <a class="btn btn-danger btn-lg call-big" href="tel:${esc(h.number)}">${icon('call')}${esc(shown)} પર ફોન કરો</a>
+        <div class="act2">
+          <a class="btn btn-danger" href="tel:${esc(h.number)}">${icon('call')}${esc(shown)} પર ફોન કરો</a>
           <a class="btn btn-ok" href="https://wa.me/?text=${encodeURIComponent(helpShareText(h))}" target="_blank" rel="noopener">${icon('share')}વોટ્સએપ પર મોકલો</a>
         </div>
       </div>
@@ -1231,12 +1231,11 @@ function kendraAddStrip() {
 }
 
 function centerCard(c) {
-  const t = centerTypeOf(c);
-  // ફોટો ફક્ત અમારી ચકાસણી માટે, એપમાં ક્યારેય નહીં (યુઝર 01/12/26)
-  const th = tile(t.ic, t.tone);
+  // ફોટો ફક્ત અમારી ચકાસણી માટે, એપમાં ક્યારેય નહીં (યુઝર 01/12/26). પ્રકાર (VCE / દુકાન…) પણ જાહેર નહીં (04/12/26)
+  const th = tile('store', 'blue');
   const sv = centerServices(c);
   const line = [placeLine(c), sv.slice(0, 2).join(', ') + (sv.length > 2 ? ` +${sv.length - 2}` : '')].filter(Boolean).join(' · ');
-  return `<li><a class="rtile kcard" href="#/kendra/${encodeURIComponent(c.id)}">${th}<span><b>${esc(c.name)}${c.csc ? ' <em class="kbadge">CSC ✓</em>' : ''}</b><small>${esc(line)}</small></span>${icon('chev', 'ic-sm chev')}</a></li>`;
+  return `<li><a class="rtile kcard" href="#/kendra/${encodeURIComponent(c.id)}">${th}<span><b>${esc(c.name)}</b><small>${esc(line)}</small></span>${icon('chev', 'ic-sm chev')}</a></li>`;
 }
 
 // જાતે લખેલું કામ: સેવાનું નામ કે સેન્ટરે લખેલી "બીજી સેવા" માં શબ્દ
@@ -1356,29 +1355,23 @@ function kendraHello() {
 function viewKendraOne(id) {
   const c = centerById(id);
   if (!c) return `<div class="empty">આ સેન્ટર હવે યાદીમાં નથી. <a href="#/kendra">બીજાં સેન્ટર જુઓ</a></div>`;
-  const t = centerTypeOf(c);
   const sv = centerServices(c);
-  const facts = [
-    ['pin', 'સરનામું', [c.address, placeLine(c), c.district && `જિ. ${c.district}`].filter(Boolean).join(', ')],
-    ['clock', 'ખુલવાનો સમય', c.hours],
-  ].filter(([, , v]) => v);
+  // યુઝર 04/12/26: ફોટો નથી એટલે મોટું કાર્ડ નહીં; પ્રકાર જાહેર નહીં; ચાર સરખાં બટન; સરનામું નામની નીચે
+  const addr = [c.address, placeLine(c), c.district && `જિ. ${c.district}`].filter(Boolean).join(', ');
   const others = state.centers.filter((x) => x !== c && x.taluka === c.taluka && x.district === c.district).slice(0, 6);
   return `
     <nav class="crumb"><a class="back-btn" href="#/kendra" data-action="back" aria-label="પાછા">${icon('arrow')}</a><a href="#/kendra">ફોર્મ ક્યાં ભરાવવું?</a></nav>
-    <div class="detail-head has-pic">
-      ${thumb({ tone: t.tone, ic: t.ic, label: t.label, name: c.name, cls: 'hero' })}
-      <div class="dh-main">
-        <h1>${esc(c.name)}</h1>
-        <p class="lead">${esc(t.label)}${c.csc ? ' · <span class="kbadge">CSC ✓</span>' : ''}</p>
-        <div class="actions">
-          <a class="btn btn-primary btn-lg" href="${telOf(c)}">${icon('call')}ફોન કરો</a>
-          <a class="btn btn-ok" href="${waOf(c, kendraHello())}" target="_blank" rel="noopener">${icon('whatsapp')}વોટ્સએપ</a>
-          <a class="btn" href="${esc(mapOf(c))}" target="_blank" rel="noopener">${icon('pin')}મેપમાં રસ્તો</a>
-          <a class="btn" href="https://wa.me/?text=${encodeURIComponent(centerShareText(c))}" target="_blank" rel="noopener">${icon('share')}બીજે મોકલો</a>
-        </div>
+    <section class="card khead">
+      <div class="kh-top">${tile('store', 'blue')}<h1>${esc(c.name)}</h1></div>
+      <p class="kh-row">${icon('pin', 'ic-sm')}<span>${esc(addr)}</span></p>
+      ${c.hours ? `<p class="kh-row">${icon('clock', 'ic-sm')}<span>${esc(c.hours)}</span></p>` : ''}
+      <div class="kact">
+        <a class="btn btn-primary" href="${telOf(c)}">${icon('call')}ફોન કરો</a>
+        <a class="btn btn-ok" href="${waOf(c, kendraHello())}" target="_blank" rel="noopener">${socialIcon('whatsapp')}વોટ્સએપ</a>
+        <a class="btn" href="${esc(mapOf(c))}" target="_blank" rel="noopener">${icon('pin')}રસ્તો જુઓ</a>
+        <a class="btn" href="https://wa.me/?text=${encodeURIComponent(centerShareText(c))}" target="_blank" rel="noopener">${icon('share')}બીજે મોકલો</a>
       </div>
-    </div>
-    ${facts.length ? `<div class="facts-small">${facts.map(([ic, k, v]) => `<div class="fact">${icon(ic)}<div><div class="k">${k}</div><div class="v">${esc(v)}</div></div></div>`).join('')}</div>` : ''}
+    </section>
     <div class="parts">
       <div class="parts-main">
         ${sv.length ? `<section class="card"><h2 class="box-title">${icon('list')}અહીં થતાં કામ <span class="count">${sv.length}</span></h2><ul class="kdo">${sv.map((x) => `<li>${icon('published', 'ic-sm')}${esc(x)}</li>`).join('')}</ul></section>` : ''}
@@ -1393,6 +1386,11 @@ function viewKendraOne(id) {
         <div class="card side-box">
           <h3>${icon('info')}ધ્યાન રાખો</h3>
           <p class="small muted">આધાર નંબર કે OTP ફક્ત ફોર્મ ભરતી વખતે, સામે બેસીને જ આપો. ${APP.name} ફક્ત માહિતી આપે છે, આ સેન્ટર અમારું નથી.</p>
+        </div>
+        <div class="card side-box">
+          <h3>${icon('store')}આ તમારું સેન્ટર છે?</h3>
+          <p class="small muted">બીજાં કામ ઉમેરવાં હોય કે સમય, નંબર, સરનામું બદલવું હોય તો અમને વોટ્સએપ કરો.</p>
+          <a class="btn btn-ok btn-block" href="https://wa.me/${CENTER_WA}?text=${encodeURIComponent(`નમસ્તે 🙏 જાણકાર એપમાં મારા સેન્ટર "${c.name}" (${c.phone}) માં ફેરફાર કરવો છે:\n`)}" target="_blank" rel="noopener">${socialIcon('whatsapp')}ફેરફાર માટે વોટ્સએપ કરો</a>
         </div>
       </aside>
     </div>
@@ -1412,7 +1410,7 @@ function viewKendraAdd() {
         ${tile('helping', 'green')}
         <h2>તમારી વિગત અમને મળી ગઈ છે 🙏</h2>
         <p>હવે છેલ્લું પગલું: નીચેનું બટન દબાવો અને વોટ્સએપ પર મેસેજ મોકલો.</p>
-        <a class="btn btn-ok btn-lg" href="${wa}" target="_blank" rel="noopener" data-action="kendra-wa">${icon('whatsapp')}વોટ્સએપ પર મોકલો</a>
+        <a class="btn btn-ok btn-lg" href="${wa}" target="_blank" rel="noopener" data-action="kendra-wa">${socialIcon('whatsapp')}વોટ્સએપ પર મોકલો</a>
         <p class="kdone-after" hidden><b>આભાર 🙏</b><br>અમે તમારી વિગત જોઈને 2–3 દિવસમાં તમારું સેન્ટર એપમાં ઉમેરીશું.</p>
         <p class="small muted">તમારો નંબર: <b>${esc(kendraAdd.sent)}</b></p>
       </section>`;
@@ -1423,32 +1421,28 @@ function viewKendraAdd() {
     <form id="kendra-form" class="card stack kform" novalidate>
       <p class="small muted kdraft-note">${icon('published', 'ic-sm')}તમે લખો તે આ ફોનમાં સચવાય છે. ભૂલથી બહાર જાઓ તો પણ પાછા આવો ત્યારે મળી જશે.</p>
       <div class="form-grid">
-        <label class="field">સેન્ટરનું નામ *<input name="name" maxlength="80" required placeholder="જેમ કે: કૃપા ઓનલાઇન સેન્ટર"></label>
-        <label class="field">તમારું નામ *<input name="owner" maxlength="60" required autocomplete="name"></label>
-        <label class="field">મોબાઇલ નંબર (વોટ્સએપ) *<input name="phone" type="tel" inputmode="numeric" maxlength="14" required autocomplete="tel"></label>
-        <label class="field">જિલ્લો *<select name="district" required><option value="">— પસંદ કરો —</option>${DISTRICTS.map((d) => `<option ${d === p.district ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></label>
-        <label class="field">તાલુકો *<input name="taluka" maxlength="40" required value="${esc(p.taluka || '')}"></label>
-        <label class="field">ગામ કે વિસ્તાર *<input name="village" maxlength="60" required></label>
+        <label class="field">સેન્ટરનું નામ<input name="name" maxlength="80" required placeholder="જેમ કે: કૃપા ઓનલાઇન સેન્ટર"></label>
+        <label class="field">તમારું નામ<input name="owner" maxlength="60" required autocomplete="name"></label>
+        <label class="field">મોબાઇલ નંબર (વોટ્સએપ)<input name="phone" type="tel" inputmode="numeric" maxlength="14" required autocomplete="tel"></label>
+        <label class="field">જિલ્લો<select name="district" required><option value="">— પસંદ કરો —</option>${DISTRICTS.map((d) => `<option ${d === p.district ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></label>
+        <label class="field">તાલુકો<input name="taluka" maxlength="40" required value="${esc(p.taluka || '')}"></label>
+        <label class="field">ગામ કે વિસ્તાર<input name="village" maxlength="60" required></label>
       </div>
-      <label class="field">સરનામું<input name="address" maxlength="160" placeholder="જેમ કે: બસ સ્ટેન્ડ પાસે, પંચાયત ઘરમાં"></label>
-      ${findBox('store', 'પ્રકાર *', chips('type', Object.entries(CENTER_TYPES).map(([k, v]) => [k, v.label]), 'radio'), 'wide')}
-      ${findBox('list', 'કઈ સેવા આપો છો? * <small>(એક કે વધુ)</small>', chips('services', Object.entries(CENTER_SERVICES)), 'wide')}
-      <label class="field">બીજી સેવા<input name="otherService" maxlength="120" placeholder="ઉપર ન હોય તો અહીં લખો"></label>
-      <label class="field">ગૂગલ મેપની લિંક <small>(ન હોય તો ચાલે)</small><input name="map" type="url" inputmode="url" maxlength="300" placeholder="https://maps.app.goo.gl/…"><small class="muted">સેન્ટર પર ઊભા રહી ગૂગલ મેપ ખોલો → વાદળી ટપકું દબાવો → શેર → લિંક કૉપી કરી અહીં ચોંટાડો.</small></label>
+      <label class="field"><span>સરનામું <small>(ન ભરો તો ચાલે)</small></span><input name="address" maxlength="160" placeholder="જેમ કે: બસ સ્ટેન્ડ પાસે, પંચાયત ઘરમાં"></label>
+      <div class="field kchoose"><span>પ્રકાર <small>(એપમાં દેખાશે નહીં)</small></span>${chips('type', Object.entries(CENTER_TYPES).map(([k, v]) => [k, v.label]), 'radio')}</div>
+      <div class="field kchoose"><span>કઈ સેવા આપો છો? <small>(જેટલી હોય તેટલી પસંદ કરો)</small></span>${chips('services', Object.entries(CENTER_SERVICES))}</div>
+      <label class="field"><span>બીજી સેવા <small>(ન ભરો તો ચાલે)</small></span><input name="otherService" maxlength="120" placeholder="ઉપર ન હોય તો અહીં લખો"></label>
+      <label class="field"><span>ગૂગલ મેપની લિંક <small>(ન ભરો તો ચાલે)</small></span><input name="map" type="url" inputmode="url" maxlength="300" placeholder="https://maps.app.goo.gl/…"><small class="muted">સેન્ટર પર ઊભા રહી ગૂગલ મેપ ખોલો → વાદળી ટપકું દબાવો → શેર → લિંક કૉપી કરી અહીં ચોંટાડો.</small></label>
       <div class="kphoto">
-        <span class="kp-label">તમારા સેન્ટર કે દુકાનનો ફોટો *</span>
+        <span class="kp-label">તમારા સેન્ટર કે દુકાનનો ફોટો</span>
         <small class="kp-help muted">બોર્ડ, કાઉન્ટર કે કમ્પ્યુટર પર કામ કરતા હો એવો ફોટો. ફક્ત અમારી ચકાસણી માટે છે, એપમાં કોઈને દેખાશે નહીં.</small>
-        <label class="btn kp-pick">${icon('plus')}<span>${kendraAdd.photo ? 'ફોટો બદલો' : 'ફોટો પસંદ કરો'}</span><input type="file" name="photo" accept="image/*" hidden data-action="kendra-photo"></label>
+        <label class="btn kp-pick">${icon('camera')}<span>${kendraAdd.photo ? 'ફોટો બદલો' : 'ફોટો પસંદ કરો'}</span><input type="file" name="photo" accept="image/*" hidden data-action="kendra-photo"></label>
         <img class="kp-prev" alt="" ${kendraAdd.photo ? `src="${kendraAdd.photo}"` : 'hidden'}>
       </div>
-      <details class="kmore">
-        <summary>વધુ વિગત (ન ભરો તો ચાલે)</summary>
-        <div class="form-grid">
-          <label class="field">ખુલવાનો સમય<input name="hours" maxlength="60" placeholder="જેમ કે: સવારે 9 થી સાંજે 7"></label>
-          <label class="field">CSC ID અથવા VCE કોડ<input name="cscId" maxlength="20" inputmode="numeric"></label>
-          <label class="field">જાણકાર વિશે ક્યાંથી જાણ્યું?<select name="heard"><option value="">—</option>${Object.entries(CENTER_HEARD).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
-        </div>
-      </details>
+      <div class="form-grid">
+        <label class="field"><span>ખુલવાનો સમય <small>(ન ભરો તો ચાલે)</small></span><input name="hours" maxlength="60" placeholder="જેમ કે: સવારે 9 થી સાંજે 7"></label>
+        <label class="field"><span>જાણકાર વિશે ક્યાંથી જાણ્યું? <small>(ન ભરો તો ચાલે)</small></span><select name="heard"><option value="">—</option>${Object.entries(CENTER_HEARD).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
+      </div>
       <label class="kconsent"><input type="checkbox" name="consent"><span>મારા સેન્ટરનું નામ, સરનામું અને મોબાઇલ નંબર જાણકાર એપમાં બતાવવાની મંજૂરી આપું છું.</span></label>
       <p class="small muted">આધાર, પાન કે કોઈ કાર્ડનો ફોટો ન મોકલો. અમે ક્યારેય માંગતા નથી. <a href="#/privacy">ગોપનીયતા નીતિ</a></p>
       <p class="small report-msg" role="status" hidden></p>
@@ -1457,7 +1451,7 @@ function viewKendraAdd() {
 }
 
 // અધૂરું ફોર્મ (યુઝર 01/12/26): લખો તેમ ફોનમાં સચવાય; બહાર જાય તો વચ્ચે પૉપઅપ, refresh / બંધ કરે તો બ્રાઉઝરની ચેતવણી
-const KDRAFT_TEXT = ['name', 'owner', 'phone', 'village', 'address', 'otherService', 'map', 'hours', 'cscId'];
+const KDRAFT_TEXT = ['name', 'owner', 'phone', 'village', 'address', 'otherService', 'map', 'hours'];
 const KDRAFT_ALL = [...KDRAFT_TEXT, 'district', 'taluka', 'type', 'heard'];
 let kAddOpen = false;
 function kendraDraftSave(form) {
@@ -1539,7 +1533,7 @@ async function sendKendra(form) {
   btn.lastChild.textContent = 'મોકલાય છે…';
   const r = await sendCenter({
     name: v('name'), owner: v('owner'), phone, type: v('type'), district: v('district'), taluka: v('taluka'), village: v('village'),
-    address: v('address'), services, otherService: v('otherService'), hours: v('hours'), map: v('map'), cscId: v('cscId'), heard: v('heard'),
+    address: v('address'), services, otherService: v('otherService'), hours: v('hours'), map: v('map'), cscId: '', heard: v('heard'),
     code, consent: true, photo: kendraAdd.photo,
   });
   btn.disabled = false;
@@ -2377,13 +2371,14 @@ function renderBell() {
 }
 
 // 📞 ઇમરજન્સી નંબર (યુઝર 24/11/26): હોમ પર નહીં, ઉપરની પટ્ટીના બટનથી પૉપઅપ.
-// યુઝર 03/12/26: દરેક નંબરમાં બે બટન — નંબર દબાવો = વિગત જુઓ, લીલું "ફોન કરો" = ફોન લાગે.
+// યુઝર 03/12/26: દરેક નંબરમાં બે બટન — નામ દબાવો = વિગત જુઓ, લીલું ગોળ ફોન = ફોન લાગે.
+// યુઝર 04/12/26: મોટો નંબર અને "ફોન કરો" લખાણ કાઢ્યાં; નામ + એક લીટી + › અને ફક્ત ફોનનો આઇકન.
 function openHelplines() {
   const list = state.helplines;
   openModal(`
     <div class="dialog-head"><h2>ઇમરજન્સી નંબર</h2><button class="top-btn" type="button" data-close="1" aria-label="બંધ કરો">${icon('close')}</button></div>
     ${list.length
-      ? `<div class="help-list one mt">${list.map((h) => `<div class="hl-item"><a class="hl-view" href="#/help/${esc(h.number)}">${lineTile('call', safeTone(h.tone || 'green'))}<span class="hl-t"><b class="num">${esc(h.display || h.number)}</b><small>${esc(h.title)}</small><em>જુઓ ${icon('chev', 'ic-xs')}</em></span></a><a class="hl-call" href="tel:${esc(h.number)}" aria-label="${esc(h.display || h.number)} પર ફોન કરો">${icon('call', 'ic-sm')}ફોન કરો</a></div>`).join('')}</div>`
+      ? `<div class="help-list one mt">${list.map((h) => `<div class="hl-item"><a class="hl-view" href="#/help/${esc(h.number)}">${lineTile('call', safeTone(h.tone || 'green'))}<span class="hl-t"><b>${esc(h.title)}</b>${h.about ? `<small>${esc(h.about)}</small>` : ''}</span>${icon('chev', 'ic-sm chev')}</a><a class="hl-call" href="tel:${esc(h.number)}" aria-label="${esc(h.title)}: ${esc(h.display || h.number)} પર ફોન કરો">${icon('call')}</a></div>`).join('')}</div>`
       : '<p>નંબર લોડ ન થયા. ઇન્ટરનેટ ચાલુ કરીને ફરી ખોલો.</p>'}
     ${list.length ? `<p class="mt"><a class="btn btn-block" href="#/help">${icon('info')}દરેક નંબરની વિગત જુઓ</a></p>` : ''}`);
 }
