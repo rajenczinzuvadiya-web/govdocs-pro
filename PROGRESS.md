@@ -2,6 +2,7 @@
 
 ## 04/12/26 — ટેસ્ટર 19
 - Closed testing (Alpha): Jankar testers 15 + Jayeshbhai, Rajenkumar, RC, Wife (1-1) = 19 Gmail ✓ (12 જોઈએ).
+- 04/12/26 રાત્રે: Dashboard પર "12 testers opted-in" ✓ (યુઝરના PC ના 4 Gmail Jankar testers માં ઉમેરી web થી જોડાયા). 14 દિવસ ગણતરી શરૂ → વહેલામાં વહેલું 18/12/26 એ "Apply for production". ત્યાં સુધી ટેસ્ટર એપ ન કાઢે, યાદીમાંથી કોઈને ન કાઢવા.
 - હવે: કોણે "Become a tester" દબાવી ઇન્સ્ટોલ કર્યું તે યુઝર જણાવે. યુઝરના પોતાના 4 Gmail કમ્પ્યુટર પર "Join on the web" થી જોડાય (ફોનમાં પણ એ Gmail ઉમેરી ઇન્સ્ટોલ થાય તો વધુ સારું).
 
 ## 03/12/26 (4) — કાર્ડ ચકાસણી શરૂ (આગળનું કામ 3); URL પટ્ટી ગઈ ✓
