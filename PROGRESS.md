@@ -1,5 +1,9 @@
 # જાણકાર — કામ ક્યાં પહોંચ્યું (નવું ઉપર)
 
+## 04/12/26 — ટેસ્ટર 19
+- Closed testing (Alpha): Jankar testers 15 + Jayeshbhai, Rajenkumar, RC, Wife (1-1) = 19 Gmail ✓ (12 જોઈએ).
+- હવે: કોણે "Become a tester" દબાવી ઇન્સ્ટોલ કર્યું તે યુઝર જણાવે. યુઝરના પોતાના 4 Gmail કમ્પ્યુટર પર "Join on the web" થી જોડાય (ફોનમાં પણ એ Gmail ઉમેરી ઇન્સ્ટોલ થાય તો વધુ સારું).
+
 ## 03/12/26 (4) — કાર્ડ ચકાસણી શરૂ (આગળનું કામ 3); URL પટ્ટી ગઈ ✓
 - 90:C2 ચાવી પછી યુઝરના ફોનમાં પટ્ટી ગઈ ✓.
 - cloud માંથી સરકારી સાઇટ ન ખૂલે (Claude નો સુરક્ષા નિયમ, myScheme = "Something went wrong", e-Samaj 503). environment માં 6 host ઉમેર્યા, પણ કામ ન આવ્યું. રીત: યુઝર સાઇટનું લખાણ / screenshot મોકલે → Claude સરખાવે → યુઝર Digital Hub માં સુધારી ✓ કરે (`verified` Digital Hub માંથી જ આવે).
