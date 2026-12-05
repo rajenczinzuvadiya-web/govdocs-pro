@@ -1,6 +1,6 @@
 # KruPa Digital Hub (એડમિન → ગાઇડ મેનેજ) માંથી લાઇવ યોજના, દસ્તાવેજ અને પ્રસંગ જાણકારમાં લાવે.
-# દર કલાકે આપોઆપ, અને Digital Hub માં ગાઇડ / પ્રસંગ / ધ્યાન રાખો સેવ થાય ત્યારે તરત (Digital Hub આ workflow ચલાવે, JANKAR_SYNC_TOKEN).
-# GitHub ઘણી વાર સમયસરનું ચલાવવાનું છોડી દે છે (25/11/26: 3 કલાકને બદલે 8–14 કલાક) — એટલે દર કલાકે + તરત.
+# GitHub Actions દર કલાકે (+ Digital Hub માં સેવ થાય ત્યારે, token હોય તો) ચલાવે (.github/workflows/sync-hub.yml).
+# એપ પોતે Digital Hub નું નવું તરત બતાવે છે (js/live.js, 05/12/26); આ workflow data/ ફાઇલ અને Google માટેનાં અલગ પેજ માટે.
 # હાથે: GitHub → Actions → "Digital Hub માંથી માહિતી" → Run workflow.
 name: Digital Hub માંથી માહિતી
 
