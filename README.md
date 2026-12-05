@@ -75,7 +75,7 @@ icons/icon-source.png  આઇકનનું મૂળ ચિત્ર (1024, �
 store/feature-bg.png   જૂનું બેનર ચિત્ર (01/12/26 થી વપરાતું નથી; નવું બેનર script જાતે બનાવે)
 store/              Play Store: લખાણ (listing.md), ફોટા, અપલોડની રીત (README.md)
 scripts/check-data.mjs    ડેટા ચકાસણી
-scripts/sync-hub.mjs      KruPa Digital Hub માંથી યોજના / દસ્તાવેજ / પ્રસંગ (દર 3 કલાકે, .github/workflows/sync-hub.yml)
+scripts/sync-hub.mjs      KruPa Digital Hub માંથી data/ (દર કલાકે, .github/workflows/sync-hub.yml); એપ પોતે તરત: js/live.js + js/hubmerge.js
 scripts/make-icons.mjs    icon-source.png પરથી બધા આઇકન
 scripts/store-images.mjs  Play Store ના ફોટા
 ```

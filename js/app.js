@@ -10,6 +10,7 @@ import { canInstall, setupInstall } from './install.js';
 import { openViewer, closeViewer } from './viewer.js';
 import { trackPage, trackEvent } from './analytics.js';
 import * as stats from './stats.js';
+import { fromHub } from './live.js';
 import { NEWS_TYPES, applyPostDates, buildNews, dueItems, splitForProfile } from './news.js';
 import { buildIndex, answer as sathiAnswer } from './sathi.js';
 import { readState, writeState, registerDueCheck, askPermission, permission as notifyPermission } from './reminders.js';
@@ -88,6 +89,33 @@ const calm = (v) =>
         : v;
 const calmCard = (s) => ({ ...calm(s), unsure: { benefit: /⚠/.test(s.benefit || ''), fee: /⚠/.test(s.fee || '') } });
 
+// data/ ની ફાઇલો (અને Digital Hub નું નવું, js/live.js) → state. પહેલી વાર અને Digital Hub માં ફેરફાર આવે ત્યારે.
+let rawData = null;
+function useData(r) {
+  rawData = r;
+  const { schemes: s, updates: u } = r;
+  const d = r.documents || {};
+  const ev = r.events || {};
+  const es = r.essentials || {};
+  const dh = r.dhyan || {};
+  state.dhyan = (dh.items || []).filter((x) => x && x.text && DHYAN_TYPES[x.type]);
+  state.essentials = { all: es.all || [], roles: es.roles || {} };
+  // પોસ્ટમાં લખેલી છેલ્લી તારીખ (itemId + lastDate) યોજના પર પણ લાગે (js/news.js, યુઝર 27/11/26)
+  state.schemes = applyPostDates((s.schemes || []).map(calmCard), u.updates);
+  // યુઝર 26/11/26: "આજે શું નવું" ફક્ત છેલ્લા 30 દિવસની પોસ્ટ; કંઈ ન હોય તો 🔔 દેખાય જ નહીં.
+  // યુઝર 27/11/26: + છેલ્લી તારીખ હજી ન ગઈ હોય એવી પોસ્ટ + જે યોજનાનું ફોર્મ ચાલુ છે એની આપોઆપ પોસ્ટ.
+  state.updates = buildNews(u.updates, state.schemes);
+  state.docs = (d.documents || []).map(calmCard);
+  state.docGroups = d.groups || [];
+  state.schemeGroups = s.groups || [];
+  state.events = (ev.events || []).map(calm);
+  state.dataUpdatedOn = s.updatedOn || null;
+  state.error = false;
+  // નંબરનું પેજ: ન મળે તો ખાલી સંદેશ
+  state.helplines = (r.helplines || {}).helplines || state.helplines || [];
+  state.centers = ((r.centers || {}).centers || state.centers || []).filter((c) => c && c.id && c.name && /^[6-9]\d{9}$/.test(c.phone || ''));
+}
+
 async function loadData() {
   // index.html માં ડેટા JS ની સાથે જ મંગાવાય છે (window.__gjData, 29/11/26: Google ની સ્પીડ તપાસ). પહેલી વાર એ વાપરવો,
   // "ફરી પ્રયત્ન" માં નવો. બધી ફાઇલ એકસાથે (પહેલાં ત્રણ વારમાં એક પછી એક આવતી, એટલે હોમ મોડું દેખાતું).
@@ -97,27 +125,15 @@ async function loadData() {
   const helplines = get('helplines.json').catch(() => null);
   const centers = get('centers.json').catch(() => null);
   try {
-    const [s, u, d, ev, es, dh] = await Promise.all([
+    const [schemes, updates, documents, events, essentials, dhyan] = await Promise.all([
       get('schemes.json'),
       get('updates.json'),
-      get('documents.json').catch(() => ({})),
-      get('events.json').catch(() => ({})),
-      get('essentials.json').catch(() => ({})),
-      get('dhyan.json').catch(() => ({})),
+      get('documents.json').catch(() => null),
+      get('events.json').catch(() => null),
+      get('essentials.json').catch(() => null),
+      get('dhyan.json').catch(() => null),
     ]);
-    state.dhyan = (dh.items || []).filter((x) => x && x.text && DHYAN_TYPES[x.type]);
-    state.essentials = { all: es.all || [], roles: es.roles || {} };
-    // પોસ્ટમાં લખેલી છેલ્લી તારીખ (itemId + lastDate) યોજના પર પણ લાગે (js/news.js, યુઝર 27/11/26)
-    state.schemes = applyPostDates((s.schemes || []).map(calmCard), u.updates);
-    // યુઝર 26/11/26: "આજે શું નવું" ફક્ત છેલ્લા 30 દિવસની પોસ્ટ; કંઈ ન હોય તો 🔔 દેખાય જ નહીં.
-    // યુઝર 27/11/26: + છેલ્લી તારીખ હજી ન ગઈ હોય એવી પોસ્ટ + જે યોજનાનું ફોર્મ ચાલુ છે એની આપોઆપ પોસ્ટ.
-    state.updates = buildNews(u.updates, state.schemes);
-    state.docs = (d.documents || []).map(calmCard);
-    state.docGroups = d.groups || [];
-    state.schemeGroups = s.groups || [];
-    state.events = (ev.events || []).map(calm);
-    state.dataUpdatedOn = s.updatedOn || null;
-    state.error = false;
+    useData({ schemes, updates, documents, events, essentials, dhyan, helplines: await helplines, centers: await centers });
     // પહેલી વાર: હાલનું બધું "જોયેલું", પછી આવે તે જ "નવું"
     if (store.getSeen() === null) {
       state.seen = new Set(allItems().map((x) => x.id));
@@ -125,11 +141,23 @@ async function loadData() {
     }
   } catch {
     state.error = true;
+    state.helplines = ((await helplines) || {}).helplines || state.helplines || [];
+    state.centers = (((await centers) || {}).centers || state.centers || []).filter((c) => c && c.id && c.name && /^[6-9]\d{9}$/.test(c.phone || ''));
   }
-  // નંબરનું પેજ: ન મળે તો ખાલી સંદેશ
-  state.helplines = ((await helplines) || {}).helplines || state.helplines || [];
-  state.centers = (((await centers) || {}).centers || state.centers || []).filter((c) => c && c.id && c.name && /^[6-9]\d{9}$/.test(c.phone || ''));
   state.loaded = true;
+}
+
+// Digital Hub માં ફેરફાર → તરત (યુઝર 05/12/26). ખૂલે ત્યારે અને પાછા આવો ત્યારે (1 મિનિટે એક વાર) js/live.js તપાસે;
+// નવું હોય તો ફરી બતાવે. કંઈ લખતા હો (શોધ, સેન્ટર ફોર્મ) ત્યારે પેજ ન બદલે: નવું આગલા પેજથી દેખાય.
+let hubCheckedAt = 0;
+async function checkHub() {
+  if (!rawData || Date.now() - hubCheckedAt < 60000) return;
+  hubCheckedAt = Date.now();
+  const fresh = await fromHub(rawData);
+  if (!fresh) return;
+  useData(fresh);
+  const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if (!typing && !kAddOpen) render(true);
 }
 
 // ---------- નાના ભાગ (બધાં પેજમાં) ----------
@@ -3178,6 +3206,10 @@ render();
 loadData().then(() => {
   render();
   notifyDue();
+  checkHub();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkHub();
 });
 
 if ('serviceWorker' in navigator) {
