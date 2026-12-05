@@ -1,7 +1,8 @@
 // વપરાશની ગણતરી (Google Analytics 4) — config.js માં analytics.ga ભર્યું હોય અને લાઇવ સાઇટ હોય તો જ.
-// ફક્ત પેજનું નામ જાય (#/all, #/scheme/<id>…); ?q= જેવું શોધેલું લખાણ, પ્રોફાઇલ કે જવાબ ક્યારેય નહીં.
+// (Google) ફક્ત પેજનું નામ જાય (#/all, #/scheme/<id>…); ?q= જેવું શોધેલું લખાણ, પ્રોફાઇલ કે જવાબ ક્યારેય નહીં.
 // જાહેરાતની Google સુવિધાઓ (Google signals, ad personalization) બંધ.
 import { APP } from './config.js';
+import * as stats from './stats.js';
 
 const ID = (APP.analytics && APP.analytics.ga) || '';
 const LIVE = location.hostname === 'jankar.krupadigitalhub.in';
@@ -22,13 +23,25 @@ if (on) {
 
 let last = '';
 /** દરેક પેજ બદલાય ત્યારે (app.js render) */
+let visited = false;
 export function trackPage(title) {
-  if (!on) return;
   // એપ: /#/<પેજ> ; અલગ પેજ (yojana/<id>/…): એનો પોતાનો રસ્તો
   const hash = location.hash.replace(/^#\/?/, '').split('?')[0];
   const app = location.pathname === '/' || location.pathname === '/index.html';
   const path = app ? `/#/${hash || 'home'}` : location.pathname;
-  if (path === last) return;
+  // Digital Hub ના આંકડા (stats.js): દિવસની પહેલી મુલાકાત + ખોલેલું કાર્ડ
+  if (!visited) {
+    visited = true;
+    let district = '';
+    try {
+      district = (JSON.parse(localStorage.getItem('gj:profile')) || {}).district || '';
+    } catch {
+      /* પ્રોફાઇલ નથી */
+    }
+    stats.visit(district);
+  }
+  stats.page(path);
+  if (!on || path === last) return;
   last = path;
   window.gtag('event', 'page_view', { page_title: title, page_location: location.origin + path, page_path: path });
 }

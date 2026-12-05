@@ -132,6 +132,14 @@ KruPa Digital Hub
 | App activity → App interactions | ✓ | No | Required | Analytics |
 | Device or other IDs | (પહેલેથી ✓) Purpose માં Analytics પણ ✓ | No | Required | Analytics |
 
+**અમારી પોતાની ગણતરી (05/12/26 થી, `js/stats.js` → Digital Hub એડમિન "આંકડા"): એક નવું ✓**
+
+| વિભાગ → ખાનું | Collected | Shared | Optional? | શા માટે |
+|---|---|---|---|---|
+| App activity → In-app search history | ✓ | No | Required | Analytics |
+
+"App interactions" પહેલેથી ✓ છે (Analytics). જિલ્લો ફક્ત પ્રોફાઇલમાંથી, ફોનની ઓળખ વગર, એટલે Location ના ખાનામાં ફેરફાર નહીં.
+
 **"તમારું સેન્ટર ઉમેરો" (01/12/26 થી, ફોર્મ ભરી આપતાં સેન્ટર માટે): ઉપરનાં Name અને Phone number ના Purpose માં "App functionality" પણ ✓, અને એક નવું ✓:**
 
 | વિભાગ → ખાનું | Collected | Shared | Optional? | શા માટે |

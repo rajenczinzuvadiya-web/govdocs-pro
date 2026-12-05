@@ -9,6 +9,7 @@ import { installWaPicker, isAndroid, readWaApp, saveWaApp } from './wa.js';
 import { canInstall, setupInstall } from './install.js';
 import { openViewer, closeViewer } from './viewer.js';
 import { trackPage, trackEvent } from './analytics.js';
+import * as stats from './stats.js';
 import { NEWS_TYPES, applyPostDates, buildNews, dueItems, splitForProfile } from './news.js';
 import { buildIndex, answer as sathiAnswer } from './sathi.js';
 import { readState, writeState, registerDueCheck, askPermission, permission as notifyPermission } from './reminders.js';
@@ -2345,6 +2346,10 @@ function gsearchHits(q) {
     .map((s) => ({ href: itemHref(s), html: `${itemTile(s, state.profile).replace('class="tile', 'class="tile sm')}<span><b>${esc(s.title)}</b><small>${isDoc(s) ? 'દસ્તાવેજ' : 'યોજના'}</small></span>` }));
   return [...items, ...events];
 }
+// Digital Hub ના આંકડા: શોધેલો શબ્દ એપમાં ક્યાંય મળ્યો? (ન મળે = "શું ન મળ્યું" યાદી)
+const searchFound = (q) =>
+  [...visible(state.schemes), ...state.docs].some((s) => searchText(s).includes(q)) || state.events.some((e) => [e.title, e.summary].join(' ').toLowerCase().includes(q));
+
 function renderGs() {
   const q = $gs.value.trim().toLowerCase();
   if (!q) {
@@ -2365,7 +2370,10 @@ function closeGs(clear) {
   if (clear) $gs.value = '';
   $topbar.classList.remove('searching');
 }
-$gs.addEventListener('input', renderGs);
+$gs.addEventListener('input', () => {
+  renderGs();
+  stats.search($gs.value, searchFound);
+});
 $gs.addEventListener('focus', () => $gs.value && renderGs());
 $gs.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
@@ -2741,6 +2749,7 @@ $view.addEventListener('change', async (e) => {
 $view.addEventListener('input', (e) => {
   if (e.target.id === 'home-search') {
     homeQuery = e.target.value;
+    stats.search(homeQuery, searchFound);
     document.getElementById('home-results').innerHTML = homeResults();
     return;
   }
@@ -2752,6 +2761,7 @@ $view.addEventListener('input', (e) => {
   const scope = e.target.dataset && e.target.dataset.scope;
   if (scope && filters[scope]) {
     filters[scope].q = e.target.value;
+    stats.search(e.target.value, searchFound);
     refreshList(scope);
   }
 });
@@ -3066,10 +3076,19 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href]');
   if (!a) return;
   const h = a.getAttribute('href');
-  if (/^https:\/\/wa\.me\/\?text=/.test(h)) trackEvent('share', { method: 'whatsapp', page: location.hash.split('?')[0] || '#/' });
-  // સેન્ટરનો નંબર (tel:+91…) Analytics માં નહીં, ફક્ત ગણતરી
-  else if (h.startsWith('tel:+91')) trackEvent('center_call');
-  else if (h.startsWith('tel:')) trackEvent('call', { number: h.slice(4) });
+  const page = location.hash.split('?')[0] || '#/';
+  const center = (phone) => (state.centers.find((c) => c.phone === phone) || {}).id || '';
+  if (/^https:\/\/wa\.me\/\?text=/.test(h)) {
+    trackEvent('share', { method: 'whatsapp', page });
+    stats.count('share', page.replace(/^#\/?/, '') || 'home');
+  } else if (h.startsWith('tel:+91')) {
+    // સેન્ટરનો નંબર (tel:+91…) Analytics માં નહીં, ફક્ત ગણતરી; Digital Hub ને ફક્ત સેન્ટરનું id
+    trackEvent('center_call');
+    stats.count('ccall', center(h.slice(7)));
+  } else if (h.startsWith('tel:')) {
+    trackEvent('call', { number: h.slice(4) });
+    stats.count('call', h.slice(4).replace(/\D/g, '').slice(0, 15));
+  } else if (/^https:\/\/wa\.me\/91\d{10}/.test(h)) stats.count('cwa', center(h.slice(16, 26)));
 }, true);
 
 // થંબનેલનો ફોટો ન ખૂલે (ખોટી લિંક, નેટ નથી) તો ફોટો કાઢો: નીચેનું આપોઆપ થંબનેલ દેખાય.
