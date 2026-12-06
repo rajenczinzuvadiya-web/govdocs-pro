@@ -91,7 +91,7 @@ export const mapOf = (c) => c.map || `https://www.google.com/maps/search/?api=1&
 export const placeLine = (c) => [c.village, c.taluka && `તા. ${c.taluka}`].filter(Boolean).join(', ');
 
 /** ફોટો ફોનમાં જ નાનો (લાંબી બાજુ 1000 px, JPEG ≈100 KB) → data URL. ન બને તો ''. */
-export async function shrinkPhoto(file, max = 1000, target = 160_000) {
+export async function shrinkPhoto(file, max = 1000, target = 160000) {
   if (!file || !/^image\//.test(file.type)) return '';
   const url = URL.createObjectURL(file);
   try {

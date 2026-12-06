@@ -38,13 +38,13 @@ const img = (v) => (/^https:\/\/[^\s"'<>]+$/.test(str(v)) ? str(v) : '');
 function card(raw, kind, local, groupIds, schemeGroupIds = new Set()) {
   if (!raw || typeof raw.id !== 'string' || !/^[a-z0-9-]{2,80}$/.test(raw.id)) return null;
   const cats = strs(raw.categories).filter((c) => CATS.has(c));
-  const localCats = strs(local?.categories).filter((c) => CATS.has(c));
+  const localCats = strs((local || {}).categories).filter((c) => CATS.has(c));
   const categories = cats.length ? cats : localCats.length ? localCats : kind === 'scheme' ? GROUP_CATS[raw.hubGroup] || ['samanya'] : [];
   const sources = (Array.isArray(raw.sources) ? raw.sources : [])
     .filter((x) => x && str(x.url).startsWith('https://'))
     .map((x) => ({ label: str(x.label) || str(x.url), url: str(x.url) }));
   // યુઝર 24/11/26: પગલાં, અરજીની લિંક, અરજી પછી, કેટલા દિવસ, ભૂલો — હવે રાખતા નથી (ફીડમાં આવે તો પણ નહીં).
-  const officialLink = str(raw.officialLink).startsWith('https://') ? str(raw.officialLink) : sources[0]?.url || local?.officialLink || '';
+  const officialLink = str(raw.officialLink).startsWith('https://') ? str(raw.officialLink) : (sources[0] || {}).url || (local || {}).officialLink || '';
   const out = {
     id: raw.id,
     kind,
@@ -52,7 +52,7 @@ function card(raw, kind, local, groupIds, schemeGroupIds = new Set()) {
     summary: str(raw.summary),
     categories,
     // વિભાગ: દસ્તાવેજ = group, યોજના = Digital Hub નો વિભાગ (hubGroup, યુઝર 02/12/26 "વિભાગ પ્રમાણે")
-    group: kind === 'doc' ? str(raw.group) : schemeGroupIds.has(str(raw.hubGroup)) ? str(raw.hubGroup) : schemeGroupIds.has(local?.group) ? local.group : 'other',
+    group: kind === 'doc' ? str(raw.group) : schemeGroupIds.has(str(raw.hubGroup)) ? str(raw.hubGroup) : schemeGroupIds.has((local || {}).group) ? local.group : 'other',
     benefit: str(raw.benefit),
     eligibility: strs(raw.eligibility),
     fee: str(raw.fee),
@@ -60,19 +60,19 @@ function card(raw, kind, local, groupIds, schemeGroupIds = new Set()) {
     documents: strs(raw.documents),
     // "વધુ માહિતી" (Digital Hub માં પહેલાં ફક્ત લોગિન પછી; યુઝર 02/12/26: હવે બધાને)
     ...(strs(raw.notes).length ? { notes: strs(raw.notes).map((x) => x.trim()) } : {}),
-    lastDate: isDate(raw.lastDate) ? raw.lastDate : isDate(local?.lastDate) ? local.lastDate : null,
+    lastDate: isDate(raw.lastDate) ? raw.lastDate : isDate((local || {}).lastDate) ? local.lastDate : null,
     officialLink,
-    source: str(raw.source) || sources[0]?.label || local?.source || '',
+    source: str(raw.source) || (sources[0] || {}).label || (local || {}).source || '',
     sources,
     words: str(raw.words),
     ...(str(raw.video).startsWith('https://') ? { video: str(raw.video) } : {}),
     // Digital Hub માં મૂકેલો યોજનાનો ફોટો
     ...(img(raw.image) ? { image: img(raw.image) } : {}),
     from: 'hub',
-    updatedOn: isDate(raw.updatedOn) ? raw.updatedOn : local?.updatedOn || new Date().toISOString().slice(0, 10),
+    updatedOn: isDate(raw.updatedOn) ? raw.updatedOn : (local || {}).updatedOn || new Date().toISOString().slice(0, 10),
     verified: raw.verified === true,
   };
-  if (local?.rules) out.rules = local.rules;
+  if ((local || {}).rules) out.rules = local.rules;
   const ok =
     out.title && out.summary && out.benefit && out.officialLink && out.source &&
     // "પુરાવા" જોઈએ જ (યોજના + જરૂરી પુરાવા, યુઝર 24/11/26).
@@ -86,16 +86,16 @@ export function merge(feed, { schemes: S, documents: D, events: E }) {
   const notes = [];
   const groupIds = new Set(D.groups.map((g) => g.id));
   // યોજનાના વિભાગ: ફીડના `groups` (kind scheme) માંથી, આઇકન / રંગ js/options.js; ફીડમાં ન હોય તો હાલના
-  const feedGroups = (Array.isArray(feed?.groups) ? feed.groups : [])
+  const feedGroups = (Array.isArray((feed || {}).groups) ? feed.groups : [])
     .filter((g) => g && g.kind === 'scheme' && /^[a-z0-9-]{2,40}$/.test(str(g.id)) && str(g.label))
     .map((g) => ({ id: g.id, label: str(g.label), ...(SCHEME_GROUP_LOOK[g.id] || SCHEME_GROUP_LOOK.other) }));
   const schemeGroups = feedGroups.length ? feedGroups : S.groups || [];
   const schemeGroupIds = new Set(schemeGroups.map((g) => g.id));
   const renamed = { ...(S.renamed || {}) };
   const localById = new Map([...S.schemes, ...D.documents].map((c) => [c.id, c]));
-  const feedS = Array.isArray(feed?.schemes) ? feed.schemes : [];
-  const feedD = Array.isArray(feed?.documents) ? feed.documents : [];
-  const feedE = Array.isArray(feed?.events) ? feed.events : [];
+  const feedS = Array.isArray((feed || {}).schemes) ? feed.schemes : [];
+  const feedD = Array.isArray((feed || {}).documents) ? feed.documents : [];
+  const feedE = Array.isArray((feed || {}).events) ? feed.events : [];
   const hubBefore = [...S.schemes, ...D.documents].filter((c) => c.from === 'hub').length;
   const total = feedS.length + feedD.length;
   if (total < MIN_CARDS || total < hubBefore / 2) {
@@ -105,10 +105,10 @@ export function merge(feed, { schemes: S, documents: D, events: E }) {
   const take = (list, kind) => {
     const got = new Map();
     for (const raw of list) {
-      const local = localById.get(raw?.id) || localById.get(renamed[raw?.id]);
+      const local = localById.get((raw || {}).id) || localById.get(renamed[(raw || {}).id]);
       const c = card(raw, kind, local, groupIds, schemeGroupIds);
       if (c && !got.has(c.id)) got.set(c.id, c);
-      else if (raw?.id) notes.push(`અધૂરું કાર્ડ છોડ્યું: ${raw.id}`);
+      else if ((raw || {}).id) notes.push(`અધૂરું કાર્ડ છોડ્યું: ${raw.id}`);
     }
     return got;
   };
@@ -132,7 +132,7 @@ export function merge(feed, { schemes: S, documents: D, events: E }) {
       .map((it) => {
         const id = it.itemId && (all.has(it.itemId) ? it.itemId : all.has(renamed[it.itemId]) ? renamed[it.itemId] : '');
         if (id) return { ...it, itemId: id };
-        const title = str(it.title) || oldById.get(it.itemId)?.title || '';
+        const title = str(it.title) || (oldById.get(it.itemId) || {}).title || '';
         return title ? { title, itemId: '', type: it.type === 'scheme' ? 'scheme' : 'doc', note: str(it.note) } : null;
       })
       .filter(Boolean);
@@ -143,15 +143,15 @@ export function merge(feed, { schemes: S, documents: D, events: E }) {
     const local = localEv.get(raw.id);
     const cats = strs(raw.categories).filter((c) => CATS.has(c));
     const items = fixItems(
-      (Array.isArray(raw.items) ? raw.items : []).map((i) => ({ title: str(i?.title), itemId: str(i?.itemId), type: i?.type, note: str(i?.note) }))
+      (Array.isArray(raw.items) ? raw.items : []).map((i) => ({ title: str((i || {}).title), itemId: str((i || {}).itemId), type: (i || {}).type, note: str((i || {}).note) }))
     );
     if (!items.length) continue;
     hubEv.set(raw.id, {
       id: raw.id,
       title: str(raw.title),
-      icon: str(raw.icon) || local?.icon || '',
+      icon: str(raw.icon) || (local || {}).icon || '',
       summary: str(raw.summary),
-      categories: cats.length ? cats : strs(local?.categories),
+      categories: cats.length ? cats : strs((local || {}).categories),
       items,
       ...(img(raw.image) ? { image: img(raw.image) } : {}),
       from: 'hub',
@@ -183,7 +183,7 @@ export const TONES = new Set(['green', 'lime', 'teal', 'cyan', 'sky', 'blue', 'i
  * Digital Hub ની (`from: "hub"`) બધી બદલાય; જાણકારની પોતાની (ફ્રોડની ચેતવણી) રહે. નવી ઉપર, વધુમાં વધુ 40.
  */
 export function mergeUpdates(feed, U) {
-  if (!Array.isArray(feed?.updates)) return null;
+  if (!Array.isArray((feed || {}).updates)) return null;
   const got = new Map();
   for (const r of feed.updates) {
     if (!r || typeof r.id !== 'string' || !/^[a-z0-9-]{2,80}$/.test(r.id) || got.has(r.id)) continue;
@@ -217,13 +217,13 @@ export function mergeUpdates(feed, U) {
  * ફીડમાં ન હોય કે 5 થી ઓછા સાચા નંબર હોય (ભૂલ) તો null = જૂની યાદી રહે.
  */
 export function mergeHelplines(feed, H) {
-  if (!Array.isArray(feed?.helplines)) return null;
+  if (!Array.isArray((feed || {}).helplines)) return null;
   const seen = new Set();
   const helplines = [];
   // વિગત (about, points): Digital Hub માં હોય તો ત્યાંની, નહીં તો જાણકારમાં લખેલી રહે. ફોટો ફક્ત Digital Hub નો.
   const old = new Map(((H && H.helplines) || []).map((h) => [h.number, h]));
   for (const r of feed.helplines) {
-    const number = str(r?.number).replace(/[\s-]/g, '');
+    const number = str((r || {}).number).replace(/[\s-]/g, '');
     if (!/^[0-9]{3,12}$/.test(number) || !str(r.title) || seen.has(number)) continue;
     seen.add(number);
     helplines.push({
@@ -252,7 +252,7 @@ const MAX_DHYAN = 40;
  * Digital Hub માં એક પણ સાચી લીટી હોય તો આખી યાદી Digital Hub ની (ક્રમ પણ); ખાલી / ન હોય તો null = જાણકારની રહે.
  */
 export function mergeDhyan(feed, D) {
-  if (!Array.isArray(feed?.tips)) return null;
+  if (!Array.isArray((feed || {}).tips)) return null;
   const seen = new Set();
   const items = [];
   for (const r of feed.tips) {
@@ -273,14 +273,14 @@ export function mergeDhyan(feed, D) {
  * "બધા માટે" ખાલી થાય તો null = જાણકારની યાદી રહે.
  */
 export function mergeEssentials(feed, E, cardIds) {
-  const raw = feed?.essentials;
+  const raw = (feed || {}).essentials;
   if (!raw || typeof raw !== 'object') return null;
   const list = (l) => {
     const seen = new Set();
     const out = [];
     for (const x of Array.isArray(l) ? l : []) {
-      const id = str(x?.id);
-      const why = str(x?.why).replace(/\s+/g, ' ');
+      const id = str((x || {}).id);
+      const why = str((x || {}).why).replace(/\s+/g, ' ');
       if (!cardIds.has(id) || !why || why.length > 120 || seen.has(id)) continue;
       seen.add(id);
       out.push({ id, why });
@@ -303,26 +303,26 @@ export function mergeEssentials(feed, E, cardIds) {
  * Storage ન ખૂલ્યું) તો null = જાણકારની યાદી એમ જ. ખાલી યાદી = બધાં બંધ (સાચું).
  */
 export function mergeCenters(feed, C) {
-  if (!Array.isArray(feed?.centers)) return null;
+  if (!Array.isArray((feed || {}).centers)) return null;
   const seen = new Set();
   const centers = [];
   for (const raw of feed.centers) {
     const c = {
-      id: str(raw?.id),
-      name: str(raw?.name),
-      type: CENTER_TYPES[raw?.type] ? raw.type : 'other',
-      district: str(raw?.district),
-      taluka: str(raw?.taluka),
-      village: str(raw?.village),
-      address: str(raw?.address),
-      services: strs(raw?.services).filter((x) => CENTER_SERVICES[x]),
-      otherService: str(raw?.otherService),
-      hours: str(raw?.hours),
-      map: link(raw?.map),
-      phone: str(raw?.phone),
-      csc: raw?.csc === true,
+      id: str((raw || {}).id),
+      name: str((raw || {}).name),
+      type: CENTER_TYPES[(raw || {}).type] ? raw.type : 'other',
+      district: str((raw || {}).district),
+      taluka: str((raw || {}).taluka),
+      village: str((raw || {}).village),
+      address: str((raw || {}).address),
+      services: strs((raw || {}).services).filter((x) => CENTER_SERVICES[x]),
+      otherService: str((raw || {}).otherService),
+      hours: str((raw || {}).hours),
+      map: link((raw || {}).map),
+      phone: str((raw || {}).phone),
+      csc: (raw || {}).csc === true,
       // ફોટો ફક્ત ચકાસણી માટે (યુઝર 01/12/26): જાહેર data/centers.json માં ક્યારેય નહીં
-      updatedOn: isDate(raw?.updatedOn) ? raw.updatedOn : new Date().toISOString().slice(0, 10),
+      updatedOn: isDate((raw || {}).updatedOn) ? raw.updatedOn : new Date().toISOString().slice(0, 10),
     };
     if (!/^\d{8}-[0-9a-f]{6}$/.test(c.id) || seen.has(c.id) || !c.name || !c.district || !c.taluka || !c.village || !/^[6-9]\d{9}$/.test(c.phone)) continue;
     seen.add(c.id);
@@ -353,7 +353,7 @@ export function applyFeed(feed, base) {
     if (!m.skip) Object.assign(out, { schemes: m.schemes, documents: m.documents, events: m.events });
   }
   if (base.essentials) {
-    const ids = new Set([...(out.schemes?.schemes || []), ...(out.documents?.documents || [])].map((c) => c.id));
+    const ids = new Set([...((out.schemes || {}).schemes || []), ...((out.documents || {}).documents || [])].map((c) => c.id));
     out.essentials = mergeEssentials(feed, base.essentials, ids) || mergeEssentials({ essentials: base.essentials }, base.essentials, ids) || base.essentials;
   }
   return out;

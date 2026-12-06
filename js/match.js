@@ -118,7 +118,7 @@ const textOf = (s) => [s.title, s.summary, ...(s.eligibility || [])].join(' ');
  */
 export function findSchemes(schemes, a = {}) {
   const cats = personCats(a);
-  const profile = { categories: cats, age: a.age ?? '', jati: a.jati || '', income: a.income || '' };
+  const profile = { categories: cats, age: a.age == null ? '' : a.age, jati: a.jati || '', income: a.income || '' };
   const out = [];
   for (const s of schemes) {
     if (isExpired(s)) continue;
