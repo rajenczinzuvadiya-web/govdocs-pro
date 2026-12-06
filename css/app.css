@@ -1563,3 +1563,9 @@ html.ib-on .totop { display: none; }
   .drawer .nav-rules .nl { font-size: .85rem; min-height: 2.5rem; gap: .5rem; padding: .35rem .6rem; }
   .drawer .nav-rules .nl .ic { width: 1rem; height: 1rem; }
 }
+
+/* index.html: ફોનનું Chrome બહુ જૂનું, એપ ચાલુ ન થઈ (🐞 30/11/26). જૂના Chrome માં પણ ચાલે તેવું સાદું CSS. */
+.old-chrome { margin: 24px auto; max-width: 520px; padding: 20px; border: 1px solid #cdd4e4; border-radius: 14px; background: #fff; color: #16203d; text-align: center; line-height: 1.6; }
+.old-chrome b { display: block; font-size: 1.15rem; }
+.old-chrome p { margin: 8px 0 16px; color: #566080; }
+.old-chrome a { display: inline-block; padding: 12px 18px; border-radius: 10px; background: #1e2f6b; color: #fff; font-weight: 600; text-decoration: none; }

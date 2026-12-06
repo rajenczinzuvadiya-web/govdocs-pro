@@ -10,6 +10,7 @@
 - દરેક પેજ 360 થી 1920 px સુધી આડું સ્ક્રોલ વગર ચાલે; કમ્પ્યુટર પર આખી પહોળાઈ વાપરે.
 - યુઝરના લિમિટની બચત: એક scripted Playwright ચેક (PASS / FAIL), screenshot ફક્ત ભૂલ હોય કે યુઝરને બતાવવો હોય ત્યારે.
 - ડેટા: `data/*.json`, ચકાસણી `node scripts/check-data.mjs`. ફક્ત સત્તાવાર પેજ પરથી ચકાસ્યા પછી `verified: true`.
+- જૂના ફોન (Chrome 70+): `js/` માં `?.`, `??`, `1_000`, `||=` નહીં — કોડ બદલો ત્યારે `node scripts/check-js.mjs` (🐞 30/11/26).
 - `main` માં merge = GitHub Pages પર લાઇવ. કોડ બદલાય ત્યારે `js/config.js` નું `version` અને `sw.js` નું `VERSION` વધારવું.
 - યોજના / દસ્તાવેજ / પ્રસંગ KruPa Digital Hub → "જાણકાર એપ" ના ટેબમાં મેનેજ (16/11/26; Digital Hub નું `/guide` પેજ 02/12/26 થી નથી, બધું જાણકારમાં): `from: "hub"` કાર્ડ અહીં ન બદલવું, એપ ખૂલે ત્યારે Digital Hub નું નવું તરત બતાવે (`js/live.js`, તર્ક `js/hubmerge.js`), `scripts/sync-hub.mjs` દર કલાકે ફાઇલ + પેજ બદલે.
 - `data/` બદલાય એટલે `node scripts/build-pages.mjs` (દરેક કાર્ડનું અલગ પેજ + sitemap; `check-data` પેજ ન હોય તો ભૂલ બતાવે). sync workflow આપોઆપ ચલાવે.

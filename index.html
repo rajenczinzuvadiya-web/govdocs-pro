@@ -42,6 +42,10 @@
   <link rel="modulepreload" href="js/news.js">
   <link rel="modulepreload" href="js/sathi.js">
   <script>
+    // જૂના Chrome (73 પહેલાંના) માટે: Object.fromEntries નથી (Play Store નો ટેસ્ટ / જૂના ફોન, 🐞 30/11/26)
+    if (!Object.fromEntries) Object.fromEntries = function (it) { var o = {}; Array.from(it, function (p) { o[p[0]] = p[1]; }); return o; };
+  </script>
+  <script>
     // યોજનાનો ડેટા પણ તરત મંગાવવો — JS આવે એની રાહ જોયા વગર (js/app.js → loadData વાપરે)
     try {
       window.__gjData = {};
@@ -149,5 +153,23 @@
   <noscript><p class="wrap">આ એપ ચલાવવા JavaScript ચાલુ કરો.</p></noscript>
   <script type="module" src="js/report.js"></script>
   <script type="module" src="js/app.js"></script>
+  <script>
+    // એપ ચાલુ જ ન થઈ (ફોનનું Chrome બહુ જૂનું: નવું JS સમજે નહીં) → ખાલી સ્ક્રીનને બદલે અપડેટ કરવાનું કહો (🐞 30/11/26).
+    // js/app.js શરૂ થાય એટલે window.__gjRun = 1; module ફાઇલો load પહેલાં જ ચાલી ગઈ હોય.
+    addEventListener('load', function () {
+      setTimeout(function () {
+        if (window.__gjRun) return;
+        // ફક્ત જૂનો browser હોય ત્યારે જ (નેટ / બીજી ભૂલ = js/report.js નોંધે)
+        var old = !('noModule' in HTMLScriptElement.prototype);
+        try { new Function('try {} catch {}'); } catch (e) { if (e instanceof SyntaxError) old = true; }
+        var m = /Chrome\/(\d+)/.exec(navigator.userAgent);
+        if (m && +m[1] < 70) old = true;
+        var v = old && document.getElementById('view');
+        if (!v) return;
+        v.innerHTML = '<div class="old-chrome" role="alert"><b>આ ફોનમાં Chrome જૂનું છે</b><p>Play Store માં Chrome અપડેટ કરો, પછી એપ ફરી ખોલો.</p>' +
+          '<a href="https://play.google.com/store/apps/details?id=com.android.chrome">Play Store માં Chrome ખોલો</a></div>';
+      }, 300);
+    });
+  </script>
 </body>
 </html>

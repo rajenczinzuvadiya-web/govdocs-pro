@@ -16,6 +16,9 @@ import { buildIndex, answer as sathiAnswer } from './sathi.js';
 import { readState, writeState, registerDueCheck, askPermission, permission as notifyPermission } from './reminders.js';
 import { CENTER_TYPES, CENTER_SERVICES, CENTER_HEARD, CENTER_REPORTS, CENTER_WA, centerHello, centerHeardSend, guOnly, guDigits, serviceFor, telOf, waOf, mapOf, placeLine, shrinkPhoto, sendCenter, sendCenterReport } from './centers.js';
 
+// index.html: આ ન થાય તો "Chrome જૂનું છે" બતાવે (એપ ચાલુ જ ન થઈ)
+window.__gjRun = 1;
+
 const state = {
   schemes: [],
   docs: [],
@@ -44,7 +47,7 @@ const $modal = document.getElementById('modal');
 // ---------- નાનાં સાધનો ----------
 
 const esc = (s) =>
-  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let toastTimer;
 function toast(msg) {
@@ -841,7 +844,7 @@ function listBody(scope) {
   return itemList(items, `કંઈ મળ્યું નહીં. <button type="button" class="btn-link" data-action="clear-filter" data-scope="${scope}" style="border:0;background:none;cursor:pointer;font:inherit">બધું બતાવો</button>`);
 }
 
-const countLabel = (scope) => `કુલ ${filtered(scope).length} ${{ docs: 'દસ્તાવેજ' }[scope] ?? 'યોજના'}`;
+const countLabel = (scope) => `કુલ ${filtered(scope).length} ${scope === 'docs' ? 'દસ્તાવેજ' : 'યોજના'}`;
 
 // "કોના માટે: બધા ▾" — એપનું પોતાનું નાનું લિસ્ટ, ✓ પસંદ કરેલા પર (KruPa BoxSelect #352)
 function filterSelect(scope, label, chips, counts, key = 'cat') {

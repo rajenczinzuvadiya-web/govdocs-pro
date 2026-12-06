@@ -56,8 +56,8 @@ export function openViewer(src, alt = '') {
   const zoomTo = (ns, cx, cy) => {
     ns = Math.min(MAX, Math.max(MIN, ns));
     const r = stage.getBoundingClientRect();
-    const px = (cx ?? r.left + r.width / 2) - (r.left + r.width / 2);
-    const py = (cy ?? r.top + r.height / 2) - (r.top + r.height / 2);
+    const px = (cx == null ? r.left + r.width / 2 : cx) - (r.left + r.width / 2);
+    const py = (cy == null ? r.top + r.height / 2 : cy) - (r.top + r.height / 2);
     x = px - ((px - x) * ns) / s;
     y = py - ((py - y) * ns) / s;
     s = ns;
