@@ -12,7 +12,7 @@ import { trackPage, trackEvent } from './analytics.js';
 import * as stats from './stats.js';
 import { fromHub } from './live.js';
 import { initSudharo, sudharoOn, sudharoOff, applySudharo } from './sudharo.js';
-import { viewSlips, mountSlips } from './slips.js';
+import { initKapli, kapliOff, kapliBox } from './kapli.js';
 import { NEWS_TYPES, applyPostDates, buildNews, dueItems, splitForProfile } from './news.js';
 import { buildIndex, answer as sathiAnswer } from './sathi.js';
 import { readState, writeState, registerDueCheck, askPermission, permission as notifyPermission } from './reminders.js';
@@ -1087,7 +1087,7 @@ function viewItem(id) {
     ${kendraStrip(serviceFor(s), isDoc(s) ? 'આ કામ નજીકમાં ક્યાં થાય?' : 'આ ફોર્મ નજીકમાં ક્યાં ભરાવવું?', s.id)}
     <div class="parts">
       <div class="parts-main">
-        ${(s.documents || []).length ? `<section class="card docs-card"><h2 class="box-title">${icon('list')}કયા પુરાવા જોઈએ <span class="count">${s.documents.length}</span></h2>${docChecklist(s)}<a class="btn btn-block slip-cta" href="#/slips?add=${encodeURIComponent(s.id)}">${icon('print')}પુરાવાની કાપલી પ્રિન્ટ કરો</a></section>` : ''}
+        ${(s.documents || []).length ? `<section class="card docs-card"><h2 class="box-title">${icon('list')}કયા પુરાવા જોઈએ <span class="count">${s.documents.length}</span></h2>${docChecklist(s)}</section>` : ''}
         ${(s.notes || []).length ? `<section class="card notes-card"><h2 class="box-title">${icon('info')}વધુ માહિતી</h2>${dots(s.notes)}</section>` : ''}
       </div>
       <aside class="parts-side">
@@ -2183,7 +2183,6 @@ const navItems = () => NAV;
 function navLinks() {
   const k = APP.krupa || {};
   const op = [
-    `<a class="nl" href="#/slips" data-route="slips">${icon('print')}<span>કાપલી પ્રિન્ટ<small>જરૂરી પુરાવાની યાદી A4 પર</small></span></a>`,
     `<a class="nl" href="#/kendra/add" data-route="kendra-add">${icon('plus')}<span>તમારું સેન્ટર ઉમેરો<small>ફોર્મ ભરી આપો છો? મફત નોંધણી</small></span></a>`,
     k.digitalHub && `<a class="nl" href="${esc(k.digitalHub)}" target="_blank" rel="noopener">${icon('forms')}<span>KruPa Digital Hub<small>VCE: ફોર્મ ભરો અને પ્રિન્ટ</small></span>${icon('external', 'ext')}</a>`,
     k.docHub && `<a class="nl" href="${esc(k.docHub)}" target="_blank" rel="noopener">${icon('copy')}<span>KruPa Doc Hub<small>ઝેરોક્ષ દુકાન: ફોટો પરથી A4</small></span>${icon('external', 'ext')}</a>`,
@@ -2589,22 +2588,6 @@ document.addEventListener('keydown', (e) => {
   document.querySelectorAll('.dd.open').forEach(closeDd);
 });
 
-// 🖨 કાપલી પ્રિન્ટ (js/slips.js) ને જોઈતું
-function slipCtx() {
-  const pick = (s, kind) => ({ id: s.id, title: s.title, documents: s.documents || [], group: s.group, words: s.words || '', kind });
-  return {
-    esc,
-    icon,
-    toast,
-    openModal,
-    closeModal,
-    modal: $modal,
-    items: () => state.docs.filter((s) => (s.documents || []).length).map((s) => pick(s, 'doc'))
-      .concat(visible(state.schemes).filter((s) => (s.documents || []).length).map((s) => pick(s, 'scheme'))),
-    groups: () => ({ doc: state.docGroups, scheme: state.schemeGroups }),
-  };
-}
-
 // ---------- રૂટિંગ ----------
 
 function currentRoute() {
@@ -2613,7 +2596,7 @@ function currentRoute() {
   return { name: parts[0] || 'home', arg: decodeURIComponent(parts[1] || ''), params: new URLSearchParams(query) };
 }
 
-const VIEW_NAMES = ['home', 'all', 'docs', 'events', 'event', 'scheme', 'saved', 'today', 'help', 'profile', 'contact', 'for', 'must', 'dhyan', 'find', 'sathi', 'kendra', 'slips', ...Object.keys(INFO_PAGES)];
+const VIEW_NAMES = ['home', 'all', 'docs', 'events', 'event', 'scheme', 'saved', 'today', 'help', 'profile', 'contact', 'for', 'must', 'dhyan', 'find', 'sathi', 'kendra', ...Object.keys(INFO_PAGES)];
 const views_known = (n) => VIEW_NAMES.includes(n);
 
 function currentTab() {
@@ -2651,7 +2634,6 @@ function render(keep = false) {
       find: () => viewFind(params),
       sathi: viewSathi,
       kendra: () => (arg === 'add' ? viewKendraAdd() : arg ? viewKendraOne(arg) : viewKendra(params)),
-      slips: () => viewSlips(slipCtx(), params, pageHead('કાપલી પ્રિન્ટ', '', 'print')),
     };
     html = INFO_PAGES[name] ? viewInfo(name) : (views[name] || viewHome)();
   }
@@ -2659,13 +2641,17 @@ function render(keep = false) {
   $view.innerHTML = html;
   // એડમિન: દરેક કાર્ડ પર "સુધારો" → Digital Hub (js/sudharo.js)
   if (state.loaded) applySudharo($view, name, arg);
-  if (name === 'slips' && state.loaded) mountSlips(slipCtx());
+  // પુરાવાની કાપલીના QR પરથી આવ્યા: ઉપર કાપલી આપનાર સેન્ટર (js/kapli.js)
+  if (state.loaded) {
+    const it = name === 'scheme' ? findItem(arg) : null;
+    const box = kapliBox(it ? it.title : '', esc);
+    if (box) $view.insertAdjacentHTML('afterbegin', box);
+  }
   const kform = $view.querySelector('#kendra-form');
   if (kform) kendraDraftFill(kform);
   kAddOpen = Boolean(kform);
   // ચેટમાં નીચેનું ખાનું: જમણે નીચેનું "જાણકાર સાથી" બટન અને "ઉપર જાઓ" ન જોઈએ
   document.documentElement.classList.toggle('on-sathi', name === 'sathi' && state.loaded);
-  document.documentElement.classList.toggle('on-slips', name === 'slips' && state.loaded);
   if (name === 'home' || !views_known(name)) startDhyan(), startTyping();
   // ટૅબ / શોધનું નામ: પેજનું મથાળું + એપનું નામ (હોમ પર લાંબું, index.html જેવું) — યુઝર 25/11/26
   const h1 = $view.querySelector('h1');
@@ -2909,6 +2895,12 @@ $view.addEventListener('click', async (e) => {
   if (!el) return;
   const { action, id } = el.dataset;
 
+  if (action === 'kapli-off') {
+    kapliOff();
+    const b = el.closest('.kapli-box');
+    if (b) b.remove();
+    return;
+  }
   if (action === 'sudharo-off') {
     sudharoOff();
     render(true);
@@ -3231,6 +3223,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
 // ---------- શરૂઆત ----------
 
 initSudharo();
+initKapli();
 applyLook();
 renderChrome();
 installWaPicker();

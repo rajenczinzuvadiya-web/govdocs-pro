@@ -1580,98 +1580,13 @@ html.ib-on .totop { display: none; }
 .sd-card { position: absolute; top: .5rem; right: .5rem; z-index: 2; min-height: 2.25rem; background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-md); }
 .sd-page:hover, .sd-card:hover { filter: brightness(1.15); }
 
-/* ---------- 🖨 કાપલી પ્રિન્ટ (#/slips, js/slips.js) — યુઝર 06/12/26 ---------- */
-.on-slips .fab, .on-slips .totop { display: none !important; }
-.slip-cta { margin-top: .9rem; }
-.btn-sm { min-height: 2.4rem; padding: .35rem .75rem; font-size: .85rem; gap: .35rem; }
-.sl { display: grid; gap: 1rem; }
-.sl-side { display: grid; gap: 1rem; min-width: 0; align-content: start; }
-.sl-prev { min-width: 0; }
-.sl-tools { display: flex; flex-wrap: wrap; gap: .5rem; }
-.sl-search { flex: 1 1 12rem; display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--surface); color: var(--muted); }
-.sl-search:focus-within { border-color: var(--primary); }
-.sl-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; color: var(--ink); }
-.sl-tools .btn { flex: none; }
-.sl-scope { align-items: center; margin-top: .75rem; }
-.sl-link { margin-left: auto; border: 0; background: none; color: var(--primary); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; padding: .3rem 0; }
-.sl-link:hover { text-decoration: underline; }
-.sl-gh { margin: 1rem 0 .4rem; font-size: .8rem; font-weight: 700; color: var(--muted); }
-.sl-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: .75rem; overflow: hidden; }
-.sl-row { padding: .6rem .75rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
-.sl-row + .sl-row { border-top: 1px solid var(--line); }
-.sl-row.on { background: var(--primary-soft); }
-.sl-pick { flex: 1 1 12rem; min-width: 0; display: flex; align-items: center; gap: .7rem; cursor: pointer; }
-.sl-pick input, .sl-fcheck input, .sl-ed input[type=checkbox] { width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--primary); }
-.sl-pick b { display: block; font-weight: 700; line-height: 1.35; }
-.sl-pick small { display: block; color: var(--muted); font-size: .8rem; }
-.sl-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-left: auto; }
-.sl-step { background: var(--surface); }
-.sl-step button { width: 2.3rem; height: 2.3rem; color: var(--primary); }
-.sl-step input { width: 2.6rem; height: 2.3rem; border: 0; border-left: 1px solid var(--line); border-right: 1px solid var(--line); background: none; text-align: center; font: inherit; font-weight: 700; color: var(--ink); }
-.sl-none { padding: .9rem .25rem; color: var(--muted); font-size: .9rem; list-style: none; }
-.sl-lab { margin-top: .4rem; font-size: .9rem; font-weight: 700; }
-.sl-lab + .chips { margin-top: .4rem; }
-.sl-foot-form { display: grid; gap: .75rem; }
-.sl-frow { display: grid; gap: .35rem; }
-.sl-fcheck { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: .95rem; cursor: pointer; }
-.sl-fin { width: 100%; min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--surface); color: var(--ink); font: inherit; outline: 0; }
-.sl-fin:focus { border-color: var(--primary); }
-.sl-fin:disabled { opacity: .5; }
-.sl-sheets { display: grid; gap: .75rem; justify-items: start; }
-.sl-sheet { overflow: hidden; background: #fff; border-radius: 2px; box-shadow: var(--shadow-md); outline: 1px solid var(--line); }
-.sl-scale { transform-origin: top left; width: 210mm; }
-.sl-empty { width: 100%; text-align: center; color: var(--muted); padding: 2rem 1rem; }
-.sl-bar { position: sticky; bottom: calc(4.75rem + env(safe-area-inset-bottom)); z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); box-shadow: var(--shadow-md); }
-.sl-bar b { font-size: .95rem; }
-.sl-measure { position: fixed; left: -9999px; top: 0; visibility: hidden; pointer-events: none; }
-@media (min-width: 1024px) {
-  .sl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
-  .sl-prev { position: sticky; top: 4.75rem; grid-column: 2; grid-row: 1; max-height: calc(100vh - 10rem); overflow-y: auto; padding: 2px; }
-  .sl-side { grid-column: 1; grid-row: 1 / span 2; }
-  .sl-bar { grid-column: 2; grid-row: 2; bottom: 1rem; align-self: end; }
-  .sl-frow { grid-template-columns: 13rem minmax(0, 1fr); align-items: center; }
-}
-
-/* એક કાપલી (પ્રિન્ટ માપે, mm / pt). રંગ પ્રિન્ટમાં પણ (print-color-adjust) */
-.sl-page { display: flex; align-items: flex-start; box-sizing: border-box; background: #fff; color: #111; font-family: 'Hind Vadodara', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.sl-col { display: flex; flex-direction: column; flex: none; }
-.sl-slip { position: relative; overflow: hidden; box-sizing: border-box; padding: 1.8mm 2.4mm 1.6mm; border: .3mm dashed #8a93ad; background: #fff; color: #16203d; line-height: 1.32; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.sl-wm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.sl-wm text { fill: none; stroke: rgba(30, 47, 107, .26); font-family: 'Hind Vadodara', sans-serif; font-weight: 700; letter-spacing: .02em; }
-.sl-h { position: relative; margin: 0; padding: .9mm 2mm 1.1mm; border-radius: 1.4mm; background: #1e2f6b; color: #fff; font-weight: 700; font-size: 1.12em; text-align: center; line-height: 1.25; }
-.sl-ol { position: relative; list-style: none; margin: 1.2mm 0 0; padding: 0; }
-.sl-ol li { display: flex; gap: 1.2mm; font-weight: 600; }
-.sl-ol li + li { margin-top: .35mm; }
-.sl-ol b { flex: none; min-width: 1.5em; text-align: right; color: #1e2f6b; font-weight: 700; }
-.sl-foot { position: relative; margin-top: 1.4mm; padding-top: .9mm; border-top: .3mm solid #1e2f6b; text-align: center; font-size: .86em; line-height: 1.25; }
-.sl-shop { margin: 0; font-weight: 700; color: #1e2f6b; }
-.sl-bits { margin: .2mm 0 0; display: flex; flex-wrap: wrap; justify-content: center; column-gap: 3mm; row-gap: 0; font-weight: 600; }
-.sl-bits span { white-space: nowrap; }
-
-/* પુરાવા બદલો પૉપઅપ */
-.dialog.sl-dialog { max-width: 32rem; }
-.sl-ed-name { margin-top: .4rem !important; font-weight: 700; color: var(--ink) !important; }
-.sl-ed-title { margin-top: .75rem; }
-.sl-ed { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .35rem; }
-.sl-ed li label { display: flex; align-items: flex-start; gap: .6rem; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: .6rem; cursor: pointer; line-height: 1.4; }
-.sl-ed li label input { margin-top: .1rem; }
-.sl-ed .sl-added { display: flex; align-items: center; gap: .5rem; padding: .25rem .25rem .25rem .7rem; border: 1px dashed var(--primary-ring); border-radius: .6rem; background: var(--primary-soft); line-height: 1.4; }
-.sl-ed .sl-added span { flex: 1; min-width: 0; }
-.sl-ed-add { display: flex; gap: .5rem; margin-top: .75rem; }
-.sl-ed-add input { flex: 1; min-width: 0; min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--surface); color: var(--ink); font: inherit; outline: 0; }
-.sl-ed-add input:focus, .sl-ed-title input:focus { border-color: var(--primary); }
-.sl-ed-err { margin-top: .6rem !important; color: var(--danger) !important; font-weight: 700; }
-.sl-ed-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
-.sl-ed-foot #sl-ed-ask { display: inline-flex; align-items: center; gap: .5rem; margin-right: auto; }
-.sl-ask { font-weight: 700; }
-
-/* પ્રિન્ટ: ફક્ત A4 પાનાં (#sl-print-root), બીજું કંઈ નહીં */
-#sl-print-root { display: none; }
-@media print {
-  @page { size: A4; margin: 0; }
-  html.sl-printing body > *:not(#sl-print-root) { display: none !important; }
-  html.sl-printing, html.sl-printing body { background: #fff !important; margin: 0; padding: 0; }
-  html.sl-printing #sl-print-root { display: block; }
-  #sl-print-root .sl-page { break-after: page; page-break-after: always; }
-  #sl-print-root .sl-page:last-child { break-after: auto; page-break-after: auto; }
-}
+/* પુરાવાની કાપલીના QR પરથી આવ્યા: કાપલી આપનાર સેન્ટર (js/kapli.js, 06/12/26) */
+.kapli-box { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: 0 0 1rem; padding: .85rem 2.8rem .85rem 1rem; border: 1.5px solid var(--primary-ring); border-radius: 14px; background: var(--primary-soft); }
+.kapli-t { display: flex; flex-direction: column; min-width: 0; flex: 1 1 12rem; line-height: 1.35; }
+.kapli-t b { color: var(--primary); font-size: 1.02rem; }
+.kapli-t span { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.kapli-a { display: flex; flex-wrap: wrap; gap: .5rem; }
+.kapli-a .btn { min-height: 2.6rem; }
+.kapli-x { position: absolute; top: .45rem; right: .45rem; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+.kapli-x:hover { background: var(--surface); color: var(--ink); }
+.kapli-x .ic { width: 1.1rem; height: 1.1rem; }
