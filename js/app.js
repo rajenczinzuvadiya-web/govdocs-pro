@@ -11,6 +11,7 @@ import { openViewer, closeViewer } from './viewer.js';
 import { trackPage, trackEvent } from './analytics.js';
 import * as stats from './stats.js';
 import { fromHub } from './live.js';
+import { initSudharo, sudharoOn, sudharoOff, applySudharo } from './sudharo.js';
 import { NEWS_TYPES, applyPostDates, buildNews, dueItems, splitForProfile } from './news.js';
 import { buildIndex, answer as sathiAnswer } from './sathi.js';
 import { readState, writeState, registerDueCheck, askPermission, permission as notifyPermission } from './reminders.js';
@@ -2637,6 +2638,8 @@ function render(keep = false) {
   }
   stopDhyan();
   $view.innerHTML = html;
+  // એડમિન: દરેક કાર્ડ પર "સુધારો" → Digital Hub (js/sudharo.js)
+  if (state.loaded) applySudharo($view, name, arg);
   const kform = $view.querySelector('#kendra-form');
   if (kform) kendraDraftFill(kform);
   kAddOpen = Boolean(kform);
@@ -2652,7 +2655,8 @@ function render(keep = false) {
   window.scrollTo(0, keep ? y : 0);
   sathiViewport();
   if (name === 'sathi' && state.loaded && !state.error) sathiAfterRender(params);
-  if (state.loaded) trackPage(document.title);
+  // સુધારા મોડ (એડમિનની તપાસ) આંકડામાં ન ગણાય
+  if (state.loaded && !sudharoOn()) trackPage(document.title);
 }
 
 // ---------- ઘટનાઓ ----------
@@ -2884,6 +2888,11 @@ $view.addEventListener('click', async (e) => {
   if (!el) return;
   const { action, id } = el.dataset;
 
+  if (action === 'sudharo-off') {
+    sudharoOff();
+    render(true);
+    return;
+  }
   if (action === 'kendra-work') return openKendraWork();
   if (action === 'kendra-work-clear') return setKendraWork('', '');
   if (action === 'kendra-all-taluka') {
@@ -3200,6 +3209,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
 
 // ---------- શરૂઆત ----------
 
+initSudharo();
 applyLook();
 renderChrome();
 installWaPicker();
