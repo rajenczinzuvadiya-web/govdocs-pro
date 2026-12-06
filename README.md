@@ -36,6 +36,7 @@
 | દરેક યોજના / દસ્તાવેજ / પ્રસંગનું અલગ પેજ, sitemap — sync પછી આપોઆપ | `yojana/<id>/` … ← `scripts/build-pages.mjs` |
 | વોટ્સએપ: Android માં એકથી વધુ વોટ્સએપ હોય તો ફોન પૂછે; પ્રોફાઇલમાં પસંદગી; "બીજે મોકલો" | `js/wa.js` |
 | સંપર્ક અને સૂચન ફોર્મ (નામ, મોબાઇલ વૈકલ્પિક) → Digital Hub એડમિન | `#/contact`, `js/feedback.js` |
+| 🖨 કાપલી પ્રિન્ટ: યોજના / દસ્તાવેજ / પોતાની કાપલી → A4 (પુરાવા બદલો, નકલ, સેન્ટર / નામ / નંબર; ટેસ્ટ `node scripts/test-slips.mjs`) | `#/slips`, `js/slips.js`, `js/slipsheet.js` |
 | જાણકાર સાથી: ચેટ જેવો, એઆઈ વગર, જવાબ ફક્ત આપણાં કાર્ડમાંથી, નેટ વગર; જમણે નીચેના બટનથી (ચકાસણી `node scripts/test-sathi.mjs`) | `#/sathi`, `js/sathi.js` |
 | Play Store નું લખાણ, ફોટા અને અપલોડની રીત | `store/` |
 
@@ -61,6 +62,7 @@ js/config.js        એપનું નામ, યાદ કેટલા દિ�
 js/options.js       યુઝર વર્ગ, જાતિ, જિલ્લા, આવક શ્રેણી
 js/match.js         યોજના લાગુ પડે છે કે નહીં
 js/store.js         ફોનમાં સેવ
+js/slips.js         કાપલી પ્રિન્ટ પેજ (તર્ક js/slipsheet.js)
 data/schemes.json   યોજના કાર્ડ
 data/updates.json   "આજનું" માહિતી
 data/documents.json દસ્તાવેજ ગાઈડ (KruPa Digital Hub માંથી આપોઆપ)

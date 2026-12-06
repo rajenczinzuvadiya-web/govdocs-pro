@@ -1,6 +1,6 @@
 // ઑફલાઇન: એપ ફોનમાં સેવ રહે, અને છેલ્લી ડાઉનલોડ થયેલી માહિતી નેટ વગર પણ દેખાય.
 // કોડ બદલો ત્યારે VERSION વધારવું, એટલે યુઝર્સના ફોનમાં નવું વર્ઝન આવે.
-const VERSION = 'v56';
+const VERSION = 'v57';
 const SHELL = `shell-${VERSION}`;
 const DATA = 'data';
 
@@ -29,6 +29,8 @@ const SHELL_FILES = [
   'js/hubmerge.js',
   'js/live.js',
   'js/sudharo.js',
+  'js/slipsheet.js',
+  'js/slips.js',
   'fonts/hind-vadodara-gujarati-400-normal.woff2',
   'fonts/hind-vadodara-gujarati-600-normal.woff2',
   'fonts/hind-vadodara-gujarati-700-normal.woff2',
