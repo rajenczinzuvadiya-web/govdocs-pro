@@ -1,6 +1,6 @@
 // "પુરાવાની કાપલી" નો QR (યુઝર 06/12/26): KruPa Digital Hub માં ઓપરેટર કાપલી છાપે, એના QR માં આ એપની લિંક
 // `?k=<ઓપરેટરનો 10 અંકનો મોબાઈલ>#/scheme/<id>`. ગ્રાહક સ્કેન કરે એટલે એ સેવાનું પેજ ખૂલે અને ઉપર
-// "કાપલી આપનાર સેન્ટર" + વોટ્સએપ / ફોન બટન. નંબર ફક્ત આ ટૅબમાં (sessionStorage), સરનામામાંથી તરત કાઢે.
+// "ચિઠ્ઠી આપનાર સેન્ટર" + વોટ્સએપ / ફોન બટન. નંબર ફક્ત આ ટૅબમાં (sessionStorage), સરનામામાંથી તરત કાઢે.
 // નંબર કાપલી પર છપાયેલો જ છે; આંકડામાં ફક્ત "કાપલીથી આવ્યા" + કાર્ડ, નંબર ક્યારેય નહીં.
 // જૂના ફોન (Chrome 70+): `?.`, `??` નહીં (scripts/check-js.mjs).
 import { icon, socialIcon } from './icons.js';
@@ -53,8 +53,8 @@ export function kapliBox(title, esc) {
   if (!kapliOn()) return '';
   const text = title ? `નમસ્તે 🙏 મારે "${title}" નું કામ કરાવવું છે.` : 'નમસ્તે 🙏 મારે કામ કરાવવું છે.';
   const shown = mobile.slice(0, 5) + ' ' + mobile.slice(5);
-  return `<section class="kapli-box" aria-label="કાપલી આપનાર સેન્ટર">
-    <div class="kapli-t"><b>કાપલી આપનાર સેન્ટર</b><span>મો. ${esc(shown)}</span></div>
+  return `<section class="kapli-box" aria-label="ચિઠ્ઠી આપનાર સેન્ટર">
+    <div class="kapli-t"><b>ચિઠ્ઠી આપનાર સેન્ટર</b><span>મો. ${esc(shown)}</span></div>
     <div class="kapli-a">
       <a class="btn btn-ok" href="https://wa.me/91${mobile}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${socialIcon('whatsapp')}વોટ્સએપ કરો</a>
       <a class="btn" href="tel:+91${mobile}">${icon('call')}ફોન કરો</a>
