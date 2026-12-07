@@ -130,7 +130,10 @@ button { font: inherit; color: inherit; }
 }
 .nl .ic { width: 1.125rem; height: 1.125rem; }
 .nl:hover { background: rgba(255,255,255,.1); color: #fff; transform: translateX(2px); }
-.nl.active { background: rgba(255,255,255,.14); color: #fff; font-weight: 600; }
+.nl.active { position: relative; background: rgba(255,255,255,.14); color: #fff; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+/* ચાલુ પેજ: ધાર પર કેસરી પટ્ટી + કેસરી આઇકન (યુઝર 07/12/26, Digital Hub જેવું) */
+.nl.active::before { content: ""; position: absolute; left: 0; top: .4rem; bottom: .4rem; width: 4px; border-radius: 99px; background: var(--kesari); }
+.nl.active > .ic { color: var(--kesari); }
 .nl .ext { margin-left: auto; width: .875rem; height: .875rem; opacity: .6; }
 .nl small { display: block; font-size: .75rem; color: rgba(255,255,255,.5); font-weight: 400; line-height: 1.3; }
 .nl > span { min-width: 0; }
@@ -1590,3 +1593,51 @@ html.ib-on .totop { display: none; }
 .kapli-x { position: absolute; top: .45rem; right: .45rem; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
 .kapli-x:hover { background: var(--surface); color: var(--ink); }
 .kapli-x .ic { width: 1.1rem; height: 1.1rem; }
+
+
+/* 🖥 કમ્પ્યુટરનું મોટું ફૂટર (યુઝર 07/12/26, js/app.js webFooter). ફોનમાં નહીં. */
+.wfoot { display: none; }
+@media (min-width: 1024px) {
+  .foot { display: block; padding: 0; border-top: 3px solid var(--kesari); background: var(--sidebar); color: rgba(255,255,255,.65); }
+  .foot > .foot-links, .foot > .fcopy { display: none; }
+  .wfoot { display: block; }
+  .wf-grid { display: grid; grid-template-columns: minmax(0,1.5fr) repeat(2, minmax(0,1fr)) minmax(0,1.2fr) minmax(0,1.1fr); gap: 2rem; padding: 2.5rem 2rem; }
+  .wf-logo { display: inline-flex; align-items: center; gap: .6rem; color: #fff; text-decoration: none; font-size: 1.35rem; font-weight: 700; }
+  .wf-logo img { width: 44px; height: 44px; border-radius: .75rem; }
+  .wf-brand p { margin: 1rem 0 0; max-width: 20rem; font-size: .875rem; line-height: 1.6; }
+  .wf-h { margin: 0 0 .75rem; color: #fff; font-size: .875rem; font-weight: 700; }
+  .wfoot ul { margin: 0; padding: 0; list-style: none; }
+  .wfoot nav a { display: inline-flex; align-items: center; gap: 0; padding: .25rem 0; color: rgba(255,255,255,.65); font-size: .875rem; text-decoration: none; transition: gap .2s, color .2s; }
+  .wfoot nav a:hover { gap: .4rem; color: #fff; }
+  .wf-dash { width: 0; height: 1px; background: var(--kesari); transition: width .2s; }
+  .wfoot nav a:hover .wf-dash { width: .75rem; }
+  .wf-apps { display: grid; gap: .6rem; }
+  .wf-apps a { display: flex; align-items: center; gap: .6rem; margin: -.35rem; padding: .35rem; border-radius: .75rem; color: #fff; text-decoration: none; transition: background-color .2s; }
+  .wf-apps a:hover { background: rgba(255,255,255,.1); }
+  .wf-apps img { width: 36px; height: 36px; flex: none; border-radius: .5rem; transition: transform .2s; }
+  .wf-apps a:hover img { transform: scale(1.1); }
+  .wf-apps span { min-width: 0; }
+  .wf-apps b { display: block; font-size: .875rem; }
+  .wf-apps small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .75rem; color: rgba(255,255,255,.55); }
+  .wf-social { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .wf-social a { display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border: 1px solid rgba(255,255,255,.15); border-radius: .75rem; background: rgba(255,255,255,.05); color: rgba(255,255,255,.8); transition: transform .2s, background-color .2s, border-color .2s, color .2s; }
+  .wf-social a:hover { transform: translateY(-2px); border-color: transparent; background: var(--soc); color: #fff; }
+  .wf-social .ic { width: 18px; height: 18px; }
+  .wf-copy { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1.5rem; margin: 0; padding: .8rem 15rem .8rem 2rem; border-top: 1px solid rgba(255,255,255,.1); font-size: .75rem; color: rgba(255,255,255,.55); }
+}
+
+/* 🖱 કાર્ડ (યુઝર 07/12/26): માઉસ તરફ નમે, ત્યાં આછો પ્રકાશ, ઊંડો પડછાયો, ચિત્રનું આઇકન નમે. js/tilt.js. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tcard, .lift {
+    transform: perspective(800px) rotateX(var(--lift-rx, 0deg)) rotateY(var(--lift-ry, 0deg)) translateY(0);
+    transition: transform .22s cubic-bezier(.2,.7,.2,1), box-shadow .2s, border-color .2s;
+  }
+  .tcard:hover, .lift:hover {
+    transform: perspective(800px) rotateX(var(--lift-rx, 0deg)) rotateY(var(--lift-ry, 0deg)) translateY(-3px);
+    background-image: radial-gradient(circle at var(--lift-x, 50%) var(--lift-y, 50%), rgba(30, 47, 107, .07), transparent 65%);
+    box-shadow: 0 14px 28px -12px rgba(30, 47, 107, .4), 0 2px 6px -2px rgba(0,0,0,.08);
+  }
+  .tcard .th-ic { transition: transform .25s cubic-bezier(.2,.7,.2,1); }
+  .tcard:hover .th-ic { transform: rotate(-8deg) scale(1.1); }
+}
+@media print { .tcard, .lift { transform: none !important; } }

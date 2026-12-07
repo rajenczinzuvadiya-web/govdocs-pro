@@ -13,6 +13,7 @@ import * as stats from './stats.js';
 import { fromHub } from './live.js';
 import { initSudharo, sudharoOn, sudharoOff, applySudharo } from './sudharo.js';
 import { initKapli, kapliOff, kapliBox } from './kapli.js';
+import { initTilt } from './tilt.js';
 import { NEWS_TYPES, applyPostDates, buildNews, dueItems, splitForProfile } from './news.js';
 import { buildIndex, answer as sathiAnswer } from './sathi.js';
 import { readState, writeState, registerDueCheck, askPermission, permission as notifyPermission } from './reminders.js';
@@ -300,7 +301,38 @@ function renderFooter() {
   const y = new Date().getFullYear();
   document.getElementById('foot').innerHTML = `
     <nav class="foot-links" aria-label="માહિતી">${INFO_LINKS.filter((l) => !FOOT_SKIP.has(l.route)).map((l) => `<a href="#/${l.route}">${esc(l.label)}</a>`).join('')}</nav>
-    <p class="fcopy">© ${y > COPY_FROM ? `${COPY_FROM}–${y}` : COPY_FROM} ${esc(APP.name)} · KruPa Digital Hub<span class="fnote">ફક્ત માહિતી · સરકારી એપ નથી · અરજી કે સેવા અમે આપતા નથી</span></p>`;
+    <p class="fcopy">© ${y > COPY_FROM ? `${COPY_FROM}–${y}` : COPY_FROM} ${esc(APP.name)} · KruPa Digital Hub<span class="fnote">ફક્ત માહિતી · સરકારી એપ નથી · અરજી કે સેવા અમે આપતા નથી</span></p>
+    ${webFooter(y)}`;
+}
+
+// 🖥 કમ્પ્યુટરનું મોટું ફૂટર (યુઝર 07/12/26, KruPa Digital Hub જેવું): લોગો + લીટી, ઝડપી લિંક, માહિતી, અમારી બીજી એપ,
+// અમને ફોલો કરો, નીચે © + "ફક્ત માહિતી". ફક્ત 1024 px થી (app.css .wfoot); ફોનમાં ઉપરનું પાતળું ફૂટર જ.
+function webFooter(y) {
+  const k = APP.krupa || {};
+  const apps = [
+    k.digitalHub && { href: k.digitalHub, logo: 'icons/digital-hub.webp', name: 'KruPa Digital Hub', line: 'સરકારી ફોર્મ ભરો અને પ્રિન્ટ કરો' },
+    k.docHub && { href: k.docHub, logo: 'icons/doc-hub.webp', name: 'KruPa Doc Hub', line: 'ઝેરોક્ષ / પ્રિન્ટની દુકાન માટે' },
+  ].filter(Boolean);
+  const quick = navItems().filter((n) => !n.group).slice(0, 6);
+  const link = (href, label) => `<li><a href="${href}"><span class="wf-dash" aria-hidden="true"></span>${esc(label)}</a></li>`;
+  const social = APP.social || [];
+  return `<div class="wfoot" data-web-footer>
+    <div class="wf-grid">
+      <div class="wf-brand">
+        <a class="wf-logo" href="#/"><img src="icons/logo.webp" alt="" width="44" height="44"><span>${esc(APP.name)}</span></a>
+        <p>યોજના, સહાય અને દાખલાની માહિતી — ગામના દરેક માટે, સરળ ગુજરાતીમાં.</p>
+      </div>
+      <nav aria-label="ઝડપી લિંક"><p class="wf-h">ઝડપી લિંક</p><ul>${quick.map((n) => link(n.href, n.label)).join('')}</ul></nav>
+      <nav aria-label="માહિતી"><p class="wf-h">માહિતી</p><ul>${INFO_LINKS.map((l) => link('#/' + l.route, l.label)).join('')}</ul></nav>
+      ${apps.length ? `<div><p class="wf-h">અમારી બીજી એપ</p><ul class="wf-apps">${apps
+        .map((a) => `<li><a href="${esc(a.href)}" target="_blank" rel="noopener"><img src="${a.logo}" alt="" width="36" height="36"><span><b>${esc(a.name)}</b><small>${esc(a.line)}</small></span></a></li>`)
+        .join('')}</ul></div>` : ''}
+      ${social.length ? `<div><p class="wf-h">અમને ફોલો કરો</p><ul class="wf-social">${social
+        .map((l) => `<li><a href="${esc(l.href)}" target="_blank" rel="noopener" aria-label="${esc(l.label)}" title="${esc(l.label)}" data-social="${esc(l.id)}" style="--soc:${esc(l.color)}">${socialIcon(l.id)}</a></li>`)
+        .join('')}</ul></div>` : ''}
+    </div>
+    <p class="wf-copy"><span>© ${y > COPY_FROM ? `${COPY_FROM}–${y}` : COPY_FROM} ${esc(APP.name)} · KruPa Digital Hub</span><span>ફક્ત માહિતી · સરકારી એપ નથી · અરજી કે સેવા અમે આપતા નથી</span></p>
+  </div>`;
 }
 
 // ---------- છેલ્લી તારીખની યાદ ----------
@@ -3224,6 +3256,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
 
 initSudharo();
 initKapli();
+initTilt();
 applyLook();
 renderChrome();
 installWaPicker();
