@@ -1,3 +1,4 @@
+import { krupaLink, OPERATOR_BUTTON, OPERATOR_HEAD, OPERATOR_LINE } from './operator.js';
 import { APP } from './config.js';
 import { CATEGORIES, CATEGORY_BY_ID, JATI, OCCUPATIONS, INCOME, DISTRICTS } from './options.js';
 import { store } from './store.js';
@@ -310,8 +311,8 @@ function renderFooter() {
 function webFooter(y) {
   const k = APP.krupa || {};
   const apps = [
-    k.digitalHub && { href: k.digitalHub, logo: 'icons/digital-hub.webp', name: 'KruPa Digital Hub', line: 'સરકારી ફોર્મ ભરો અને પ્રિન્ટ કરો' },
-    k.docHub && { href: k.docHub, logo: 'icons/doc-hub.webp', name: 'KruPa Doc Hub', line: 'ઝેરોક્ષ / પ્રિન્ટની દુકાન માટે' },
+    k.digitalHub && { href: krupaLink('digitalHub', 'footer'), logo: 'icons/digital-hub.webp', name: 'KruPa Digital Hub', line: 'સરકારી ફોર્મ ભરો અને પ્રિન્ટ કરો' },
+    k.docHub && { href: krupaLink('docHub', 'footer'), logo: 'icons/doc-hub.webp', name: 'KruPa Doc Hub', line: 'ઝેરોક્ષ / પ્રિન્ટની દુકાન માટે' },
   ].filter(Boolean);
   const quick = navItems().filter((n) => !n.group).slice(0, 6);
   const link = (href, label) => `<li><a href="${href}"><span class="wf-dash" aria-hidden="true"></span>${esc(label)}</a></li>`;
@@ -798,8 +799,8 @@ function viewMust() {
 function otherApps() {
   const k = APP.krupa || {};
   const apps = [
-    k.digitalHub && { id: 'digitalhub', href: k.digitalHub, logo: 'icons/digital-hub.webp', name: 'KruPa Digital Hub', head: 'આપનું કામ, <em>હવે ઝડપી અને સરળ</em>', line: 'VCE / ઓપરેટર માટે: અરજી અને દાખલાનાં ફોર્મ ઝડપથી ભરી A4 પર પ્રિન્ટ.' },
-    k.docHub && { id: 'dochub', href: k.docHub, logo: 'icons/doc-hub.webp', name: 'KruPa Doc Hub', head: 'સમય બચાવો, <em>સરળ અને ઝડપી કામ</em>', line: 'ઝેરોક્ષ / પ્રિન્ટની દુકાન માટે: ફોટો → સીધો, સાફ A4 / PDF' },
+    k.digitalHub && { id: 'digitalhub', href: krupaLink('digitalHub', 'home'), logo: 'icons/digital-hub.webp', name: 'KruPa Digital Hub', head: 'આપનું કામ, <em>હવે ઝડપી અને સરળ</em>', line: 'VCE / ઓપરેટર માટે: અરજી અને દાખલાનાં ફોર્મ ઝડપથી ભરી A4 પર પ્રિન્ટ.' },
+    k.docHub && { id: 'dochub', href: krupaLink('docHub', 'home'), logo: 'icons/doc-hub.webp', name: 'KruPa Doc Hub', head: 'સમય બચાવો, <em>સરળ અને ઝડપી કામ</em>', line: 'ઝેરોક્ષ / પ્રિન્ટની દુકાન માટે: ફોટો → સીધો, સાફ A4 / PDF' },
   ].filter(Boolean);
   if (!apps.length) return '';
   return `
@@ -1123,6 +1124,11 @@ function viewItem(id) {
         ${(s.notes || []).length ? `<section class="card notes-card"><h2 class="box-title">${icon('info')}વધુ માહિતી</h2>${dots(s.notes)}</section>` : ''}
       </div>
       <aside class="parts-side">
+        ${APP.krupa && APP.krupa.digitalHub ? `<div class="card side-box op-box" data-operator>
+          <h3>${icon('forms')}${OPERATOR_HEAD}</h3>
+          <p class="small muted">${OPERATOR_LINE}</p>
+          <a class="btn btn-kesari btn-block" href="${esc(krupaLink('digitalHub', isDoc(s) ? 'app-dastavej' : 'app-yojana'))}" target="_blank" rel="noopener">${OPERATOR_BUTTON}${icon('external', 'ic-sm')}</a>
+        </div>` : ''}
         <div class="card side-box fb-box">
           <h3>${icon('message')}કંઈ ખોટું કે જૂનું લાગ્યું?</h3>
           <p class="small muted">ફી, તારીખ, નિયમ કે પુરાવામાં ફેરફાર હોય, કે કંઈ ખૂટતું હોય — અમને જણાવો. ચકાસીને સુધારીશું.</p>
@@ -2216,8 +2222,8 @@ function navLinks() {
   const k = APP.krupa || {};
   const op = [
     `<a class="nl" href="#/kendra/add" data-route="kendra-add">${icon('plus')}<span>તમારું સેન્ટર ઉમેરો<small>ફોર્મ ભરી આપો છો? મફત નોંધણી</small></span></a>`,
-    k.digitalHub && `<a class="nl" href="${esc(k.digitalHub)}" target="_blank" rel="noopener">${icon('forms')}<span>KruPa Digital Hub<small>VCE: ફોર્મ ભરો અને પ્રિન્ટ</small></span>${icon('external', 'ext')}</a>`,
-    k.docHub && `<a class="nl" href="${esc(k.docHub)}" target="_blank" rel="noopener">${icon('copy')}<span>KruPa Doc Hub<small>ઝેરોક્ષ દુકાન: ફોટો પરથી A4</small></span>${icon('external', 'ext')}</a>`,
+    k.digitalHub && `<a class="nl" href="${esc(krupaLink('digitalHub', 'menu'))}" target="_blank" rel="noopener">${icon('forms')}<span>KruPa Digital Hub<small>VCE: ફોર્મ ભરો અને પ્રિન્ટ</small></span>${icon('external', 'ext')}</a>`,
+    k.docHub && `<a class="nl" href="${esc(krupaLink('docHub', 'menu'))}" target="_blank" rel="noopener">${icon('copy')}<span>KruPa Doc Hub<small>ઝેરોક્ષ દુકાન: ફોટો પરથી A4</small></span>${icon('external', 'ext')}</a>`,
   ].filter(Boolean);
   return (
     navItems().map((n) => (n.group ? `<p class="group">${n.group}</p>` : `<a class="nl" href="${n.href}" data-route="${n.route}">${icon(n.ic)}<span>${n.label}</span></a>`)).join('') +

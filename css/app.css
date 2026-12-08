@@ -1076,6 +1076,8 @@ fieldset.card > legend + * { clear: both; }
 .related > span { display: inline-flex; align-items: center; gap: .35rem; }
 .fb-box { border-color: var(--primary-ring); background: var(--primary-soft); }
 .fb-box h3 { color: var(--primary); }
+.op-box { border-color: rgba(217, 119, 28, .4); background: rgba(217, 119, 28, .07); }
+.op-box h3 { color: var(--kesari-ink); }
 
 /* ફોટો મોટો જુઓ */
 .thumb.hero { position: relative; }

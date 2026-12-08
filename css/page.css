@@ -79,3 +79,10 @@ h2.sec { margin: 1.75rem 0 .6rem; font-size: 1.2rem; color: var(--primary); }
 .foot nav a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; }
 .foot nav a:hover { color: var(--accent); text-decoration: underline; }
 .foot p { margin: 0; padding: .2rem 1rem 1rem; text-align: center; font-size: .82rem; }
+
+/* VCE / ઓપરેટર માટે KruPa Digital Hub ની પટ્ટી (08/12/26) */
+.op { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: 1.25rem; padding: 1rem 1.1rem; border-radius: 1rem; border: 1px solid rgba(217, 119, 28, .4); background: rgba(217, 119, 28, .07); }
+.op > div { flex: 1 1 16rem; min-width: 0; }
+.op b { display: block; color: var(--ink); }
+.op p { margin: .15rem 0 0; color: var(--muted); font-size: .95rem; }
+.btn-op { background: #d9771c; border-color: #d9771c; color: #fff; flex: 0 1 auto; }

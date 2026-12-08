@@ -14,6 +14,7 @@ const BRAND = `${APP.name} એપ`;
 import { CATEGORIES, CATEGORY_BY_ID } from '../js/options.js';
 import { INFO_PAGES, INFO_LINKS, INFO_UPDATED } from '../js/pages.js';
 import { applyPostDates } from '../js/news.js';
+import { krupaLink, OPERATOR_BUTTON, OPERATOR_HEAD, OPERATOR_LINE } from '../js/operator.js';
 
 export const SITE = 'https://jankar.krupadigitalhub.in';
 const ROOT = new URL('../', import.meta.url);
@@ -112,6 +113,30 @@ const crumbs = (list) => ({
 
 const waShare = (title, url) => `https://wa.me/?text=${encodeURIComponent(`*${title}*\nકોને મળે, લાભ અને જરૂરી પુરાવા, ગુજરાતીમાં:\n${url}`)}`;
 
+// VCE / ઓપરેટર માટે KruPa Digital Hub ની પટ્ટી (યુઝર 08/12/26): પુરાવાની યાદી પછી, UTM સાથે (js/operator.js)
+const operatorStrip = (place) => {
+  const href = krupaLink('digitalHub', place);
+  return href
+    ? `<aside class="op" data-operator><div><b>${esc(OPERATOR_HEAD)}</b><p>${esc(OPERATOR_LINE)}</p></div><a class="btn btn-op" href="${esc(href)}" rel="noopener" target="_blank">${esc(OPERATOR_BUTTON)} ›</a></aside>`
+    : '';
+};
+
+// જૂની /guide/<id> લિંક દસ્તાવેજ માટે પણ /yojana/<id>/ પર આવે (Digital Hub ને પ્રકાર ખબર નથી): નાનું પેજ સાચા પાને મોકલે.
+// canonical + તરત refresh = Google માટે કાયમી રીડાયરેક્ટ જેવું; sitemap માં નથી.
+function movedPage(from, to) {
+  const url = SITE + to;
+  return {
+    path: from,
+    html: `<!doctype html>
+<html lang="gu"><head><meta charset="utf-8"><title>${esc(APP.name)}</title>
+<link rel="canonical" href="${esc(url)}"><meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=${esc(to)}">
+<script>location.replace(${JSON.stringify(to)} + location.search);</script>
+</head><body><a href="${esc(to)}">આ પેજ અહીં છે</a></body></html>
+`,
+  };
+}
+
 // ---------- એક કાર્ડ ----------
 function cardPage(s, ctx) {
   const kind = s.kind === 'doc' ? 'doc' : 'scheme';
@@ -152,6 +177,7 @@ ${expired ? `<p class="due">છેલ્લી તારીખ (${ddmmyy(s.lastD
     ${inEvents.length ? `<section class="box"><h2>આ પ્રસંગમાં કામ આવે</h2><ul class="links">${inEvents.map((e) => `<li><a href="${pagePath('event', e.id)}"><b>${esc(e.icon || '')} ${esc(e.title)}</b></a></li>`).join('')}</ul></section>` : ''}
   </div>
 </div>
+${operatorStrip(kind === 'doc' ? 'dastavej' : 'yojana')}
 <div class="cta">
   <a class="btn btn-main" href="/#/scheme/${esc(encodeURIComponent(s.id))}">જાણકાર એપમાં ખોલો: સેવ કરો, પુરાવાનું ✓ લિસ્ટ</a>
   <a class="btn btn-wa" href="${esc(waShare(s.title, SITE + path))}">વોટ્સએપ પર મોકલો</a>
@@ -292,7 +318,9 @@ export function buildAll(data, today = new Date().toISOString().slice(0, 10)) {
 ${urls.map((u) => `  <url><loc>${esc(SITE + u.path)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}<priority>${u.pr}</priority></url>`).join('\n')}
 </urlset>
 `;
-  return { pages, sitemap, notFound: notFound() };
+  const schemeIds = new Set(schemes.map((s) => s.id));
+  const moved = docs.filter((d) => !schemeIds.has(d.id)).map((d) => movedPage(pagePath('scheme', d.id), pagePath('doc', d.id)));
+  return { pages, sitemap, notFound: notFound(), moved };
 }
 
 function main() {
@@ -307,9 +335,14 @@ function main() {
     mkdirSync(new URL('./', url), { recursive: true });
     writeFileSync(url, p.html);
   }
+  for (const p of out.moved) {
+    const url = at(p.path.slice(1) + 'index.html');
+    mkdirSync(new URL('./', url), { recursive: true });
+    writeFileSync(url, p.html);
+  }
   writeFileSync(at('sitemap.xml'), out.sitemap);
   writeFileSync(at('404.html'), out.notFound);
-  console.log(`અલગ પેજ: ${out.pages.length} (+ sitemap.xml, 404.html)`);
+  console.log(`અલગ પેજ: ${out.pages.length} (+ ${out.moved.length} દસ્તાવેજની જૂની લિંક, sitemap.xml, 404.html)`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main();
